@@ -15,11 +15,13 @@ class ProfileResource extends JsonResource
     public function toArray(Request $request): array
     {
         $viewer = $request->user();
+        $visible = (bool) $this->profile_visible;
 
         return [
             ...(new AuthorResource($this->resource))->toArray($request),
             'avatar_url' => $this->profile?->avatar?->url('medium'),
-            'bio' => $this->profile?->bio,
+            'bio' => $visible ? $this->profile?->bio : null,
+            'is_restricted' => ! $visible,
             'campus' => $this->primaryMembership?->campus?->short_name,
             'is_campus_verified' => $this->isCampusVerified(),
             'counts' => [
@@ -31,6 +33,8 @@ class ProfileResource extends JsonResource
                 'is_self' => $viewer?->is($this->resource) ?? false,
                 'is_following' => (bool) $this->viewer_follows,
                 'is_blocked' => (bool) $this->viewer_blocked,
+                'follows_you' => (bool) $this->follows_viewer,
+                'is_friend' => (bool) $this->viewer_follows && (bool) $this->follows_viewer,
             ],
         ];
     }

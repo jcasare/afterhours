@@ -56,6 +56,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('users/{username}', [UserController::class, 'show'])->name('users.show');
     Route::get('users/{username}/posts', [UserController::class, 'posts'])->name('users.posts');
+    Route::get('users/{username}/followers', [UserController::class, 'followers'])->name('users.followers');
+    Route::get('users/{username}/following', [UserController::class, 'following'])->name('users.following');
     Route::put('users/{username}/follow', [FollowController::class, 'store'])->name('users.follow');
     Route::delete('users/{username}/follow', [FollowController::class, 'destroy'])->name('users.unfollow');
     Route::put('users/{username}/block', [BlockController::class, 'store'])->name('users.block');

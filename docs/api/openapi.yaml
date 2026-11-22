@@ -418,6 +418,38 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PostPage" }
 
+  /users/{username}/followers:
+    parameters:
+      - $ref: "#/components/parameters/Username"
+    get:
+      operationId: listFollowers
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 60 } }
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Newest first, blocked accounts left out
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PersonPage" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /users/{username}/following:
+    parameters:
+      - $ref: "#/components/parameters/Username"
+    get:
+      operationId: listFollowing
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 60 } }
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Newest first, blocked accounts left out
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PersonPage" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
   /users/{username}/follow:
     parameters:
       - $ref: "#/components/parameters/Username"
@@ -828,13 +860,16 @@ components:
 
     Profile:
       type: object
-      required: [id, username, display_name, avatar_url, bio, campus, is_campus_verified, counts, viewer]
+      required: [id, username, display_name, avatar_url, bio, is_restricted, campus, is_campus_verified, counts, viewer]
       properties:
         id: { type: string }
         username: { type: ["string", "null"] }
         display_name: { type: ["string", "null"] }
         avatar_url: { type: ["string", "null"] }
         bio: { type: ["string", "null"] }
+        is_restricted:
+          type: boolean
+          description: True when the owner's visibility setting hides details and lists from this viewer
         campus: { type: ["string", "null"] }
         is_campus_verified: { type: boolean }
         counts:
@@ -846,11 +881,38 @@ components:
             posts: { type: integer }
         viewer:
           type: object
-          required: [is_self, is_following, is_blocked]
+          required: [is_self, is_following, is_blocked, follows_you, is_friend]
           properties:
             is_self: { type: boolean }
             is_following: { type: boolean }
             is_blocked: { type: boolean }
+            follows_you: { type: boolean }
+            is_friend: { type: boolean, description: Mutual follow }
+
+    Person:
+      type: object
+      required: [id, username, display_name, avatar_url, viewer]
+      properties:
+        id: { type: string }
+        username: { type: ["string", "null"] }
+        display_name: { type: ["string", "null"] }
+        avatar_url: { type: ["string", "null"] }
+        viewer:
+          type: object
+          required: [is_self, is_following, follows_you]
+          properties:
+            is_self: { type: boolean }
+            is_following: { type: boolean }
+            follows_you: { type: boolean }
+
+    PersonPage:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/Person" }
+        meta: { $ref: "#/components/schemas/CursorMeta" }
 
     Club:
       description: Planned (Phase 2).

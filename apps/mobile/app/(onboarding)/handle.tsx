@@ -11,12 +11,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Text } from '@/components/ui/text'
 import { useUpdateMe } from '@/features/me'
+import { useUsernameCheck } from '@/features/profile/useUsernameCheck'
 import { api, errorMessage, unwrap } from '@/lib/api'
 import { haptics } from '@/lib/haptics'
 import { curve } from '@/lib/motion'
 import { useSession, useSetMe } from '@/lib/session'
-import { useDebounced } from '@/lib/useDebounced'
-import { rules } from '@/lib/validation'
 import { cn } from '@/lib/utils'
 
 const CELEBRATION_MS = 1600
@@ -27,7 +26,6 @@ export default function HandleStep() {
   const [handle, setHandle] = useState('')
   const [claimed, setClaimed] = useState<string | null>(null)
   const update = useUpdateMe({ deferCache: true })
-  const debounced = useDebounced(handle)
 
   const suggestions = useQuery({
     queryKey: ['username-suggestions', me?.display_name],
@@ -43,22 +41,7 @@ export default function HandleStep() {
     if (firstIdea) setHandle((current) => current || firstIdea)
   }, [firstIdea])
 
-  const availability = useQuery({
-    queryKey: ['username', debounced],
-    queryFn: () => unwrap(api.GET('/usernames/{username}', { params: { path: { username: debounced } } })).then((r) => r.data),
-    enabled: rules.username.isValid(debounced),
-  })
-
-  const settled = debounced === handle && availability.data?.username === handle
-  const available = settled && availability.data?.available === true
-  const checking = rules.username.isValid(handle) && !settled
-  const hint = !handle
-    ? null
-    : handle.length >= rules.username.hintAfter && !rules.username.isValid(handle)
-      ? rules.username.message
-      : settled && !available
-        ? (availability.data?.reason ?? 'Taken. Try another or tap an idea below.')
-        : null
+  const { available, checking, hint } = useUsernameCheck(handle)
 
   const claim = () =>
     update.mutate(

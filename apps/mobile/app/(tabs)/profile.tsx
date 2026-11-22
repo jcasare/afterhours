@@ -83,9 +83,19 @@ export default function Profile() {
       </View>
       <FieldError message={changeAvatar.isError ? errorMessage(changeAvatar.error) : null} />
 
-      <Button variant="secondary" onPress={() => me.username && router.push({ pathname: '/u/[username]', params: { username: me.username } })}>
-        <Text>View my profile</Text>
-      </Button>
+      <View className="flex-row gap-3">
+        <Button className="flex-1" onPress={() => router.push('/edit-profile')}>
+          <Text>Edit profile</Text>
+        </Button>
+        <Button
+          className="flex-1"
+          variant="secondary"
+          onPress={() => me.username && router.push({ pathname: '/u/[username]', params: { username: me.username } })}
+        >
+          <Text>View profile</Text>
+        </Button>
+      </View>
+      {me.profile.bio ? <Text className="text-fg">{me.profile.bio}</Text> : null}
 
       <VerifyCampusBanner />
 

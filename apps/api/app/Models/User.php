@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Domains\Campus\Models\Campus;
 use App\Domains\Campus\Models\CampusMembership;
+use App\Domains\Identity\Enums\Audience;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Models\Profile;
 use App\Domains\Identity\Models\UserIdentity;
@@ -130,6 +131,22 @@ class User extends Authenticatable implements FilamentUser, HasName
             ->where(fn ($q) => $q->where('blocker_id', $this->id)->where('blocked_id', $other->id))
             ->orWhere(fn ($q) => $q->where('blocker_id', $other->id)->where('blocked_id', $this->id))
             ->exists();
+    }
+
+    /** Whether the viewer may see this profile's details and lists, per its visibility setting. */
+    public function profileVisibleTo(User $viewer): bool
+    {
+        if ($viewer->is($this)) {
+            return true;
+        }
+
+        return match ($this->profile?->visibility ?? Audience::Campus) {
+            Audience::Everyone => true,
+            Audience::Campus => $this->primaryMembership?->campus_id !== null
+                && $this->primaryMembership->campus_id === $viewer->primaryMembership?->campus_id,
+            Audience::Followers => $viewer->following()->whereKey($this->id)->exists(),
+            Audience::Nobody => false,
+        };
     }
 
     public function needsOnboarding(): bool

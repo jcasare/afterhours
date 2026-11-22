@@ -84,15 +84,38 @@ export default function UserProfile() {
                           <Text>Verified</Text>
                         </Badge>
                       ) : null}
+                      {p.viewer.is_friend ? (
+                        <Badge variant="secondary">
+                          <Text>Friends</Text>
+                        </Badge>
+                      ) : p.viewer.follows_you ? (
+                        <Badge variant="outline">
+                          <Text>Follows you</Text>
+                        </Badge>
+                      ) : null}
                     </View>
                   </View>
                 </View>
                 {p.bio ? <Text className="text-fg">{p.bio}</Text> : null}
+                {p.is_restricted ? (
+                  <Text className="text-fg-dimmed text-sm">This profile is only fully visible to the people its owner chose.</Text>
+                ) : null}
                 <View className="flex-row gap-6">
-                  {([['posts', 'Posts'], ['followers', 'Followers'], ['following', 'Following']] as const).map(([k, label]) => (
-                    <Text key={k} className="text-muted-foreground">
-                      <Text className="text-fg-strong font-mono-medium">{compactCount(p.counts[k])}</Text> {label}
-                    </Text>
+                  <Text className="text-muted-foreground">
+                    <Text className="text-fg-strong font-mono-medium">{compactCount(p.counts.posts)}</Text> Posts
+                  </Text>
+                  {(['followers', 'following'] as const).map((k) => (
+                    <Pressable
+                      key={k}
+                      accessibilityRole="link"
+                      disabled={p.is_restricted}
+                      onPress={() => router.push({ pathname: '/u/[username]/connections', params: { username, tab: k } })}
+                    >
+                      <Text className="text-muted-foreground">
+                        <Text className="text-fg-strong font-mono-medium">{compactCount(p.counts[k])}</Text>{' '}
+                        {k === 'followers' ? 'Followers' : 'Following'}
+                      </Text>
+                    </Pressable>
                   ))}
                 </View>
                 {p.viewer.is_self ? null : p.viewer.is_blocked ? (
@@ -107,7 +130,7 @@ export default function UserProfile() {
                       follow.mutate(!p.viewer.is_following)
                     }}
                   >
-                    <Text>{p.viewer.is_following ? 'Following' : 'Follow'}</Text>
+                    <Text>{p.viewer.is_following ? 'Following' : p.viewer.follows_you ? 'Follow back' : 'Follow'}</Text>
                   </Button>
                 )}
               </>

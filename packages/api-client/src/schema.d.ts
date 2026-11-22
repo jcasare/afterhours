@@ -347,6 +347,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/{username}/followers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        get: operations["listFollowers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{username}/following": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        get: operations["listFollowing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/{username}/follow": {
         parameters: {
             query?: never;
@@ -571,6 +607,8 @@ export interface components {
             display_name: string | null;
             avatar_url: string | null;
             bio: string | null;
+            /** @description True when the owner's visibility setting hides details and lists from this viewer */
+            is_restricted: boolean;
             campus: string | null;
             is_campus_verified: boolean;
             counts: {
@@ -582,7 +620,25 @@ export interface components {
                 is_self: boolean;
                 is_following: boolean;
                 is_blocked: boolean;
+                follows_you: boolean;
+                /** @description Mutual follow */
+                is_friend: boolean;
             };
+        };
+        Person: {
+            id: string;
+            username: string | null;
+            display_name: string | null;
+            avatar_url: string | null;
+            viewer: {
+                is_self: boolean;
+                is_following: boolean;
+                follows_you: boolean;
+            };
+        };
+        PersonPage: {
+            data: components["schemas"]["Person"][];
+            meta: components["schemas"]["CursorMeta"];
         };
         /** @description Planned (Phase 2). */
         Club: {
@@ -1267,6 +1323,58 @@ export interface operations {
                     "application/json": components["schemas"]["PostPage"];
                 };
             };
+        };
+    };
+    listFollowers: {
+        parameters: {
+            query?: {
+                q?: string;
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Newest first, blocked accounts left out */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonPage"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listFollowing: {
+        parameters: {
+            query?: {
+                q?: string;
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Newest first, blocked accounts left out */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonPage"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
         };
     };
     follow: {
