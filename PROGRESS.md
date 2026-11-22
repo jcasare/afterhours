@@ -141,6 +141,10 @@ Known gaps:
 - Mobile: hold-free recorder (tap mic, cancel or send, auto-stops at 0:30), waveform player with 1x, 1.5x and 2x speed, plays in silent mode, inbox preview, microphone permission text.
 - Verified: 145 Pest tests, type-check, Android bundle.
 
+## 2026-11-23 · App updates planned (branch `docs/app-updates`)
+
+- Spec for OTA updates, a version check endpoint with soft and hard update levels, update prompts, and staff-managed releases with an optional push to old builds. Backlog 3.U1 to 3.U4.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).

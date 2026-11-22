@@ -75,6 +75,17 @@ Expo builds (Android first), public Nuxt club/event pages with OG previews, deep
 | 3.T2 | Timetables in app | Bus tab shows routes, stops and scheduled next departures. Cached offline. |
 | 3.T3 | Service alerts | Staff publish alerts. Shown as a banner and sent as push to stop subscribers. |
 
+### App updates (ships with the Phase 3 release)
+
+Spec: [features/app-updates.md](features/app-updates.md).
+
+| # | Story | Acceptance criteria |
+| --- | --- | --- |
+| 3.U1 | OTA updates | `expo-updates` with EAS Update channels (preview, production), fingerprint `runtimeVersion`, applied on next launch. |
+| 3.U2 | Version endpoint + headers | `GET /app/version` returns latest, minimum and level. App version headers on every request; below minimum returns 426. Device versions stored. |
+| 3.U3 | Update prompts | Soft banner (once per 3 days per version), hard update screen, What's new sheet after updating. |
+| 3.U4 | Releases in Filament | Staff add releases, see devices per version, publish quietly or with one push to old builds, raise the minimum with a second confirmation. |
+
 ### Timetable and calendar (ships with the Phase 3 release)
 
 Spec: [features/timetable-calendar.md](features/timetable-calendar.md).
