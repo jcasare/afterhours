@@ -18,6 +18,9 @@ Home
   New chat → pick friends → direct or group
 Discover
   Search, trending, clubs, people, events → Event detail → RSVP / Ticket checkout
+  Study: My courses (from programme and timetable) → Course page [Past questions | Tips | Discussion | Groups | Resources]
+    Past question → Paper viewer (offline download) → Solutions thread
+    Upload paper (photos or PDF, tag year and type) · Add a tip · Create or join a study group
 Create (floating action)
   Post (text, media, poll, question) → Audience → Publish
 Bus
@@ -58,4 +61,4 @@ Sign in (driver account) → Pick vehicle + route → Start shift (foreground tr
 
 ## Admin (Filament, /admin)
 
-Campuses · Users · Academics [Semesters, Academic dates, Venues, Course catalogue] · Clubs (review queue) · Reports queue · Daily Drops · Events · Transit [Routes, Stops, Timetables, Vehicles, Drivers, Live board, Alerts] · Products · Orders · Payments · Audit log
+Campuses · Users · Academics [Colleges, Programmes, Curricula, Course catalogue, Semesters, Academic dates, Venues] · Study [Past papers review queue, Tips moderation, Course reps, Takedown requests] · Clubs (review queue) · Reports queue · Daily Drops · Events · Transit [Routes, Stops, Timetables, Vehicles, Drivers, Live board, Alerts] · Products · Orders · Payments · Audit log

@@ -99,6 +99,28 @@ erDiagram
 | transit_alerts | id, campus_id, route_id (nullable), stop_id (nullable), effect, header, body, starts_at, ends_at | `effect`: delay, detour, suspended, info |
 | transit_stop_subscriptions | user_id, stop_id, route_id, notify_minutes_before, days, window_start, window_end | "Tell me when it's 3 min away" |
 
+## Study Hub
+
+Full spec in [features/study-hub.md](features/study-hub.md). `courses` is shared with the timetable.
+
+```mermaid
+erDiagram
+  campuses ||--o{ colleges : has
+  colleges ||--o{ departments : has
+  departments ||--o{ programmes : offers
+  programmes ||--o{ programme_courses : curriculum
+  courses ||--o{ programme_courses : in
+  users ||--o| student_programmes : studies
+  programmes ||--o{ student_programmes : enrols
+  courses ||--o{ past_papers : has
+  courses ||--o{ course_tips : has
+  course_tips ||--o{ tip_votes : gets
+  courses ||--o{ study_groups : has
+  study_groups ||--o{ study_sessions : schedules
+  courses ||--o{ course_resources : has
+  courses ||--o{ course_roles : reps
+```
+
 ## Messaging and social graph
 
 Full spec in [features/messaging-and-social.md](features/messaging-and-social.md).

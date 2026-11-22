@@ -88,6 +88,15 @@ Known gaps:
 - New spec [docs/features/messaging-and-social.md](docs/features/messaging-and-social.md): DMs, groups, club chats, requests, voice notes, shares, safety; followers, friends, private accounts, close friends, suggestions; Moments, status, profile songs, friend sparks; explicit exclusions (live location, anonymous DMs).
 - Backlog 2.M1 to 2.M8, 2.F1 to 2.F2, 2.G1 to 2.G4. Reverb moves to Phase 2. ERD, architecture, navigation, permissions, retention playbook and PLAN.md amended.
 
+## 2026-11-23 · Profiles complete (branch `feature/profile-complete`)
+
+- Edit profile (name, username with live check, bio, vibes, profile and message audiences), followers and following lists with search, Friends and Follows you labels, profile visibility enforced. 87 Pest tests.
+
+## 2026-11-23 · Study Hub planned (branch `docs/study-hub`)
+
+- New spec [docs/features/study-hub.md](docs/features/study-hub.md): programmes and curricula, course pages, past questions bank with review and takedowns, course tips (never lecturer ratings), discussion, study groups, resources, course reps, mentors later.
+- Backlog 3.S1 to 3.S9 with the Phase 3 release. ERD, architecture, navigation, permissions, retention playbook and PLAN.md amended.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).

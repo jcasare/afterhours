@@ -34,6 +34,10 @@ Roles: **Guest** (no account), **Student** (verified campus member), **Club Mod*
 | View own timetable, exams, deadlines | | own only | own only | own only | support only, audit-logged |
 | Share timetable copy link | | ✓ | ✓ | ✓ | |
 | See a friend's free/busy | | mutual consent | mutual consent | mutual consent | |
+| Upload past questions, tips, resources | | ✓ (verified campus) | | | |
+| Approve past papers for a course | | course reps and trusted reviewers | | | ✓ |
+| See a student's programme and level | | owner; others only if they opt in | | | ✓ |
+| Handle takedown requests | | | | | ✓ |
 | Manage semesters, academic dates, venues, course catalogue | | suggest catalogue entries | | | ✓ |
 | View bus map, bus timetables, alerts | ✓ (public) | ✓ | ✓ | ✓ | ✓ |
 | Subscribe to stop arrival alerts | | ✓ | ✓ | ✓ | ✓ |

@@ -256,3 +256,6 @@ Add a student timetable and calendar as a core utility module shipping with the 
 
 2026-11-23 · Messaging, friends and Gen Z features
 Add in-app messaging in Phase 2 (DMs, group and club chats, message requests, photos, voice notes, shares, reactions, offline sending) on Laravel Reverb, which moves up from the bus phase. Extend the social graph with followers lists, friends as mutual follows, private accounts, close friends and people you may know. Add Moments (24-hour stories), status, friend sparks without loss alerts, and later profile songs. No live location or friends map, and no anonymous DMs. Messages are not end-to-end encrypted in the MVP. Details: docs/features/messaging-and-social.md.
+
+2026-11-23 · Study Hub
+Add a Study Hub with the Phase 3 release: programmes and curricula, an optional "what do you study?" step, one page per course with past questions (reviewed, discussable, downloadable offline), structured course tips (never about lecturers), discussion and coursemates. Study groups with chat and scheduled sessions follow once messaging exists. Past questions honour takedowns and the university's policy, to be confirmed with KNUST and the SRC. Details: docs/features/study-hub.md.

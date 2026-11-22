@@ -90,6 +90,22 @@ Spec: [features/timetable-calendar.md](features/timetable-calendar.md).
 | 3.C7 | Exams and deadlines | Exam entries with venue, seat and countdown. Personal deadlines linked to a course. |
 | 3.C8 | Calendar subscription | Private, resettable ICS feed for Google Calendar and Apple Calendar. |
 
+### Study Hub (ships with the Phase 3 release)
+
+Spec: [features/study-hub.md](features/study-hub.md). Shares the course catalogue with the timetable.
+
+| # | Story | Acceptance criteria |
+| --- | --- | --- |
+| 3.S1 | Programmes and curricula | Staff manage colleges, departments, programmes and programme courses in Filament. Course catalogue shared with the timetable. |
+| 3.S2 | "What do you study?" | Optional onboarding and profile step for programme, level and entry year. Private by default. Personalises course suggestions. |
+| 3.S3 | Course pages | Overview, past questions, tips, discussion and coursemates (opt-in) per course code. |
+| 3.S4 | Past questions upload and review | PDF or photos (combined on device), tagged by year, semester and type. Filament review queue, duplicate check, "leaked or unreleased" report hides at once, takedown process. |
+| 3.S5 | Past question discussion | Threaded solutions per paper, helpful votes, verified answers from course reps. |
+| 3.S6 | Offline papers | Download for revision without data, storage shown. |
+| 3.S7 | Course tips | Difficulty, workload, how-I-passed, tags, helpful votes, anonymous option. About the course only, never lecturers. |
+| 3.S8 | Study groups | Per-course groups with chat and scheduled sessions in members' calendars. Needs Phase 2 messaging. |
+| 3.S9 | Course reps | Staff appoint reps and trusted reviewers who approve papers for their courses. |
+
 ## Phase 3b: Live bus tracking
 
 | # | Story | Acceptance criteria |
@@ -109,13 +125,14 @@ Event publishing for approved clubs, free RSVP, Paystack ticketing with webhook 
 
 ## Later
 
-Profile songs (Spotify, Apple Music, Audiomack, Boomplay links), shareable profile and Moment cards, Semester Wrapped, official timetable import from the Registry, screenshot timetable import, opt-in "free together" with friends, classmates in the same course, hall announcements, lost and found, student marketplace.
+Study mentors ("Ask a Level 400"), contributor badges, revision checklists, profile songs (Spotify, Apple Music, Audiomack, Boomplay links), shareable profile and Moment cards, Semester Wrapped, official timetable import from the Registry, screenshot timetable import, opt-in "free together" with friends, classmates in the same course, hall announcements, lost and found, student marketplace.
 
 ## Open questions
 
 - Confirm the KNUST student email domain and whether every student has access to it.
 - Confirm Paystack merchant onboarding for ticket sales and the platform's commission model.
 - Moderation staffing: who handles reports and in what response time.
+- KNUST and SRC position on sharing past questions; existing archives (library, departments) to partner with; official programme structures and course codes; who serves as course reps at launch.
 - KNUST Registry: are lecture and exam timetables published digitally, and can they be shared? Official venue names and codes, and the launch semester's academic calendar.
 - KNUST Transport Unit and shuttle operators: partnership, official routes and stops, driver participation, who supplies driver phones.
 - Brand name and domain (kept env-driven until confirmed).

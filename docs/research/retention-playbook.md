@@ -45,6 +45,7 @@ Utility gets them in daily   →   Social gives them a reason to stay   →   Id
 ### Phase 3: utility hooks
 
 - **Timetable and calendar.** "Now and next" on Home, class reminders with venue, copy a coursemate's timetable by link or QR, exam countdowns. See [timetable-calendar.md](../features/timetable-calendar.md).
+- **Study Hub.** Past questions, course tips and study groups on one page per course. Likely the strongest reason to install, and the busiest feature in exam season. See [study-hub.md](../features/study-hub.md).
 - **Leave-now reminders.** Class reminder plus next shuttle ETA when the venue is near a stop.
 - **Bus widget** on the Android home screen: next bus at your saved stop.
 - **Live bus notification.** Android 16 progress-style Live Update and iOS Live Activity: "Unity Hall loop · 3 min".
