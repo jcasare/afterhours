@@ -39,6 +39,11 @@ class AppServiceProvider extends ServiceProvider
             'comment' => Comment::class,
         ]);
 
+        // Locally, devices reach the API by LAN IP or 10.0.2.2, so media URLs follow the host they called.
+        if ($this->app->isLocal() && ! $this->app->runningInConsole()) {
+            config(['filesystems.disks.public.url' => request()->getSchemeAndHttpHost().'/storage']);
+        }
+
         RateLimiter::for('auth-code', fn (Request $request) => [
             // Per destination, so one number or inbox can't be flooded from many IPs.
             Limit::perHour(6)->by('dest:'.strtolower((string) ($request->input('identifier') ?? $request->input('email')))),
