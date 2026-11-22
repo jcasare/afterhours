@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Image } from 'expo-image'
 import * as SecureStore from 'expo-secure-store'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
+import { clearAppLock } from '@/features/applock/store'
 import { api, setApiToken, unwrap } from './api'
 
 const TOKEN_KEY = 'session.token'
@@ -39,7 +40,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   })
 
   const clear = useCallback(async () => {
-    await Promise.all([Image.clearDiskCache(), Image.clearMemoryCache()]).catch(() => undefined)
+    await Promise.all([Image.clearDiskCache(), Image.clearMemoryCache(), clearAppLock()]).catch(() => undefined)
     await SecureStore.deleteItemAsync(TOKEN_KEY)
     setApiToken(null)
     setToken(null)

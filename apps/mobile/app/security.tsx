@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Text } from '@/components/ui/text'
+import { AppLockSettingsSection } from '@/features/applock/AppLockSettings'
 import { useDevCodeAutofill } from '@/features/auth/useDevCodeAutofill'
 import {
   useAddContact,
@@ -68,6 +69,7 @@ export default function Security() {
       </Section>
 
       <TwoStepSection onCodes={setCodes} />
+      <AppLockSettingsSection />
       <DevicesSection />
       <DeleteAccountSection />
     </Screen>

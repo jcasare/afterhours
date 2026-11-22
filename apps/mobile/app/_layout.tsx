@@ -16,6 +16,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { useUniwind } from 'uniwind'
+import { AppLockProvider } from '@/features/applock/AppLockProvider'
 import { SessionProvider, useSession } from '@/lib/session'
 
 SplashScreen.preventAutoHideAsync()
@@ -38,7 +39,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
-          <Navigator />
+          <AppLockProvider>
+            <Navigator />
+          </AppLockProvider>
         </SessionProvider>
       </QueryClientProvider>
     </SafeAreaProvider>

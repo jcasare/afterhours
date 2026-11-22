@@ -48,6 +48,7 @@ How the platform protects students, what is still open, and what must be true be
 - Production refuses to boot with `APP_DEBUG=true`, the log SMS driver, exposed codes, or no `APP_KEY`.
 - CORS limited to configured browser origins. Baseline security headers on every response; API responses are `no-store`.
 - Mobile: tokens in the Keychain or Keystore (SecureStore); release builds require an `https://` API URL; signing out clears the query and image caches.
+- **App lock (opt-in):** Face ID, Touch ID or fingerprint, with a 4-digit app PIN as fallback (salted hash in SecureStore). Locks on launch and after a chosen time away; the app-switcher preview is covered while inactive. Five wrong PINs sign the device out, so the PIN cannot be brute-forced; getting back in needs a sign-in code. Sign-out removes the lock.
 
 ## Known gaps
 

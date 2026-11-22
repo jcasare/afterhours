@@ -107,6 +107,10 @@ Known gaps:
 - [SECURITY.md](SECURITY.md): threat model, controls, known gaps, production checklist.
 - Verified: 108 Pest tests, 64 token tests, type-check across packages, Android bundle.
 
+## 2026-11-23 · App lock (branch `feature/app-lock`)
+
+- Opt-in Face ID / Touch ID / fingerprint with a 4-digit PIN fallback, lock on launch and after 0, 1, 5 or 15 minutes away, app-switcher privacy cover, sign-out after 5 wrong PINs, Gen Z lock screen with shake and haptics. Settings in Security. Sticker component replaces emoji on security screens.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).
