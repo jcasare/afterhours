@@ -1,13 +1,32 @@
-import { View } from 'react-native'
-import Animated, { FadeInDown } from 'react-native-reanimated'
-import { tokens } from '@afterhours/design-tokens'
-import { Screen } from '@/components/Screen'
+import { FlashList } from '@shopify/flash-list'
+import { router } from 'expo-router'
+import { useMemo, useState } from 'react'
+import { RefreshControl, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Fab } from '@/components/Fab'
+import { Loader } from '@/components/Loader'
+import { Segmented } from '@/components/Segmented'
 import { VerifyCampusBanner } from '@/components/VerifyCampusBanner'
+import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
-import { curve } from '@/lib/motion'
+import { useFeed } from '@/features/feed/api'
+import { PostCard, PostCardSkeleton } from '@/features/feed/PostCard'
+import type { FeedTab } from '@/features/feed/types'
+import { useImpressions } from '@/features/feed/useImpressions'
+import { errorMessage } from '@/lib/api'
 import { useSession } from '@/lib/session'
 
-const rise = (i: number) => FadeInDown.duration(tokens.duration.slow).delay(i * 70).easing(curve('enter'))
+const TABS: { value: FeedTab; label: string }[] = [
+  { value: 'for_you', label: 'For You' },
+  { value: 'following', label: 'Following' },
+  { value: 'campus', label: 'Campus' },
+]
+
+const EMPTY: Record<FeedTab, { title: string; line: string }> = {
+  for_you: { title: 'Quiet on campus', line: 'Be the first to post something today.' },
+  following: { title: 'Follow some people', line: 'Posts from people you follow show up here. Find them on Campus.' },
+  campus: { title: 'Quiet on campus', line: 'Be the first to post something today.' },
+}
 
 function greeting(hour = new Date().getHours()) {
   if (hour < 5) return 'Up late'
@@ -17,37 +36,77 @@ function greeting(hour = new Date().getHours()) {
 }
 
 export default function Home() {
+  const insets = useSafeAreaInsets()
   const { me } = useSession()
+  const [tab, setTab] = useState<FeedTab>('for_you')
+  const feed = useFeed(tab)
+  const impressions = useImpressions(`feed:${tab}`)
+  const posts = useMemo(() => feed.data?.pages.flatMap((p) => p.data) ?? [], [feed.data])
+
+  const compose = () => router.push(me?.is_campus_verified ? '/compose' : '/verify-campus')
 
   return (
-    <Screen>
-      <Animated.View entering={rise(0)} className="gap-1">
-        <Text className="text-muted-foreground font-mono text-xs uppercase tracking-widest">
-          {me?.campus?.short_name} · @{me?.username}
-        </Text>
-        <Text className="text-fg-strong text-4xl font-extrabold tracking-tight">
-          {greeting()}, {me?.display_name?.split(' ')[0]}
-        </Text>
-      </Animated.View>
-
-      <Animated.View entering={rise(1)}>
-        <VerifyCampusBanner />
-      </Animated.View>
-
-      <Animated.View entering={rise(2)} className="bg-card gap-4 rounded-xl p-5">
-        <Text className="text-primary font-mono-medium text-xs uppercase tracking-widest">Daily Drop · coming soon</Text>
-        <Text className="text-fg-strong text-2xl font-bold leading-tight tracking-tight">
-          One campus question a day. Answer to see what everyone else said.
-        </Text>
-        <Text className="text-muted-foreground text-sm">The first Drops land with the feed in the next update.</Text>
-      </Animated.View>
-
-      <Animated.View entering={rise(3)}>
-        <View className="gap-1">
-          <Text className="text-fg-strong text-lg font-bold">Your feed is on its way</Text>
-          <Text className="text-muted-foreground">Posts from your campus, your clubs and the people you follow.</Text>
-        </View>
-      </Animated.View>
-    </Screen>
+    <View className="bg-background flex-1">
+      <FlashList
+        data={posts}
+        keyExtractor={(post) => post.id}
+        renderItem={({ item }) => <PostCard post={item} />}
+        ItemSeparatorComponent={() => <View className="bg-border mx-5 h-px opacity-60" />}
+        onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && feed.fetchNextPage()}
+        onEndReachedThreshold={0.6}
+        refreshControl={<RefreshControl refreshing={feed.isRefetching && !feed.isFetchingNextPage} onRefresh={() => void feed.refetch()} />}
+        contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: 120 }}
+        onViewableItemsChanged={impressions.onViewableItemsChanged}
+        viewabilityConfig={impressions.viewabilityConfig}
+        ListHeaderComponent={
+          <View className="gap-5 px-5 pb-2">
+            <View className="gap-1">
+              <Text className="text-muted-foreground font-mono text-xs uppercase tracking-widest">
+                {me?.campus?.short_name} · @{me?.username}
+              </Text>
+              <Text className="text-fg-strong text-4xl font-extrabold tracking-tight">
+                {greeting()}, {me?.display_name?.split(' ')[0]}
+              </Text>
+            </View>
+            <VerifyCampusBanner />
+            <Segmented options={TABS} value={tab} onChange={setTab} />
+          </View>
+        }
+        ListEmptyComponent={
+          feed.isPending ? (
+            <View>
+              <PostCardSkeleton />
+              <PostCardSkeleton />
+            </View>
+          ) : feed.isError ? (
+            <View className="items-center gap-4 px-8 py-16">
+              <Text className="text-fg text-center">{errorMessage(feed.error)}</Text>
+              <Button variant="outline" onPress={() => feed.refetch()}>
+                <Text>Try again</Text>
+              </Button>
+            </View>
+          ) : (
+            <View className="items-center gap-2 px-8 py-16">
+              <Text className="text-fg-strong text-xl font-bold">{EMPTY[tab].title}</Text>
+              <Text className="text-muted-foreground text-center">{EMPTY[tab].line}</Text>
+            </View>
+          )
+        }
+        ListFooterComponent={
+          feed.isFetchingNextPage ? (
+            <View className="py-8">
+              <Loader />
+            </View>
+          ) : posts.length > 0 && !feed.hasNextPage ? (
+            <View className="items-center gap-1 py-10">
+              <Text className="text-2xl">✨</Text>
+              <Text className="text-fg-strong font-semibold">You're all caught up</Text>
+              <Text className="text-muted-foreground text-sm">Go touch grass. We'll be here.</Text>
+            </View>
+          ) : null
+        }
+      />
+      <Fab label="Create a post" onPress={compose} />
+    </View>
   )
 }

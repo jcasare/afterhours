@@ -71,6 +71,9 @@ function Navigator() {
         <Stack.Protected guard={signedIn && !onboarding}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="verify-campus" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="compose" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="post/[id]" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="u/[username]" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="design" />
         </Stack.Protected>
       </Stack>

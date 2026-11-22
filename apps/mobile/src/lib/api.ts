@@ -48,3 +48,20 @@ export async function unwrap<T>(promise: Promise<{ data?: T; error?: unknown }>)
 function isNetworkError(error: unknown): boolean {
   return error instanceof Error && (error.name === 'AbortError' || error.message === 'Network request failed')
 }
+
+/** For 204 endpoints: resolves on success, throws the API error otherwise. */
+export async function expectOk(promise: Promise<{ error?: unknown; response: Response }>): Promise<void> {
+  const { error, response } = await promise
+  if (error !== undefined || !response.ok) throw error ?? new Error(`Request failed (${response.status})`)
+}
+
+export type UploadPurpose = 'post' | 'avatar'
+
+/** Multipart upload to /media. React Native's FormData takes { uri, name, type } for files. */
+export async function uploadImage(file: { uri: string; name: string; type: string }, purpose: UploadPurpose) {
+  const form = new FormData()
+  form.append('purpose', purpose)
+  form.append('file', file as unknown as Blob)
+
+  return unwrap(api.POST('/media', { body: { purpose, file: '' }, bodySerializer: () => form })).then((r) => r.data)
+}

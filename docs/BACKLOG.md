@@ -9,10 +9,10 @@ Each item ships as a vertical slice: migration, model, policy, action, endpoint,
 | 1.1 | Campus model + KNUST seed | ✅ Campus, email domain and membership tables, KNUST seeded (domain `st.knust.edu.gh` assumed), Filament campus admin. |
 | 1.2 | Passwordless sign-in | ✅ Phone/email codes, username sign-in, Google. Hashed codes, 60 s cooldown, 5 attempts, per-destination limits. Apple sign-in and a Ghanaian SMS driver still to add. |
 | 1.3 | Campus email verification | ✅ Code to a campus-domain email marks membership verified. Campus-domain sign-in (email or Google) verifies automatically. |
-| 1.4 | Profile + username | ✅ Handle suggestions, availability, reserved names, interests, privacy settings. Avatar upload still to do. |
-| 1.5 | Feed: create and list posts | Text and image posts, cursor pagination, campus scoping, For You / Following / My Campus. |
-| 1.6 | Reactions + comments | One reaction per user per post, comment thread one level deep, counts cached. |
-| 1.7 | Report + block | Report any post, comment or user. Blocks hide content both ways. Reports appear in Filament queue. |
+| 1.4 | Profile + username | ✅ Handle suggestions, availability, reserved names, interests, privacy settings, avatar upload (square WebP). |
+| 1.5 | Feed: create and list posts | ✅ Text and photo posts (up to 4, WebP variants, EXIF stripped), audience, campus scoping, For You / Following / Campus with cursor pagination. For You is the campus feed until ranking v1. |
+| 1.6 | Reactions + comments | ✅ Five reactions with double-tap fire, one-level threads, cached counts, optimistic UI. |
+| 1.7 | Report + block | ✅ Report posts, comments and accounts. Blocks hide content and profiles both ways and remove follows. Filament queue with remove, suspend and dismiss. |
 | 1.8 | Staff access to Filament | ✅ Panel gated on `is_staff`, `staff:create` command. Audit log for admin actions still to do. |
 
 ### Phase 1 experience bar

@@ -68,6 +68,21 @@ Known gaps:
 - Backlog 3.C1 to 3.C9 (ships with the Phase 3 release), Academics domain, ERD, navigation (Home "Now and next", Calendar from the Home header, Filament Academics), permissions, retention playbook and PLAN.md amended.
 - Open: KNUST Registry timetable data, venue codes, launch semester academic calendar.
 
+## 2026-11-23 · Feed (branch `feature/feed`)
+
+- API: posts, photo uploads (WebP variants, EXIF stripped, avatar crops), feed tabs, reactions, one-level comments, follows, blocks, reports, interaction signals, profiles. Unseen posts return 404. Enforced morph map.
+- Moderation: Filament reports queue with badge, remove content, suspend account (revokes tokens), dismiss; resolving closes duplicate reports.
+- Sign in with Apple: generalised OIDC verifier for Google and Apple, nonce replay check, first-sign-in name. Buttons with official marks, disabled in Expo Go.
+- Mobile: Home feed (FlashList, tabs, pull to refresh, skeletons, caught-up marker, impressions batching), post card (double-tap fire burst, long-press reaction picker, report/block/delete sheet), composer (on-device resize to JPEG, background uploads with retry, audience chips), post detail with threaded comments, profiles with optimistic follow, avatar upload, low-data mode.
+- Dev: `pnpm dev` runs API, queue, logs, web and watchers for tokens and API types.
+- Verified: 81 Pest tests, 64 token tests, type-check across all packages, Android bundle 4.9 MB.
+
+Known gaps:
+
+- Not yet exercised end to end on a device. Apple and Google need a development build with real client IDs (`APPLE_CLIENT_IDS`, `GOOGLE_CLIENT_IDS`, `EXPO_PUBLIC_GOOGLE_*`).
+- Media is stored on the local public disk; switch `MEDIA_DISK` to S3 + CDN before launch.
+- For You is chronological campus until ranking v1. Admin audit log and web login still pending.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).
