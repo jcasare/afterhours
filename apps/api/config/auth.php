@@ -114,4 +114,7 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    // Region used to read phone numbers typed without a country code.
+    'phone_region' => env('AUTH_PHONE_REGION', 'GH'),
+
 ];

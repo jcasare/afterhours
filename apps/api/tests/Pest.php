@@ -12,7 +12,7 @@
 */
 
 pest()->extend(Tests\TestCase::class)
- // ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
     ->in('Feature');
 
 /*
@@ -44,4 +44,43 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helpers
+|--------------------------------------------------------------------------
+*/
+
+function fakeSms(): Tests\Fakes\FakeSmsSender
+{
+    $fake = new Tests\Fakes\FakeSmsSender;
+    app()->instance(App\Domains\Identity\Contracts\SmsSender::class, $fake);
+
+    return $fake;
+}
+
+/** The code from the most recent sign-in email sent to this address. */
+function emailedCode(string $email): string
+{
+    $code = null;
+    Illuminate\Support\Facades\Notification::assertSentOnDemand(
+        App\Domains\Identity\Notifications\OneTimeCodeNotification::class,
+        function ($notification, $channels, $notifiable) use ($email, &$code) {
+            if ($notifiable->routes['mail'] === $email) {
+                $code = $notification->code;
+            }
+
+            return true;
+        },
+    );
+
+    return $code ?? throw new RuntimeException("No code emailed to {$email}");
+}
+
+function knust(): App\Domains\Campus\Models\Campus
+{
+    return App\Domains\Campus\Models\Campus::factory()
+        ->withDomain('st.knust.edu.gh')
+        ->create(['slug' => 'knust', 'short_name' => 'KNUST']);
 }

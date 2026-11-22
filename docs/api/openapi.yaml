@@ -24,50 +24,217 @@ paths:
                 properties:
                   data: { $ref: "#/components/schemas/Meta" }
 
-  /auth/register:
-    post:
-      operationId: register
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/RegisterRequest" }
-      responses:
-        "201": { $ref: "#/components/responses/AuthToken" }
-        "422": { $ref: "#/components/responses/ValidationError" }
-
-  /auth/login:
-    post:
-      operationId: login
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/LoginRequest" }
-      responses:
-        "200": { $ref: "#/components/responses/AuthToken" }
-        "422": { $ref: "#/components/responses/ValidationError" }
-
-  /me:
+  /campuses:
     get:
-      operationId: getMe
+      operationId: listCampuses
+      security: []
       responses:
         "200":
-          description: Current user
+          description: Campuses open for sign-up
           content:
             application/json:
               schema:
                 type: object
                 required: [data]
                 properties:
-                  data: { $ref: "#/components/schemas/User" }
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Campus" }
+
+  /auth/code:
+    post:
+      operationId: requestSignInCode
+      security: []
+      description: Sends a 6-digit code. For username sign-in it goes to the account's phone, or its email when there is no phone.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SignInCodeRequest" }
+      responses:
+        "202":
+          description: Code sent if the destination can receive it
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, data]
+                properties:
+                  message: { type: string }
+                  data:
+                    type: object
+                    required: [sent_to]
+                    properties:
+                      sent_to:
+                        type: ["string", "null"]
+                        description: Masked destination, username sign-in only
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /auth/code/verify:
+    post:
+      operationId: verifySignInCode
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VerifySignInCodeRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/AuthSession" }
+        "201": { $ref: "#/components/responses/AuthSession" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /auth/google:
+    post:
+      operationId: signInWithGoogle
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_token, device_name]
+              properties:
+                id_token: { type: string }
+                device_name: { type: string, maxLength: 100 }
+      responses:
+        "200": { $ref: "#/components/responses/AuthSession" }
+        "201": { $ref: "#/components/responses/AuthSession" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /auth/logout:
+    post:
+      operationId: logout
+      responses:
+        "204": { description: Token revoked }
         "401": { $ref: "#/components/responses/Unauthenticated" }
+
+  /usernames/suggestions:
+    get:
+      operationId: suggestUsernames
+      security: []
+      parameters:
+        - name: seed
+          in: query
+          schema: { type: string, maxLength: 60 }
+      responses:
+        "200":
+          description: Available handle ideas
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { type: string }
+
+  /usernames/{username}:
+    get:
+      operationId: checkUsername
+      security: []
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Availability
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [username, available, reason]
+                    properties:
+                      username: { type: string }
+                      available: { type: boolean }
+                      reason: { type: ["string", "null"] }
+
+  /me:
+    get:
+      operationId: getMe
+      responses:
+        "200": { $ref: "#/components/responses/Me" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+    patch:
+      operationId: updateMe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateMeRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/Me" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /me/campus:
+    put:
+      operationId: selectCampus
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [campus_id]
+              properties:
+                campus_id: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/Me" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /me/campus/email:
+    post:
+      operationId: requestCampusEmailCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        "202":
+          description: Code sent to the campus inbox
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /me/campus/email/verify:
+    post:
+      operationId: verifyCampusEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code]
+              properties:
+                email: { type: string, format: email }
+                code: { type: string, pattern: "^[0-9]{6}$" }
+      responses:
+        "200": { $ref: "#/components/responses/Me" }
+        "422": { $ref: "#/components/responses/ValidationError" }
 
   /feed:
     get:
       operationId: getFeed
+      description: Planned (Phase 1 feed slice).
       parameters:
         - name: tab
           in: query
@@ -83,6 +250,7 @@ paths:
   /posts:
     post:
       operationId: createPost
+      description: Planned (Phase 1 feed slice).
       requestBody:
         required: true
         content:
@@ -103,6 +271,7 @@ paths:
   /clubs/{handle}:
     get:
       operationId: getClub
+      description: Planned (Phase 2).
       security: []
       parameters:
         - name: handle
@@ -124,6 +293,7 @@ paths:
   /events/{id}:
     get:
       operationId: getEvent
+      description: Planned (Phase 4).
       security: []
       parameters:
         - name: id
@@ -155,8 +325,8 @@ components:
       schema: { type: string }
 
   responses:
-    AuthToken:
-      description: Authenticated
+    AuthSession:
+      description: Signed in. 201 when the account was just created.
       content:
         application/json:
           schema:
@@ -165,10 +335,20 @@ components:
             properties:
               data:
                 type: object
-                required: [token, user]
+                required: [token, is_new, user]
                 properties:
                   token: { type: string }
-                  user: { $ref: "#/components/schemas/User" }
+                  is_new: { type: boolean }
+                  user: { $ref: "#/components/schemas/Me" }
+    Me:
+      description: The signed-in account
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: "#/components/schemas/Me" }
     ValidationError:
       description: Validation failed
       content:
@@ -179,8 +359,18 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: Not allowed, for example a suspended account
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
     NotFound:
       description: Not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    TooManyRequests:
+      description: Rate limited or in code cooldown
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
@@ -210,45 +400,86 @@ components:
             type: array
             items: { type: string }
 
-    RegisterRequest:
-      type: object
-      required: [email, password, username, device_name]
-      properties:
-        email: { type: string, format: email }
-        password: { type: string, minLength: 8 }
-        username: { type: string, pattern: "^[a-z0-9_.]{3,30}$" }
-        device_name: { type: string }
+    SignInChannel:
+      type: string
+      enum: [email, phone, username]
 
-    LoginRequest:
+    SignInCodeRequest:
       type: object
-      required: [email, password, device_name]
+      required: [channel, identifier]
       properties:
-        email: { type: string, format: email }
-        password: { type: string }
-        device_name: { type: string }
+        channel: { $ref: "#/components/schemas/SignInChannel" }
+        identifier:
+          type: string
+          maxLength: 255
+          description: Email, phone (local or +233...), or username
+
+    VerifySignInCodeRequest:
+      type: object
+      required: [channel, identifier, code, device_name]
+      properties:
+        channel: { $ref: "#/components/schemas/SignInChannel" }
+        identifier: { type: string, maxLength: 255 }
+        code: { type: string, pattern: "^[0-9]{6}$" }
+        device_name: { type: string, maxLength: 100 }
+
+    Interest:
+      type: string
+      enum: [technology, entrepreneurship, music, entertainment, fashion, gaming, sports, fitness, photography, career, volunteering, academics]
+
+    Audience:
+      type: string
+      enum: [everyone, campus, followers, nobody]
+
+    UpdateMeRequest:
+      type: object
+      properties:
+        username: { type: string, pattern: "^[a-z0-9._]{3,30}$" }
+        display_name: { type: string, maxLength: 60 }
+        bio: { type: ["string", "null"], maxLength: 280 }
+        interests:
+          type: array
+          maxItems: 12
+          items: { $ref: "#/components/schemas/Interest" }
+        visibility: { $ref: "#/components/schemas/Audience" }
+        allow_messages_from: { $ref: "#/components/schemas/Audience" }
 
     Campus:
       type: object
-      required: [id, slug, name, short_name]
+      required: [id, slug, name, short_name, city]
       properties:
         id: { type: string }
         slug: { type: string }
         name: { type: string }
         short_name: { type: string }
+        city: { type: string }
 
-    User:
+    Me:
       type: object
-      required: [id, username, display_name, avatar_url, campus, is_campus_verified]
+      required: [id, username, display_name, avatar_url, email, phone, campus, is_campus_verified, needs_onboarding, profile]
       properties:
         id: { type: string }
-        username: { type: string }
-        display_name: { type: string }
+        username: { type: ["string", "null"] }
+        display_name: { type: ["string", "null"] }
         avatar_url: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        phone: { type: ["string", "null"] }
         campus:
           oneOf:
             - $ref: "#/components/schemas/Campus"
             - type: "null"
         is_campus_verified: { type: boolean }
+        needs_onboarding: { type: boolean }
+        profile:
+          type: object
+          required: [bio, interests, visibility, allow_messages_from]
+          properties:
+            bio: { type: ["string", "null"] }
+            interests:
+              type: array
+              items: { $ref: "#/components/schemas/Interest" }
+            visibility: { $ref: "#/components/schemas/Audience" }
+            allow_messages_from: { $ref: "#/components/schemas/Audience" }
 
     Author:
       description: Null fields when the post is anonymous.
@@ -334,7 +565,7 @@ components:
         id: { type: string }
         handle: { type: string }
         name: { type: string }
-        category: { type: string }
+        category: { $ref: "#/components/schemas/Interest" }
         description: { type: string }
         logo_url: { type: ["string", "null"] }
         cover_url: { type: ["string", "null"] }

@@ -20,23 +20,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/register": {
+    "/campuses": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["listCampuses"];
         put?: never;
-        post: operations["register"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/auth/login": {
+    "/auth/code": {
         parameters: {
             query?: never;
             header?: never;
@@ -45,7 +45,88 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["login"];
+        /** @description Sends a 6-digit code. For username sign-in it goes to the account's phone, or its email when there is no phone. */
+        post: operations["requestSignInCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/code/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifySignInCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["signInWithGoogle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/usernames/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["suggestUsernames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/usernames/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["checkUsername"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -65,6 +146,54 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        patch: operations["updateMe"];
+        trace?: never;
+    };
+    "/me/campus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["selectCampus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/campus/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["requestCampusEmailCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/campus/email/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifyCampusEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -75,6 +204,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Planned (Phase 1 feed slice). */
         get: operations["getFeed"];
         put?: never;
         post?: never;
@@ -93,6 +223,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Planned (Phase 1 feed slice). */
         post: operations["createPost"];
         delete?: never;
         options?: never;
@@ -107,6 +238,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Planned (Phase 2). */
         get: operations["getClub"];
         put?: never;
         post?: never;
@@ -123,6 +255,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Planned (Phase 4). */
         get: operations["getEvent"];
         put?: never;
         post?: never;
@@ -149,32 +282,54 @@ export interface components {
                 [key: string]: string[];
             };
         };
-        RegisterRequest: {
-            /** Format: email */
-            email: string;
-            password: string;
-            username: string;
+        /** @enum {string} */
+        SignInChannel: "email" | "phone" | "username";
+        SignInCodeRequest: {
+            channel: components["schemas"]["SignInChannel"];
+            /** @description Email, phone (local or +233...), or username */
+            identifier: string;
+        };
+        VerifySignInCodeRequest: {
+            channel: components["schemas"]["SignInChannel"];
+            identifier: string;
+            code: string;
             device_name: string;
         };
-        LoginRequest: {
-            /** Format: email */
-            email: string;
-            password: string;
-            device_name: string;
+        /** @enum {string} */
+        Interest: "technology" | "entrepreneurship" | "music" | "entertainment" | "fashion" | "gaming" | "sports" | "fitness" | "photography" | "career" | "volunteering" | "academics";
+        /** @enum {string} */
+        Audience: "everyone" | "campus" | "followers" | "nobody";
+        UpdateMeRequest: {
+            username?: string;
+            display_name?: string;
+            bio?: string | null;
+            interests?: components["schemas"]["Interest"][];
+            visibility?: components["schemas"]["Audience"];
+            allow_messages_from?: components["schemas"]["Audience"];
         };
         Campus: {
             id: string;
             slug: string;
             name: string;
             short_name: string;
+            city: string;
         };
-        User: {
+        Me: {
             id: string;
-            username: string;
-            display_name: string;
+            username: string | null;
+            display_name: string | null;
             avatar_url: string | null;
+            email: string | null;
+            phone: string | null;
             campus: components["schemas"]["Campus"] | null;
             is_campus_verified: boolean;
+            needs_onboarding: boolean;
+            profile: {
+                bio: string | null;
+                interests: components["schemas"]["Interest"][];
+                visibility: components["schemas"]["Audience"];
+                allow_messages_from: components["schemas"]["Audience"];
+            };
         };
         /** @description Null fields when the post is anonymous. */
         Author: {
@@ -235,7 +390,7 @@ export interface components {
             id: string;
             handle: string;
             name: string;
-            category: string;
+            category: components["schemas"]["Interest"];
             description: string;
             logo_url: string | null;
             cover_url: string | null;
@@ -269,8 +424,8 @@ export interface components {
         };
     };
     responses: {
-        /** @description Authenticated */
-        AuthToken: {
+        /** @description Signed in. 201 when the account was just created. */
+        AuthSession: {
             headers: {
                 [name: string]: unknown;
             };
@@ -278,8 +433,20 @@ export interface components {
                 "application/json": {
                     data: {
                         token: string;
-                        user: components["schemas"]["User"];
+                        is_new: boolean;
+                        user: components["schemas"]["Me"];
                     };
+                };
+            };
+        };
+        /** @description The signed-in account */
+        Me: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["Me"];
                 };
             };
         };
@@ -301,8 +468,26 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
+        /** @description Not allowed, for example a suspended account */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
         /** @description Not found */
         NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description Rate limited or in code cooldown */
+        TooManyRequests: {
             headers: {
                 [name: string]: unknown;
             };
@@ -342,7 +527,29 @@ export interface operations {
             };
         };
     };
-    register: {
+    listCampuses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Campuses open for sign-up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Campus"][];
+                    };
+                };
+            };
+        };
+    };
+    requestSignInCode: {
         parameters: {
             query?: never;
             header?: never;
@@ -351,15 +558,49 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RegisterRequest"];
+                "application/json": components["schemas"]["SignInCodeRequest"];
             };
         };
         responses: {
-            201: components["responses"]["AuthToken"];
+            /** @description Code sent if the destination can receive it */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: {
+                            /** @description Masked destination, username sign-in only */
+                            sent_to: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    verifySignInCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifySignInCodeRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["AuthSession"];
+            201: components["responses"]["AuthSession"];
+            403: components["responses"]["Forbidden"];
             422: components["responses"]["ValidationError"];
         };
     };
-    login: {
+    signInWithGoogle: {
         parameters: {
             query?: never;
             header?: never;
@@ -368,12 +609,88 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LoginRequest"];
+                "application/json": {
+                    id_token: string;
+                    device_name: string;
+                };
             };
         };
         responses: {
-            200: components["responses"]["AuthToken"];
+            200: components["responses"]["AuthSession"];
+            201: components["responses"]["AuthSession"];
+            403: components["responses"]["Forbidden"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Token revoked */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthenticated"];
+        };
+    };
+    suggestUsernames: {
+        parameters: {
+            query?: {
+                seed?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Available handle ideas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string[];
+                    };
+                };
+            };
+        };
+    };
+    checkUsername: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Availability */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            username: string;
+                            available: boolean;
+                            reason: string | null;
+                        };
+                    };
+                };
+            };
         };
     };
     getMe: {
@@ -385,18 +702,94 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Current user */
-            200: {
+            200: components["responses"]["Me"];
+            401: components["responses"]["Unauthenticated"];
+        };
+    };
+    updateMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMeRequest"];
+            };
+        };
+        responses: {
+            200: components["responses"]["Me"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    selectCampus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    campus_id: string;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Me"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    requestCampusEmailCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Code sent to the campus inbox */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["User"];
-                    };
+                    "application/json": components["schemas"]["Error"];
                 };
             };
-            401: components["responses"]["Unauthenticated"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    verifyCampusEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Me"];
+            422: components["responses"]["ValidationError"];
         };
     };
     getFeed: {
