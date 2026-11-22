@@ -1,0 +1,11 @@
+{
+  "name": "afterhours",
+  "private": true,
+  "packageManager": "pnpm@10.14.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @afterhours/web dev",
+    "dev:mobile": "pnpm --filter @afterhours/mobile start",
+    "api:types": "pnpm --filter @afterhours/api-client generate",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

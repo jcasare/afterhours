@@ -1,0 +1,373 @@
+openapi: 3.1.0
+info:
+  title: Campus Platform API
+  version: 1.0.0
+  description: Source of truth for all clients. Update in the same change as the endpoint.
+servers:
+  - url: http://localhost:8000/api/v1
+security:
+  - bearer: []
+
+paths:
+  /meta:
+    get:
+      operationId: getMeta
+      security: []
+      responses:
+        "200":
+          description: App branding and API version
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/Meta" }
+
+  /auth/register:
+    post:
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+      responses:
+        "201": { $ref: "#/components/responses/AuthToken" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /auth/login:
+    post:
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/AuthToken" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /me:
+    get:
+      operationId: getMe
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+  /feed:
+    get:
+      operationId: getFeed
+      parameters:
+        - name: tab
+          in: query
+          schema: { type: string, enum: [for_you, following, campus], default: for_you }
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Feed page
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PostPage" }
+
+  /posts:
+    post:
+      operationId: createPost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreatePostRequest" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/Post" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /clubs/{handle}:
+    get:
+      operationId: getClub
+      security: []
+      parameters:
+        - name: handle
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Public club profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/Club" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /events/{id}:
+    get:
+      operationId: getEvent
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Public event page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/Event" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+
+  parameters:
+    Cursor:
+      name: cursor
+      in: query
+      schema: { type: string }
+
+  responses:
+    AuthToken:
+      description: Authenticated
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: object
+                required: [token, user]
+                properties:
+                  token: { type: string }
+                  user: { $ref: "#/components/schemas/User" }
+    ValidationError:
+      description: Validation failed
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ValidationError" }
+    Unauthenticated:
+      description: Missing or invalid token
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Meta:
+      type: object
+      required: [name, api_version]
+      properties:
+        name: { type: string }
+        api_version: { type: string }
+
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message: { type: string }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+
+    RegisterRequest:
+      type: object
+      required: [email, password, username, device_name]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        username: { type: string, pattern: "^[a-z0-9_.]{3,30}$" }
+        device_name: { type: string }
+
+    LoginRequest:
+      type: object
+      required: [email, password, device_name]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+        device_name: { type: string }
+
+    Campus:
+      type: object
+      required: [id, slug, name, short_name]
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        name: { type: string }
+        short_name: { type: string }
+
+    User:
+      type: object
+      required: [id, username, display_name, avatar_url, campus, is_campus_verified]
+      properties:
+        id: { type: string }
+        username: { type: string }
+        display_name: { type: string }
+        avatar_url: { type: ["string", "null"] }
+        campus:
+          oneOf:
+            - $ref: "#/components/schemas/Campus"
+            - type: "null"
+        is_campus_verified: { type: boolean }
+
+    Author:
+      description: Null fields when the post is anonymous.
+      type: object
+      required: [id, username, display_name, avatar_url]
+      properties:
+        id: { type: ["string", "null"] }
+        username: { type: ["string", "null"] }
+        display_name: { type: string }
+        avatar_url: { type: ["string", "null"] }
+
+    Media:
+      type: object
+      required: [kind, url, width, height]
+      properties:
+        kind: { type: string, enum: [image, video] }
+        url: { type: string }
+        thumb_url: { type: ["string", "null"] }
+        width: { type: integer }
+        height: { type: integer }
+
+    Post:
+      type: object
+      required: [id, type, body, author, is_anonymous, audience, media, counts, viewer, created_at]
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [text, media, poll, question] }
+        body: { type: ["string", "null"] }
+        author: { $ref: "#/components/schemas/Author" }
+        is_anonymous: { type: boolean }
+        audience: { type: string, enum: [public, campus, club, followers] }
+        club_handle: { type: ["string", "null"] }
+        media:
+          type: array
+          items: { $ref: "#/components/schemas/Media" }
+        counts:
+          type: object
+          required: [reactions, comments]
+          properties:
+            reactions: { type: integer }
+            comments: { type: integer }
+        viewer:
+          type: object
+          required: [reaction, bookmarked]
+          properties:
+            reaction: { type: ["string", "null"] }
+            bookmarked: { type: boolean }
+        created_at: { type: string, format: date-time }
+
+    PostPage:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/Post" }
+        meta: { $ref: "#/components/schemas/CursorMeta" }
+
+    CursorMeta:
+      type: object
+      required: [next_cursor]
+      properties:
+        next_cursor: { type: ["string", "null"] }
+
+    CreatePostRequest:
+      type: object
+      required: [type, audience]
+      properties:
+        type: { type: string, enum: [text, media, poll, question] }
+        body: { type: string, maxLength: 2000 }
+        audience: { type: string, enum: [public, campus, club, followers] }
+        club_id: { type: string }
+        is_anonymous: { type: boolean, default: false }
+        media_ids:
+          type: array
+          maxItems: 4
+          items: { type: string }
+
+    Club:
+      type: object
+      required: [id, handle, name, category, description, logo_url, cover_url, join_policy, member_count, campus]
+      properties:
+        id: { type: string }
+        handle: { type: string }
+        name: { type: string }
+        category: { type: string }
+        description: { type: string }
+        logo_url: { type: ["string", "null"] }
+        cover_url: { type: ["string", "null"] }
+        join_policy: { type: string, enum: [open, request, invite] }
+        member_count: { type: integer }
+        campus: { $ref: "#/components/schemas/Campus" }
+
+    Event:
+      type: object
+      required: [id, title, description, poster_url, venue, starts_at, ends_at, club, ticket_types]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        poster_url: { type: ["string", "null"] }
+        venue: { type: string }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: ["string", "null"], format: date-time }
+        club:
+          type: object
+          required: [handle, name, logo_url]
+          properties:
+            handle: { type: string }
+            name: { type: string }
+            logo_url: { type: ["string", "null"] }
+        ticket_types:
+          type: array
+          items:
+            type: object
+            required: [id, name, price_minor, currency, available]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              price_minor: { type: integer }
+              currency: { type: string }
+              available: { type: boolean }

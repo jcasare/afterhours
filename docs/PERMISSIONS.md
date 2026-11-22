@@ -1,0 +1,30 @@
+# Permission Matrix
+
+Enforced in Laravel policies. Clients may hide controls but never decide access.
+
+Roles: **Guest** (no account), **Student** (verified campus member), **Club Mod** (moderator), **Club Admin** (admin, president, founder), **Staff** (`is_staff`, Filament access).
+
+| Action | Guest | Student | Club Mod | Club Admin | Staff |
+| --- | --- | --- | --- | --- | --- |
+| View public club / event page | ✓ | ✓ | ✓ | ✓ | ✓ |
+| View campus feed | | own campus | own campus | own campus | all |
+| Create post / comment / react | | ✓ | ✓ | ✓ | ✓ |
+| Post anonymously | | ✓ (rate limited) | ✓ | ✓ | |
+| Edit / delete own post | | ✓ | ✓ | ✓ | ✓ |
+| Remove others' post | | | in own club | in own club | ✓ |
+| Create club | | ✓ (enters review) | | | ✓ |
+| Edit club profile, rules | | | | ✓ | ✓ |
+| Approve join requests | | | ✓ | ✓ | ✓ |
+| Change member roles | | | | ✓ (not founder) | ✓ |
+| Post club announcement | | | ✓ | ✓ | |
+| Create event | | | | ✓ (approved clubs) | ✓ |
+| Check in tickets | | | ✓ (own events) | ✓ | ✓ |
+| RSVP / buy ticket | | ✓ | ✓ | ✓ | ✓ |
+| Message a user | | per recipient privacy | | | |
+| Report content / block user | | ✓ | ✓ | ✓ | ✓ |
+| Resolve reports | | | own club content | own club content | ✓ |
+| Reveal anonymous author | | | | | safety staff only, audit-logged |
+| View orders | | own | | | commerce staff |
+| Manage campuses, products, Daily Drops | | | | | ✓ |
+
+Blocks apply in both directions: neither side sees the other's posts, profile or messages.
