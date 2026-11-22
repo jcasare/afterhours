@@ -106,5 +106,5 @@ it('only sends an authorization header when an Expo access token is configured',
 
     config(['services.expo.access_token' => 'secret']);
     app(App\Domains\Notifications\Push\ExpoPush::class)->send([['to' => 'ExponentPushToken[a]', 'body' => 'hi']]);
-    Http::assertSent(fn ($r) => $r->header('Authorization')[0] === 'Bearer secret');
+    Http::assertSent(fn ($r) => ($r->header('Authorization')[0] ?? null) === 'Bearer secret');
 });
