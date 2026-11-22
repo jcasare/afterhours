@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domains\Identity\Google;
+namespace App\Domains\Identity\Federation;
 
-final readonly class GoogleProfile
+final readonly class ProviderProfile
 {
     public function __construct(
         public string $subject,

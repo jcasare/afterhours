@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Domains\Social\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** @mixin \App\Domains\Social\Models\Comment */
+class CommentResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $viewer = $request->user();
+
+        return [
+            'id' => $this->id,
+            'parent_id' => $this->parent_id,
+            'body' => $this->body,
+            'author' => new AuthorResource($this->author),
+            'replies_count' => $this->replies_count,
+            'replies' => self::collection($this->whenLoaded('replies')),
+            'viewer' => [
+                'can_delete' => $viewer?->id === $this->author_id
+                    || $viewer?->id === $this->post?->author_id
+                    || (bool) $viewer?->is_staff,
+            ],
+            'created_at' => $this->created_at,
+        ];
+    }
+}

@@ -2,8 +2,18 @@
 
 use App\Domains\Campus\Http\Controllers\CampusController;
 use App\Domains\Campus\Http\Controllers\MyCampusController;
-use App\Domains\Identity\Http\Controllers\GoogleSignInController;
+use App\Domains\Media\Http\Controllers\MediaController;
+use App\Domains\Safety\Http\Controllers\BlockController;
+use App\Domains\Safety\Http\Controllers\ReportController;
+use App\Domains\Social\Http\Controllers\CommentController;
+use App\Domains\Social\Http\Controllers\FeedController;
+use App\Domains\Social\Http\Controllers\FollowController;
+use App\Domains\Social\Http\Controllers\InteractionController;
+use App\Domains\Social\Http\Controllers\PostController;
+use App\Domains\Social\Http\Controllers\ReactionController;
+use App\Domains\Social\Http\Controllers\UserController;
 use App\Domains\Identity\Http\Controllers\MeController;
+use App\Domains\Identity\Http\Controllers\ProviderSignInController;
 use App\Domains\Identity\Http\Controllers\SessionController;
 use App\Domains\Identity\Http\Controllers\SignInCodeController;
 use App\Domains\Identity\Http\Controllers\UsernameAvailabilityController;
@@ -17,7 +27,10 @@ Route::get('campuses', [CampusController::class, 'index'])->name('campuses.index
 Route::prefix('auth')->name('auth.')->group(function () {
     Route::post('code', [SignInCodeController::class, 'store'])->middleware('throttle:auth-code')->name('code');
     Route::post('code/verify', [SignInCodeController::class, 'verify'])->middleware('throttle:auth')->name('code.verify');
-    Route::post('google', GoogleSignInController::class)->middleware('throttle:auth')->name('google');
+    Route::post('{provider}', ProviderSignInController::class)
+        ->whereIn('provider', ['google', 'apple'])
+        ->middleware('throttle:auth')
+        ->name('provider');
     Route::post('logout', [SessionController::class, 'destroy'])->middleware('auth:sanctum')->name('logout');
 });
 
@@ -27,6 +40,30 @@ Route::get('usernames/suggestions', UsernameSuggestionController::class)
 Route::get('usernames/{username}', UsernameAvailabilityController::class)
     ->middleware('throttle:lookups')
     ->name('usernames.show');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('media', [MediaController::class, 'store'])->middleware('throttle:posting')->name('media.store');
+
+    Route::get('feed', FeedController::class)->name('feed');
+    Route::post('posts', [PostController::class, 'store'])->middleware('throttle:posting')->name('posts.store');
+    Route::get('posts/{post}', [PostController::class, 'show'])->name('posts.show');
+    Route::delete('posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
+    Route::put('posts/{post}/reaction', [ReactionController::class, 'update'])->name('posts.reaction.update');
+    Route::delete('posts/{post}/reaction', [ReactionController::class, 'destroy'])->name('posts.reaction.destroy');
+    Route::get('posts/{post}/comments', [CommentController::class, 'index'])->name('posts.comments.index');
+    Route::post('posts/{post}/comments', [CommentController::class, 'store'])->middleware('throttle:commenting')->name('posts.comments.store');
+    Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+
+    Route::get('users/{username}', [UserController::class, 'show'])->name('users.show');
+    Route::get('users/{username}/posts', [UserController::class, 'posts'])->name('users.posts');
+    Route::put('users/{username}/follow', [FollowController::class, 'store'])->name('users.follow');
+    Route::delete('users/{username}/follow', [FollowController::class, 'destroy'])->name('users.unfollow');
+    Route::put('users/{username}/block', [BlockController::class, 'store'])->name('users.block');
+    Route::delete('users/{username}/block', [BlockController::class, 'destroy'])->name('users.unblock');
+
+    Route::post('reports', [ReportController::class, 'store'])->middleware('throttle:commenting')->name('reports.store');
+    Route::post('interactions', [InteractionController::class, 'store'])->middleware('throttle:signals')->name('interactions.store');
+});
 
 Route::middleware('auth:sanctum')->prefix('me')->name('me.')->group(function () {
     Route::get('/', [MeController::class, 'show'])->name('show');

@@ -44,4 +44,9 @@ return [
         'client_ids' => array_values(array_filter(explode(',', (string) env('GOOGLE_CLIENT_IDS', '')))),
     ],
 
+    'apple' => [
+        // iOS bundle ID and, for web sign-in later, the Services ID.
+        'client_ids' => array_values(array_filter(explode(',', (string) env('APPLE_CLIENT_IDS', '')))),
+    ],
+
 ];

@@ -5,7 +5,6 @@ namespace App\Domains\Identity\Http\Resources;
 use App\Domains\Campus\Http\Resources\CampusResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * The signed-in user's own account, including private contact details.
@@ -16,14 +15,14 @@ class MeResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $this->resource->loadMissing('profile', 'primaryMembership.campus');
+        $this->resource->loadMissing('profile.avatar', 'primaryMembership.campus');
         $membership = $this->primaryMembership;
 
         return [
             'id' => $this->id,
             'username' => $this->username,
             'display_name' => $this->display_name,
-            'avatar_url' => $this->profile->avatar_path ? Storage::url($this->profile->avatar_path) : null,
+            'avatar_url' => $this->profile->avatar?->url('medium'),
             'email' => $this->email,
             'phone' => $this->phone,
             'campus' => $membership ? new CampusResource($membership->campus) : null,

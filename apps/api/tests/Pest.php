@@ -84,3 +84,11 @@ function knust(): App\Domains\Campus\Models\Campus
         ->withDomain('st.knust.edu.gh')
         ->create(['slug' => 'knust', 'short_name' => 'KNUST']);
 }
+
+/** A verified student on the given campus (KNUST by default). */
+function student(?App\Domains\Campus\Models\Campus $campus = null, bool $verified = true): App\Models\User
+{
+    $campus ??= App\Domains\Campus\Models\Campus::where('slug', 'knust')->first() ?? knust();
+
+    return App\Models\User::factory()->onCampus($campus, $verified)->create();
+}

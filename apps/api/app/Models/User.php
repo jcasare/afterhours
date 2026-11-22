@@ -7,17 +7,22 @@ use App\Domains\Campus\Models\CampusMembership;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Models\Profile;
 use App\Domains\Identity\Models\UserIdentity;
+use App\Domains\Media\Models\Media;
+use App\Domains\Social\Models\Post;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements FilamentUser, HasName
@@ -85,6 +90,46 @@ class User extends Authenticatable implements FilamentUser, HasName
     {
         return $this->hasOneThrough(Campus::class, CampusMembership::class, 'user_id', 'id', 'id', 'campus_id')
             ->where('campus_memberships.is_primary', true);
+    }
+
+    public function media(): HasMany
+    {
+        return $this->hasMany(Media::class);
+    }
+
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class, 'author_id');
+    }
+
+    public function following(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'follows', 'follower_id', 'followee_id')->withPivot('created_at');
+    }
+
+    public function followers(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'follows', 'followee_id', 'follower_id')->withPivot('created_at');
+    }
+
+    public function blocking(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'blocks', 'blocker_id', 'blocked_id')->withPivot('created_at');
+    }
+
+    /** Ids of users this user blocked or was blocked by. Use as a subquery. */
+    public function blockedEitherWay(): QueryBuilder
+    {
+        return DB::table('blocks')->select('blocked_id')->where('blocker_id', $this->id)
+            ->union(DB::table('blocks')->select('blocker_id')->where('blocked_id', $this->id));
+    }
+
+    public function hasBlockBetween(User $other): bool
+    {
+        return DB::table('blocks')
+            ->where(fn ($q) => $q->where('blocker_id', $this->id)->where('blocked_id', $other->id))
+            ->orWhere(fn ($q) => $q->where('blocker_id', $other->id)->where('blocked_id', $this->id))
+            ->exists();
     }
 
     public function needsOnboarding(): bool

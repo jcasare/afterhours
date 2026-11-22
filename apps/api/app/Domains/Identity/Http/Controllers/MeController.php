@@ -23,7 +23,7 @@ class MeController extends Controller
 
         DB::transaction(function () use ($user, $data) {
             $user->update(Arr::only($data, ['username', 'display_name']));
-            $user->profile->update(Arr::only($data, ['bio', 'interests', 'visibility', 'allow_messages_from']));
+            $user->profile->update(Arr::only($data, ['bio', 'avatar_media_id', 'interests', 'visibility', 'allow_messages_from']));
         });
 
         return new MeResource($user->refresh());
