@@ -123,7 +123,7 @@ function Claimed({ handle }: { handle: string }) {
   return (
     <View className="bg-background flex-1 items-center justify-center gap-3 px-6">
       <Animated.View entering={ZoomIn.springify().damping(12)}>
-        <Text className={cn('text-primary text-center text-5xl font-extrabold tracking-tight')}>@{handle}</Text>
+        <Text className={cn('text-primary text-display text-center font-extrabold tracking-tight')}>@{handle}</Text>
       </Animated.View>
       <Animated.View entering={FadeInUp.delay(250).duration(tokens.duration.slow).easing(curve('enter'))}>
         <Text className="text-fg-strong text-center text-2xl font-bold">is yours.</Text>

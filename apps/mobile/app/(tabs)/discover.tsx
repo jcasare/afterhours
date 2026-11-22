@@ -21,7 +21,7 @@ export default function Discover() {
 
   return (
     <Screen>
-      <Text className="text-fg-strong text-4xl font-extrabold tracking-tight">Discover</Text>
+      <Text className="text-fg-strong text-title font-extrabold tracking-tight">Discover</Text>
       <Input value={search} onChangeText={setSearch} placeholder="Search people and #tags" autoCapitalize="none" autoCorrect={false} returnKeyType="search" />
 
       {searching ? (

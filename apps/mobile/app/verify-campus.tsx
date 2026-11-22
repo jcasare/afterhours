@@ -70,7 +70,7 @@ export default function VerifyCampus() {
       }
     >
       <View className="gap-2">
-        <Text className="text-fg-strong text-4xl font-extrabold tracking-tight">
+        <Text className="text-fg-strong text-title font-extrabold tracking-tight">
           {sent ? 'Check your student inbox' : `Verify you're at ${campus}`}
         </Text>
         <Text className="text-muted-foreground text-base">

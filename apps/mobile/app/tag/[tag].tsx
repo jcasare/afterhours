@@ -38,7 +38,7 @@ export default function TagScreen() {
               <CloseIcon size={24} className="text-fg" />
             </Pressable>
             <View className="gap-1">
-              <Text className="text-primary text-5xl font-extrabold tracking-tight">#{summary.data?.tag ?? tag}</Text>
+              <Text className="text-primary text-title font-extrabold tracking-tight">#{summary.data?.tag ?? tag}</Text>
               <Text className="text-muted-foreground">
                 {summary.isError ? 'This tag is not available.' : `${compactCount(summary.data?.posts_count ?? 0)} posts`}
               </Text>

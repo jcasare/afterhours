@@ -37,7 +37,7 @@ export default function NotFound() {
     >
       <Animated.View entering={FadeInDown.duration(tokens.duration.slow).easing(curve('enter'))} className="gap-3">
         <Text className="text-5xl">🫠</Text>
-        <Text className="text-fg-strong text-4xl font-extrabold tracking-tight">Nothing here.</Text>
+        <Text className="text-fg-strong text-title font-extrabold tracking-tight">Nothing here.</Text>
         <Text className="text-muted-foreground text-lg">
           That link went nowhere. Taking you back in {left}s.
         </Text>

@@ -30,6 +30,9 @@ Social text roles (tokens, so web matches mobile):
 | `text-comment` | 14 / 20 | Comments, inbox previews, activity |
 | `text-meta` | 13 / 18 | Handles, times, counts |
 | `text-message` | 16 / 22 | Chat bubbles |
+| `text-headline` | 24 / 30 | Home greeting, section heads |
+| `text-title` | 30 / 34 | Screen titles (iOS large titles are 34pt) |
+| `text-display` | 40 / 44 | Hero moments only: welcome, claimed handle |
 
 Text follows the phone's accessibility size, capped at 1.4×.
 

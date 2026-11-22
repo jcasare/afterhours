@@ -74,7 +74,7 @@ export default function Verify() {
       }
     >
       <View className="gap-2">
-        <Text className="text-fg-strong text-4xl font-extrabold tracking-tight">Check your {channel === 'email' ? 'inbox' : 'messages'}</Text>
+        <Text className="text-fg-strong text-title font-extrabold tracking-tight">Check your {channel === 'email' ? 'inbox' : 'messages'}</Text>
         <Text className="text-muted-foreground text-base">
           We sent a code to <Text className="text-fg font-semibold">{sentTo}</Text>
         </Text>

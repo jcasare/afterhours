@@ -82,7 +82,7 @@ export default function TwoStep() {
     >
       <View className="gap-2">
         <Sticker icon={useBackup ? KeyRound : Fingerprint} />
-        <Text className="text-fg-strong mt-2 text-4xl font-extrabold tracking-tight">Quick vibe check</Text>
+        <Text className="text-fg-strong text-title mt-2 font-extrabold tracking-tight">Quick vibe check</Text>
         <Text className="text-muted-foreground text-base">
           {useBackup ? (
             'Drop one of your spare keys from when you turned on 2-step.'

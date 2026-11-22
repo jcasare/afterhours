@@ -5,6 +5,7 @@ import { withUniwind } from 'uniwind'
 import { CirclePlay } from '@/components/icons'
 import { Loader } from '@/components/Loader'
 import { Text } from '@/components/ui/text'
+import { RichText } from '@/features/entities/RichText'
 import { emojiFor } from '@/features/feed/types'
 import { cn } from '@/lib/utils'
 import type { Message } from './api'
@@ -73,7 +74,11 @@ export const Bubble = memo(function Bubble({ message, showSender, onLongPress, o
         ) : null}
 
         {message.body && !message.deleted ? (
-          <Text className={cn('text-message px-4 py-2.5', mine ? 'text-primary-foreground' : 'text-fg')}>{message.body}</Text>
+          <RichText
+            text={message.body}
+            className={cn('text-message px-4 py-2.5', mine ? 'text-primary-foreground' : 'text-fg')}
+            linkClassName={mine ? 'text-primary-foreground' : 'text-primary'}
+          />
         ) : null}
       </Pressable>
 

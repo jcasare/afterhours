@@ -37,7 +37,7 @@ export function OnboardingStep({ title, subtitle, footer, children }: Props) {
         </Pressable>
       </View>
       <View className="gap-2">
-        <Text className="text-fg-strong text-4xl font-extrabold tracking-tight">{title}</Text>
+        <Text className="text-fg-strong text-title font-extrabold tracking-tight">{title}</Text>
         {subtitle ? <Text className="text-muted-foreground text-base">{subtitle}</Text> : null}
       </View>
       {children}

@@ -168,6 +168,36 @@
         "lineHeight": 1.33
       },
       "$description": "Short text-only posts"
+    },
+    "headline": {
+      "$value": {
+        "fontSize": {
+          "value": 24,
+          "unit": "px"
+        },
+        "lineHeight": 1.25
+      },
+      "$description": "Home greeting, section heads"
+    },
+    "title": {
+      "$value": {
+        "fontSize": {
+          "value": 30,
+          "unit": "px"
+        },
+        "lineHeight": 1.13
+      },
+      "$description": "Screen titles"
+    },
+    "display": {
+      "$value": {
+        "fontSize": {
+          "value": 40,
+          "unit": "px"
+        },
+        "lineHeight": 1.1
+      },
+      "$description": "Hero moments only"
     }
   }
 }

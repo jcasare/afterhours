@@ -34,7 +34,7 @@ export default function SignIn() {
   return (
     <Screen>
       <View className="gap-2">
-        <Text className="text-fg-strong text-4xl font-extrabold tracking-tight">Let's get you in</Text>
+        <Text className="text-fg-strong text-title font-extrabold tracking-tight">Let's get you in</Text>
         <Text className="text-muted-foreground text-base">No passwords. We'll send you a 6-digit code.</Text>
       </View>
       <Segmented options={CHANNELS} value={channel} onChange={setChannel} />

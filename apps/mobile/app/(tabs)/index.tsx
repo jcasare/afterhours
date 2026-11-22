@@ -71,7 +71,7 @@ export default function Home() {
                 <Text className="text-muted-foreground font-mono text-xs uppercase tracking-widest">
                   {me?.campus?.short_name} · @{me?.username}
                 </Text>
-                <Text className="text-fg-strong text-4xl font-extrabold tracking-tight">
+                <Text className="text-fg-strong text-headline font-extrabold tracking-tight" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                   {greeting()}, {me?.display_name?.split(' ')[0]}
                 </Text>
               </View>

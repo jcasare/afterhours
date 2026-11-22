@@ -31,7 +31,7 @@ export default function Welcome() {
         <Animated.Text entering={rise(0)} className="text-primary font-mono-medium text-sm uppercase tracking-widest">
           {name}
         </Animated.Text>
-        <Animated.Text entering={rise(1)} className="text-fg-strong text-5xl font-extrabold tracking-tight">
+        <Animated.Text entering={rise(1)} className="text-fg-strong text-display font-extrabold tracking-tight">
           Your campus,{'\n'}after hours.
         </Animated.Text>
         <Animated.Text entering={rise(2)} className="text-muted-foreground text-lg">
