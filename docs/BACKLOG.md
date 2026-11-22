@@ -134,6 +134,14 @@ Spec: [features/study-hub.md](features/study-hub.md). Shares the course catalogu
 
 Event publishing for approved clubs, free RSVP, Paystack ticketing with webhook confirmation, ticket wallet, QR check-in in organiser tools. Partiful-style pages: who's going (friends first), comments, RSVP from the web link without the app, waitlist, host announcements.
 
+## Optimizations
+
+Polish on shipped features, picked up between phases.
+
+| # | Item | Notes |
+| --- | --- | --- |
+| O.1 | Typing indicator in the inbox | Row preview swaps to "typing" with keystroke-driven dots, "recording a voice note 🎤" while recording, soft pulse ring on the avatar. Subscribe to `typing.{id}` only for the ~8 visible active rows (join on scroll in, leave on scroll out), reuse `TypingStore`, keep the 900 ms linger. Receive only; respects "Show when I'm typing". |
+
 ## Later
 
 Study mentors ("Ask a Level 400"), contributor badges, revision checklists, profile songs (Spotify, Apple Music, Audiomack, Boomplay links), shareable profile and Moment cards, Semester Wrapped, official timetable import from the Registry, screenshot timetable import, opt-in "free together" with friends, classmates in the same course, hall announcements, lost and found, student marketplace.

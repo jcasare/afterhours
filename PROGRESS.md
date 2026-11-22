@@ -152,7 +152,9 @@ Known gaps:
 - The Peek typing indicator: avatar peeks over the composer, draft bubble stretches with draft length, dots bounce to the sender's real keystrokes, "rewriting…" and "writing an essay" states, live voice waveform while recording, one soft haptic when someone starts. Reciprocal "Show when I'm typing" setting.
 - Tap feedback: shared `Tap` (spring press and haptic on release) on menus, back buttons, rows and post actions; posts are now separate cards with a gap.
 - Verified: 149 Pest tests, end-to-end socket check (message to open chat in about 235 ms, typing whisper, channel refusal), type-check, iOS bundle.
+- Fixes after device testing: React Native Pusher import crash (falls back to polling if realtime fails); typing peek state moved outside React so only the peek re-renders, with a 900 ms linger and an animated spacer; chats always open at the newest message; pull-to-refresh spinner only on a real pull; profile layout overlaps.
+- Inbox typing indicator parked as backlog O.1.
 
 ## Next
 
-Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).
+Merge `feature/realtime-chat`, then Clubs (Phase 2).
