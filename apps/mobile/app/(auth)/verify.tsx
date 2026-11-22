@@ -1,0 +1,79 @@
+import { useMutation } from '@tanstack/react-query'
+import { useLocalSearchParams } from 'expo-router'
+import { useEffect, useState } from 'react'
+import { View } from 'react-native'
+import type { Schemas } from '@afterhours/api-client'
+import { CodeField } from '@/components/CodeField'
+import { FieldError } from '@/components/FieldError'
+import { Screen } from '@/components/Screen'
+import { Button } from '@/components/ui/button'
+import { Text } from '@/components/ui/text'
+import { api, errorMessage, unwrap } from '@/lib/api'
+import { deviceName } from '@/lib/device'
+import { haptics } from '@/lib/haptics'
+import { useSession } from '@/lib/session'
+
+const RESEND_AFTER = 60
+
+export default function Verify() {
+  const { channel, identifier, sentTo } = useLocalSearchParams<{
+    channel: Schemas['SignInChannel']
+    identifier: string
+    sentTo: string
+  }>()
+  const { signIn } = useSession()
+  const [code, setCode] = useState('')
+  const [wait, setWait] = useState(RESEND_AFTER)
+
+  useEffect(() => {
+    if (wait <= 0) return
+    const id = setTimeout(() => setWait((s) => s - 1), 1000)
+    return () => clearTimeout(id)
+  }, [wait])
+
+  const verify = useMutation({
+    mutationFn: (value: string) =>
+      unwrap(api.POST('/auth/code/verify', { body: { channel, identifier, code: value, device_name: deviceName } })),
+    onSuccess: async ({ data }) => {
+      haptics.success()
+      await signIn(data.token, data.user)
+    },
+    onError: () => {
+      haptics.warning()
+      setCode('')
+    },
+  })
+
+  const resend = useMutation({
+    mutationFn: () => unwrap(api.POST('/auth/code', { body: { channel, identifier } })),
+    onSuccess: () => setWait(RESEND_AFTER),
+  })
+
+  const onChange = (value: string) => {
+    setCode(value)
+    if (value.length === 6 && !verify.isPending) verify.mutate(value)
+  }
+
+  return (
+    <Screen
+      footer={
+        <Button variant="ghost" disabled={wait > 0 || resend.isPending} onPress={() => resend.mutate()}>
+          <Text>{wait > 0 ? `Resend code in ${wait}s` : 'Resend code'}</Text>
+        </Button>
+      }
+    >
+      <View className="gap-2">
+        <Text className="text-fg-strong text-4xl font-extrabold tracking-tight">Check your {channel === 'email' ? 'inbox' : 'messages'}</Text>
+        <Text className="text-muted-foreground text-base">
+          We sent a code to <Text className="text-fg font-semibold">{sentTo}</Text>
+        </Text>
+      </View>
+
+      <CodeField value={code} onChange={onChange} />
+
+      {verify.isPending ? <Text className="text-muted-foreground">Checking…</Text> : null}
+      <FieldError message={verify.isError ? errorMessage(verify.error, 'code') : null} />
+      <FieldError message={resend.isError ? errorMessage(resend.error) : null} />
+    </Screen>
+  )
+}

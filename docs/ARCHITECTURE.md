@@ -32,7 +32,7 @@ flowchart LR
 | Area | Decision | Reason |
 | --- | --- | --- |
 | Backend layout | Domain folders under `app/Domains/<Domain>` (Models, Actions, Policies, Http, Events). Created as each slice lands. | Clear boundaries without microservice overhead. |
-| Auth | Sanctum. Mobile uses personal access tokens, web uses SPA cookie auth. | First-party, no OAuth server needed. |
+| Auth | Passwordless: 6-digit codes by SMS or email, sign-in by username (code goes to the account phone or email), and Google ID tokens verified against Google JWKS. Sanctum tokens for mobile; web will use SPA cookies. Passwords exist only for staff in Filament. | Phone-first for Ghana, no password resets, Gen Z expectations. Sign in with Apple must ship before iOS review. |
 | Contract | OpenAPI spec in `docs/api/openapi.yaml` is updated in the same PR as the endpoint. Clients consume generated types. | Prevents client/server drift. |
 | Admin | Filament panel for staff (moderation, campuses, inventory, orders). Club and event organiser tools live in Nuxt. | Fast internal CRUD; organisers get the product's design language. |
 | Campus scoping | `campus_id` on users' memberships and on all campus content. Enforced by policies and query scopes on the server. | Multi-university from day one. |

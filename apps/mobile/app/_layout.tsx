@@ -1,0 +1,80 @@
+import '../global.css'
+
+// Per-weight imports keep unused faces out of the bundle.
+import { BricolageGrotesque_400Regular } from '@expo-google-fonts/bricolage-grotesque/400Regular'
+import { BricolageGrotesque_500Medium } from '@expo-google-fonts/bricolage-grotesque/500Medium'
+import { BricolageGrotesque_600SemiBold } from '@expo-google-fonts/bricolage-grotesque/600SemiBold'
+import { BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque/700Bold'
+import { BricolageGrotesque_800ExtraBold } from '@expo-google-fonts/bricolage-grotesque/800ExtraBold'
+import { GeistMono_400Regular } from '@expo-google-fonts/geist-mono/400Regular'
+import { GeistMono_500Medium } from '@expo-google-fonts/geist-mono/500Medium'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useFonts } from 'expo-font'
+import { Stack } from 'expo-router'
+import * as SplashScreen from 'expo-splash-screen'
+import { StatusBar } from 'expo-status-bar'
+import { useEffect, useState } from 'react'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { useUniwind } from 'uniwind'
+import { SessionProvider, useSession } from '@/lib/session'
+
+SplashScreen.preventAutoHideAsync()
+
+export default function RootLayout() {
+  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }))
+  const [fontsLoaded, fontError] = useFonts({
+    BricolageGrotesque_400Regular,
+    BricolageGrotesque_500Medium,
+    BricolageGrotesque_600SemiBold,
+    BricolageGrotesque_700Bold,
+    BricolageGrotesque_800ExtraBold,
+    GeistMono_400Regular,
+    GeistMono_500Medium,
+  })
+
+  if (!fontsLoaded && !fontError) return null
+
+  return (
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <SessionProvider>
+          <Navigator />
+        </SessionProvider>
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  )
+}
+
+function Navigator() {
+  const { status, me } = useSession()
+  const { theme } = useUniwind()
+  const ready = status !== 'loading'
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync()
+  }, [ready])
+
+  if (!ready) return null
+
+  const signedIn = status === 'signed-in'
+  const onboarding = signedIn && Boolean(me?.needs_onboarding)
+
+  return (
+    <>
+      <Stack screenOptions={{ headerShown: false, animation: 'fade' }}>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        <Stack.Protected guard={onboarding}>
+          <Stack.Screen name="(onboarding)" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && !onboarding}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="verify-campus" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="design" />
+        </Stack.Protected>
+      </Stack>
+      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+    </>
+  )
+}

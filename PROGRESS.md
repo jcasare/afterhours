@@ -45,6 +45,23 @@ Known gaps:
 - Not yet viewed on a physical Android device. Font rendering and haptics need a device check.
 - Browser visual check skipped (Chrome extension not connected). CSS output verified instead.
 
+## 2026-11-22 · Identity + campus (branch `feature/identity-campus`)
+
+- Passwordless sign-in: phone or email codes, sign-in by username (code to the account phone, else email, masked hint), Google ID tokens verified against Google JWKS. Hashed codes, 60 s cooldown, 5-attempt burn, per-destination and per-IP limits.
+- Campus: campuses, email domains, memberships. Campus-domain email or Google verifies automatically; otherwise a campus email code. KNUST seeded with `st.knust.edu.gh` (assumed).
+- Usernames: Snapchat-style suggestions from the name, availability check, reserved names including the brand.
+- Admin: Filament campus resource, staff-only panel, `php artisan staff:create`.
+- Mobile: Expo Router with guarded groups (auth, onboarding, tabs). Sign-in (phone, email, username), 6-digit code with autofill and resend timer, onboarding campus → name → vibes → claim your @ with celebration, Home, You, campus verification modal, honest placeholders for Discover, Bus, Clubs.
+- Tests: 47 Pest tests on Postgres (`afterhours_test`), including Google token signature, audience, issuer and expiry checks. Mobile type-checks and bundles for Android (4.4 MB JS).
+- Local DB was reset with `migrate:fresh` for ULID ids. Recreate an admin with `staff:create`.
+
+Known gaps:
+
+- Google sign-in needs a development build and OAuth client IDs (`GOOGLE_CLIENT_IDS`). Sign in with Apple required before iOS review.
+- SMS goes to the log until a Ghanaian gateway driver (Arkesel, Hubtel or mNotify) is chosen.
+- Web login pages and Sanctum SPA cookies not started. Avatar upload and admin audit log pending.
+- Not yet run on a device or emulator.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).

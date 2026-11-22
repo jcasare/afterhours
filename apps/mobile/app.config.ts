@@ -26,6 +26,8 @@ const config: ExpoConfig = {
     predictiveBackGestureEnabled: false,
   },
   web: { favicon: './assets/favicon.png' },
+  plugins: ['expo-router', 'expo-secure-store'],
+  experiments: { typedRoutes: true },
 }
 
 export default config

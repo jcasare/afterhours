@@ -27,8 +27,9 @@ pnpm install
 cd apps/api
 cp .env.example .env && php artisan key:generate
 php artisan migrate
-php artisan make:filament-user       # first staff account
-php artisan serve                    # http://localhost:8000
+php artisan db:seed                  # KNUST campus
+php artisan staff:create             # first admin account
+composer run dev                     # API, queue worker (sends codes) and logs
 
 cd ../web && cp .env.example .env && pnpm dev          # http://localhost:3000
 cd ../mobile && cp .env.example .env && pnpm start     # Expo
