@@ -246,4 +246,7 @@ AMENDMENTS
 Add campus bus scheduling and live tracking as a core module. GTFS-aligned routes, stops, timetables and alerts ship with the Phase 3 release. Live tracking via a separate driver app follows in Phase 3b. Students are never tracked. Details: docs/research/design-systems-and-transit.md and docs/BACKLOG.md.
 
 2026-11-22 · Design system
-Shared DTCG design tokens feed Nuxt UI (web), React Native Reusables on NativeWind (mobile) and Filament (admin). Figma MCP with Code Connect once designs exist.
+Shared DTCG design tokens feed Nuxt UI (web), React Native Reusables on Uniwind (mobile) and Filament (admin). Figma MCP with Code Connect once designs exist.
+
+2026-11-22 · Retention and ranking
+Retention through value: utility (bus, timetable, events) brings students in daily, social (Daily Drop, clubs, friends going) keeps them, identity moments (Semester Wrapped, shareable cards) spread the app. Feed ranking optimises meaningful actions, not time spent, with explainable recommendations and churn win-back nudges. Details: docs/research/retention-playbook.md and docs/research/recommendation-engine.md.

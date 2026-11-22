@@ -2,26 +2,28 @@
 
 Starting point, not final branding. The product name stays env-driven until confirmed.
 
-Stack: DTCG tokens → Nuxt UI (web), React Native Reusables on NativeWind (mobile), Filament (admin). Rationale and MCP setup in [research/design-systems-and-transit.md](research/design-systems-and-transit.md).
+Stack: DTCG tokens (`packages/design-tokens`) → Nuxt UI (web), React Native Reusables on Uniwind (mobile), Filament (admin). Rationale in [research/design-systems-and-transit.md](research/design-systems-and-transit.md). Live reference: `/design` on the web app, `DesignPreview` screen on mobile.
 
 ## Principles
 
 - Social and expressive, never a school portal.
-- Content first: posts, posters and faces carry the colour, chrome stays quiet.
-- Built for mid-range Android: dark-first surfaces (OLED-friendly), small payloads, 48dp tap targets.
+- Monochrome plum-ink canvas, one accent used sparingly: primary action, focus, live data. Never decoration.
+- Hierarchy through type weight and size, not card chrome. No hairline borders or drop shadows on cards.
+- Content first: posts, posters and faces carry the colour.
+- Built for mid-range Android: dark-first (OLED-friendly), small payloads, 48dp targets, haptics on key actions, motion that honours reduced motion.
 
-## Tokens (draft)
+## Tokens
 
-| Token | Value | Use |
+| Layer | What | Source |
 | --- | --- | --- |
-| ink-950 | `#1B1026` | App background (dark) |
-| plum-800 | `#3A1D52` | Raised surfaces |
-| violet-500 | `#7C4DFF` | Primary actions |
-| lavender-200 | `#D9CCFF` | Accents, selected states |
-| sand-50 | `#F7F3EE` | Light surface |
-| text-primary | `#F4EEFF` | On dark |
+| Palette | `ink` (plum-tinted neutral), `volt` (acid-lime accent), `mint`, `amber`, `rose`, `sky` status ramps, 50 to 950, authored in OKLCH | `tokens/primitive/color.json` |
+| Roles | `canvas`, `surface*`, `fg*`, `line*`, `primary`, `on-primary`, `highlight`, `focus`, status. Separate dark and light values | `tokens/semantic/*.json` |
+| Type | Bricolage Grotesque (one family, weight hierarchy, optical sizing), Geist Mono for numbers and ETAs. Scale xs to 5xl | `tokens/primitive/typography.json` |
+| Shape and motion | Radius 6 / 10 / 14 / 20 / 28, durations 120 / 200 / 320 ms, standard / enter / exit curves | `tokens/primitive/dimension.json`, `motion.json` |
 
-Typography: Plus Jakarta Sans for headlines, Inter for body. Radius scale 8 / 14 / 22. Contrast must pass WCAG AA before tokens are locked.
+Dark mode: volt buttons with ink text. Light mode: ink buttons with volt text, so the accent survives both themes. Every text and control pair is checked against WCAG 2.2 AA in `pnpm --filter @afterhours/design-tokens test`.
+
+Retention-focused interaction patterns are in [research/retention-playbook.md](research/retention-playbook.md).
 
 ## Reference board
 
@@ -38,5 +40,5 @@ Sources from the blueprint, used for patterns only. Credit the creator on every 
 ## Next steps
 
 1. Moodboard in Figma, 3 to 5 references per feature, creator and URL on each.
-2. Design the core component set (post card, club card, event card, bottom bar, sheets) in code as shared tokens.
+2. Build the content components (post card, club card, event card, bus ETA card, bottom bar, sheets) on both platforms from the tokens.
 3. Prototype onboarding + feed and test with KNUST students on low-cost Android over mobile data.

@@ -38,7 +38,7 @@ flowchart LR
 | Campus scoping | `campus_id` on users' memberships and on all campus content. Enforced by policies and query scopes on the server. | Multi-university from day one. |
 | IDs | ULIDs for public-facing records. | Non-enumerable, sortable, URL-safe. |
 | Realtime | Laravel Reverb, introduced with live bus tracking. Chat and live updates reuse it. Clients fall back to polling. | Bus positions need sub-15 s delivery. |
-| Design system | DTCG tokens in `packages/design-tokens` built by Style Dictionary. Nuxt UI v4 on web, React Native Reusables (NativeWind) on mobile, Filament themed from the same tokens. | No component library spans Vue and React Native, so tokens are the shared layer. See [research](research/design-systems-and-transit.md). |
+| Design system | DTCG tokens in `packages/design-tokens` built by Style Dictionary. Nuxt UI v4 on web, React Native Reusables on Uniwind (Tailwind v4, same token CSS as web) on mobile, Filament themed from the same tokens. | No component library spans Vue and React Native, so tokens are the shared layer. See [research](research/design-systems-and-transit.md). |
 | Maps | MapLibre with OpenStreetMap tiles. | No per-load licence cost at campus scale. |
 | Driver tracking | Separate Expo driver app (`apps/driver`) with background location. | Keeps background-location permission and its Play review out of the student app. |
 | Payments | Paystack (MoMo + card). Server confirms via webhook and verify call; client redirects are never trusted. | Ghana coverage. Merchant checks still pending. |
@@ -59,6 +59,7 @@ flowchart LR
 | Notifications | device tokens, notification preferences, delivery |
 | Moderation | reports, moderation actions, appeals, anonymous author audit |
 | Transit | routes, stops, shapes, calendars, trips, vehicles, shifts, positions, alerts, stop subscriptions, ETA |
+| Ranking | interaction events, affinities, candidate generation, feed ranking, churn risk, experiments. See [recommendation-engine.md](research/recommendation-engine.md) |
 
 Cross-domain calls go through Actions or domain events, never through another domain's tables directly.
 

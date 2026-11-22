@@ -1,0 +1,22 @@
+{
+  "name": "@afterhours/design-tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./palette.css": "./dist/palette.css",
+    "./web.css": "./dist/web.css",
+    "./mobile.css": "./dist/mobile.css",
+    ".": "./dist/tokens.ts"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test 'test/**/*.test.mjs'",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "culori": "^4.0.1",
+    "style-dictionary": "^5.8.0",
+    "typescript": "^5.6.0"
+  }
+}

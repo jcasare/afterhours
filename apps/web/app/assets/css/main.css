@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+@import "@afterhours/design-tokens/palette.css";
+@import "@afterhours/design-tokens/web.css";
+
+@layer base {
+  html {
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-highlight);
+    color: var(--color-on-highlight);
+  }
+}

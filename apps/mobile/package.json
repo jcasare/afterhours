@@ -3,11 +3,27 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@afterhours/api-client": "workspace:*",
+    "@afterhours/design-tokens": "workspace:*",
+    "@expo-google-fonts/bricolage-grotesque": "^0.4.1",
+    "@expo-google-fonts/geist-mono": "^0.4.3",
+    "@rn-primitives/slot": "^1.5.2",
+    "@rn-primitives/switch": "^1.5.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "expo": "~58.0.26",
+    "expo-font": "~58.0.12",
+    "expo-haptics": "~58.0.8",
+    "expo-splash-screen": "~58.0.14",
     "expo-status-bar": "~58.0.5",
     "react": "19.3.0",
     "react-native": "0.88.1",
-    "@afterhours/api-client": "workspace:*"
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-worklets": "0.13.0",
+    "tailwind-merge": "^3.7.1",
+    "tailwindcss": "^4.3.5",
+    "uniwind": "^1.14.0"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
@@ -18,7 +34,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "uniwind generate-artifacts --css ./global.css --dts ./src/uniwind-types.d.ts && tsc --noEmit"
   },
   "private": true
 }

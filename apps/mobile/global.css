@@ -1,0 +1,4 @@
+@import 'tailwindcss';
+@import 'uniwind';
+@import '@afterhours/design-tokens/palette.css';
+@import '@afterhours/design-tokens/mobile.css';

@@ -15,7 +15,21 @@ Each item ships as a vertical slice: migration, model, policy, action, endpoint,
 | 1.7 | Report + block | Report any post, comment or user. Blocks hide content both ways. Reports appear in Filament queue. |
 | 1.8 | Staff access to Filament | `is_staff` gate, audit log for admin actions. |
 
+### Phase 1 experience bar
+
+Applies to every Phase 1 story. Detail in [research/retention-playbook.md](research/retention-playbook.md).
+
+- Campus preview before signup (feed + next bus visible, sign up to act).
+- Optimistic reactions and comments, skeleton loaders, cached feed on launch.
+- Haptics and motion tokens on every primary action.
+- Low-data mode: tap-to-load images, no autoplay on mobile data.
+- Log impressions and actions to `interaction_events` from the first feed release, so ranking has data when Phase 2 starts.
+
 ## Phase 2: Engagement
+
+Ranking v1 ([recommendation-engine.md](research/recommendation-engine.md)): `interaction_events` logging from Phase 1, weighted meaningful-action scoring with freshness and affinity, diversity and exploration re-ranking, "why am I seeing this", rules-based churn risk with capped win-back nudges, A/B flags with holdouts. ML ranking (LightGBM) once daily events reach about 50k.
+
+Retention features added: time-boxed Daily Drop with answer-to-unlock and WhatsApp/Instagram result cards, gentle streaks with automatic freezes, compliment-only anonymous polls, hall/programme/club friend suggestions, capped and ranked notifications with quiet hours.
 
 Clubs (create, review, join policies, roles), club spaces, polls, Daily Drop scheduling, anonymous posts with audit table, Discover search, push notifications.
 
@@ -23,9 +37,9 @@ Clubs (create, review, join policies, roles), club spaces, polls, Daily Drop sch
 
 | # | Story | Acceptance criteria |
 | --- | --- | --- |
-| D.1 | `packages/design-tokens` | DTCG 2025.10 JSON with primitive and semantic layers, Style Dictionary build emits CSS `@theme`, a NativeWind preset and a Filament palette. Contrast check in CI. |
+| D.1 | `packages/design-tokens` | DTCG 2025.10 JSON with primitive and semantic layers, Style Dictionary build emits CSS `@theme`, Uniwind theme CSS, TS tokens and a Filament palette. Contrast check in CI. |
 | D.2 | Nuxt UI themed from tokens | No default Nuxt UI look left: radius, colour, type, motion overridden. |
-| D.3 | RN Reusables + NativeWind in mobile | Core set (button, input, sheet, card, avatar, tabs) restyled from tokens. Light and dark. |
+| D.3 | RN Reusables + Uniwind in mobile | Core set (button, input, sheet, card, avatar, tabs) restyled from tokens. Light and dark. |
 | D.4 | Content components | Post card, club card, event card, bus ETA card on both platforms, matching. |
 
 ## Phase 3: Release + static transit
@@ -47,11 +61,16 @@ Expo builds (Android first), public Nuxt club/event pages with OG previews, deep
 | 3.T6 | Live map | MapLibre map with buses moving via Reverb, 15 s polling fallback, stale after 90 s. |
 | 3.T7 | ETAs + "notify me" | Next-arrival ETA per stop, push when a bus is N minutes away within the user's time window. |
 | 3.T8 | Occupancy | Driver taps Seats / Standing / Full, shown on bus and stop cards. |
+| 3.T10 | Bus widget + live ETA notification | Android home-screen widget for a saved stop. Android 16 progress-style Live Update and iOS Live Activity while a watched bus approaches. |
 | 3.T9 | GTFS export | Public GTFS zip + GTFS-Realtime feed, validated with the MobilityData validator. |
 
 ## Phase 4: Events
 
-Event publishing for approved clubs, free RSVP, Paystack ticketing with webhook confirmation, ticket wallet, QR check-in in organiser tools.
+Event publishing for approved clubs, free RSVP, Paystack ticketing with webhook confirmation, ticket wallet, QR check-in in organiser tools. Partiful-style pages: who's going (friends first), comments, RSVP from the web link without the app, waitlist, host announcements.
+
+## Later
+
+Semester Wrapped, class timetable, exam countdowns, academic calendar, hall announcements, lost and found, student marketplace.
 
 ## Open questions
 

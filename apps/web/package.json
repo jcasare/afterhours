@@ -11,13 +11,16 @@
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
+    "@afterhours/api-client": "workspace:*",
+    "@nuxt/ui": "^4.13.0",
     "nuxt": "^4.6.4",
+    "tailwindcss": "^4.3.5",
     "vue": "^3.5.45",
     "vue-router": "^5.4.0",
-    "@afterhours/api-client": "workspace:*"
+    "@afterhours/design-tokens": "workspace:*"
   },
   "devDependencies": {
-    "vue-tsc": "^3.0.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "vue-tsc": "^3.0.0"
   }
 }

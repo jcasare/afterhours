@@ -1,0 +1,21 @@
+{
+  "radius": {
+    "$type": "dimension",
+    "xs": { "$value": { "value": 6, "unit": "px" } },
+    "sm": { "$value": { "value": 10, "unit": "px" } },
+    "md": { "$value": { "value": 14, "unit": "px" } },
+    "lg": { "$value": { "value": 20, "unit": "px" } },
+    "xl": { "$value": { "value": 28, "unit": "px" } },
+    "pill": { "$value": { "value": 999, "unit": "px" } }
+  },
+  "spacing": {
+    "$type": "dimension",
+    "$description": "Base unit. Tailwind multiplies it for p-1, p-2 and so on.",
+    "base": { "$value": { "value": 4, "unit": "px" } }
+  },
+  "target": {
+    "$type": "dimension",
+    "$description": "Minimum touch target (Material 48dp, above WCAG 2.2 24px).",
+    "min": { "$value": { "value": 48, "unit": "px" } }
+  }
+}

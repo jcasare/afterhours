@@ -30,6 +30,21 @@ Known gaps:
 - Campus bus scheduling and tracking added: Transit domain, GTFS-aligned schema in ERD, separate driver app, Reverb realtime, MapLibre maps, Bus tab, backlog 3.T1 to 3.T9, PLAN.md amended.
 - Open: KNUST Transport Unit partnership, stop data, driver devices.
 
+## 2026-11-22 · Design system (branch `feature/design-tokens`)
+
+- `packages/design-tokens`: DTCG 2025.10 tokens (OKLCH palette, light/dark roles, type, radius, motion) built by Style Dictionary 5 into Tailwind v4 palette CSS, Nuxt UI mapping CSS, Uniwind theme CSS, TS tokens and a Filament palette. Root `postinstall` builds it.
+- Accessibility gate: 64 WCAG 2.2 AA contrast checks across both modes (`pnpm test`). It caught light-mode error text at 4.41:1, fixed.
+- Web: Nuxt UI v4 themed from tokens, Bricolage Grotesque via Nuxt Fonts, `/design` reference page.
+- Admin: Filament uses the token palette and font.
+- Mobile: Uniwind (Tailwind v4) + React Native Reusables (button, text, card, badge, input, switch), restyled to 48dp targets with no card chrome. Weight classes map to font files. Shared `motion` (Reanimated + tokens, reduced motion) and `haptics` helpers. `DesignPreview` screen. Android export bundles (3.6MB, only the 7 fonts in use).
+- Research: [retention playbook](docs/research/retention-playbook.md) and [ranking + churn engine](docs/research/recommendation-engine.md), folded into BACKLOG and PLAN.md.
+- Verified: token tests 64/64, `pnpm typecheck` across all packages, Pest.
+
+Known gaps:
+
+- Not yet viewed on a physical Android device. Font rendering and haptics need a device check.
+- Browser visual check skipped (Chrome extension not connected). CSS output verified instead.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).

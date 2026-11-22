@@ -1,0 +1,29 @@
+{
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": { "$value": ["Bricolage Grotesque", "system-ui", "sans-serif"] },
+      "mono": { "$value": ["Geist Mono", "ui-monospace", "monospace"] }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": { "$value": 400 },
+      "medium": { "$value": 500 },
+      "semibold": { "$value": 600 },
+      "bold": { "$value": 700 },
+      "extrabold": { "$value": 800 }
+    }
+  },
+  "text": {
+    "$type": "typography",
+    "xs": { "$value": { "fontSize": { "value": 12, "unit": "px" }, "lineHeight": 1.34 } },
+    "sm": { "$value": { "fontSize": { "value": 14, "unit": "px" }, "lineHeight": 1.43 } },
+    "base": { "$value": { "fontSize": { "value": 16, "unit": "px" }, "lineHeight": 1.5 } },
+    "lg": { "$value": { "fontSize": { "value": 18, "unit": "px" }, "lineHeight": 1.45 } },
+    "xl": { "$value": { "fontSize": { "value": 22, "unit": "px" }, "lineHeight": 1.27 } },
+    "2xl": { "$value": { "fontSize": { "value": 28, "unit": "px" }, "lineHeight": 1.2 } },
+    "3xl": { "$value": { "fontSize": { "value": 36, "unit": "px" }, "lineHeight": 1.1 } },
+    "4xl": { "$value": { "fontSize": { "value": 48, "unit": "px" }, "lineHeight": 1.05 } },
+    "5xl": { "$value": { "fontSize": { "value": 64, "unit": "px" }, "lineHeight": 1 } }
+  }
+}

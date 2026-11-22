@@ -13,7 +13,7 @@ Web is Vue (Nuxt) and mobile is React Native. **No component library spans both.
 | **Nuxt UI v4** | Web (Vue) | `https://ui.nuxt.com/mcp`, hosted, no auth | Official | **Use.** Component API, props, slots, theming via MCP. Tailwind v4 `@theme` tokens, Reka UI accessibility primitives, free. |
 | Nuxt docs | Web | `https://nuxt.com/mcp` | Official | **Use** for framework docs. |
 | shadcn-vue | Web (Vue) | `shadcn-vue mcp` via CLI | Official CLI, community MCP mirrors | Fallback if we want copy-in ownership on web. |
-| **React Native Reusables** | Mobile | `rnr-mcp-server --framework expo`; registry is shadcn-CLI compatible | Library maintained, MCP community-built | **Use.** shadcn-style copy-in components on NativeWind, so we own the code and can restyle fully. |
+| **React Native Reusables** | Mobile | `rnr-mcp-server --framework expo`; registry is shadcn-CLI compatible | Library maintained, MCP community-built | **Use.** shadcn-style copy-in components, styled with Uniwind (Tailwind v4), so we own the code and can restyle fully. |
 | gluestack-ui | Mobile | `gluestack-ui-mcp-server` | Community, very early | Runner-up. Larger component set, but heavier and with compatibility reports. |
 | Tamagui | Mobile + React web | None found | n/a | Skip. Its main advantage (sharing with web) doesn't apply to a Vue web app. |
 | **Expo MCP** | Mobile | `https://mcp.expo.dev/mcp` (remote), `expo-mcp` (local, SDK 54+) | Official, free plan included | **Use.** Versioned Expo docs, and local tools for driving the running app. |
@@ -25,14 +25,14 @@ Web is Vue (Nuxt) and mobile is React Native. **No component library spans both.
 ```text
 packages/design-tokens   DTCG 2025.10 JSON  →  Style Dictionary
    ├─ CSS variables + Tailwind v4 @theme   → apps/web (Nuxt UI)
-   ├─ JS/Tailwind preset                    → apps/mobile (NativeWind + RN Reusables)
+   ├─ Uniwind theme CSS + TS tokens         → apps/mobile (Uniwind + RN Reusables)
    └─ Filament color palette                → apps/api admin
 Figma variables ⇄ tokens (via Figma MCP / Tokens Studio)
 ```
 
 - **Tokens:** the W3C Design Tokens Community Group format reached its first stable version (2025.10) in October 2025. Style Dictionary, Tokens Studio and Terrazzo implement it. One token source feeds all three surfaces, and Figma can sync to it.
 - **Web:** Nuxt UI v4, themed entirely from tokens. Its defaults are generic, so we override radius, colour, type and motion and write our own content components (post card, club card, event card, bus ETA card).
-- **Mobile:** React Native Reusables on NativeWind. Copy-in means no dependency lock and full control of the look.
+- **Mobile:** React Native Reusables on Uniwind. Uniwind is Tailwind v4 for React Native, so mobile reads the same token CSS as web (NativeWind v5 is still an RC). Copy-in means no dependency lock and full control of the look.
 - **Why not one "big" design system (Material 3, Carbon, Fluent)?** They are excellent references, but adopting one wholesale makes a student social app look like enterprise software or a stock Android app. We take their *rules* (below), not their *look*.
 
 ## 4. Industry standards we build against
