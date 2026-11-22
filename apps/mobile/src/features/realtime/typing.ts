@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { getEcho, useRealtimeStatus } from '@/lib/realtime'
 import { usePreferences } from '@/lib/preferences'
 
@@ -11,19 +11,124 @@ export type TypingPeer = {
   /** 0–12, roughly every 20 characters. */
   size: number
   rewriting: boolean
-  /** Bumps once per remote keystroke, replayed with the sender's real spacing. */
-  beat: number
   levels: number[]
-  at: number
 }
 
 const FLUSH_MS = 300
-const IDLE_MS = 4_000
-const EXPIRE_MS = 6_000
+const IDLE_MS = 5_000
+const EXPIRE_MS = 7_000
+/** A stop has to hold this long before the peek leaves, so short pauses don't flicker. */
+const LINGER_MS = 900
 const MAX_KEYS = 8
 const ESSAY = 10
 
 export const isEssay = (peer: TypingPeer) => peer.size >= ESSAY
+
+/**
+ * Who is typing in one chat, kept outside React state so only the peek re-renders.
+ * Keystroke beats go to listeners directly and never trigger a render.
+ */
+export class TypingStore {
+  private peers = new Map<string, TypingPeer & { at: number }>()
+  private snapshot: TypingPeer[] = []
+  private listeners = new Set<() => void>()
+  private beatListeners = new Set<(userId: string) => void>()
+  private timers = new Set<ReturnType<typeof setTimeout>>()
+  private leaving = new Map<string, ReturnType<typeof setTimeout>>()
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => void this.listeners.delete(listener)
+  }
+
+  onBeat = (listener: (userId: string) => void) => {
+    this.beatListeners.add(listener)
+    return () => void this.beatListeners.delete(listener)
+  }
+
+  getPeers = () => this.snapshot
+
+  receive(wire: Wire) {
+    if (wire.s === 'i') return this.leaveSoon(wire.u)
+    this.cancelLeave(wire.u)
+
+    const prev = this.peers.get(wire.u)
+    const next: TypingPeer & { at: number } = {
+      userId: wire.u,
+      mode: wire.s === 'r' ? 'recording' : 'typing',
+      size: wire.n ?? prev?.size ?? 1,
+      rewriting: Boolean(wire.d),
+      levels: wire.s === 'r' ? [...(prev?.levels ?? []), ...(wire.a ?? [])].slice(-16) : [],
+      at: Date.now(),
+    }
+    this.peers.set(wire.u, next)
+
+    // Only visible changes re-render; a fresh timestamp alone doesn't.
+    const changed =
+      !prev || prev.mode !== next.mode || prev.size !== next.size || prev.rewriting !== next.rewriting || next.mode === 'recording'
+    if (changed) this.emit()
+
+    // Replay keystrokes with their original spacing, one flush behind.
+    for (const offset of wire.k ?? []) {
+      const timer = setTimeout(() => {
+        this.timers.delete(timer)
+        this.beatListeners.forEach((l) => l(wire.u))
+      }, offset)
+      this.timers.add(timer)
+    }
+  }
+
+  /** Their message arrived: the peek goes right away. */
+  clear = (userId: string) => {
+    this.cancelLeave(userId)
+    if (this.peers.delete(userId)) this.emit()
+  }
+
+  sweep() {
+    const cutoff = Date.now() - EXPIRE_MS
+    let removed = false
+    for (const [id, peer] of this.peers) if (peer.at < cutoff) removed = this.peers.delete(id) || removed
+    if (removed) this.emit()
+  }
+
+  reset() {
+    this.timers.forEach(clearTimeout)
+    this.timers.clear()
+    this.leaving.forEach(clearTimeout)
+    this.leaving.clear()
+    this.peers.clear()
+    this.emit()
+  }
+
+  private leaveSoon(userId: string) {
+    if (!this.peers.has(userId) || this.leaving.has(userId)) return
+    this.leaving.set(
+      userId,
+      setTimeout(() => {
+        this.leaving.delete(userId)
+        this.clear(userId)
+      }, LINGER_MS),
+    )
+  }
+
+  private cancelLeave(userId: string) {
+    const timer = this.leaving.get(userId)
+    if (timer) clearTimeout(timer)
+    this.leaving.delete(userId)
+  }
+
+  private emit() {
+    this.snapshot = [...this.peers.values()].sort((a, b) => b.at - a.at).map(({ at: _at, ...peer }) => peer)
+    this.listeners.forEach((l) => l())
+  }
+}
+
+export const useTypingPeers = (store: TypingStore) => useSyncExternalStore(store.subscribe, store.getPeers)
+
+/** Re-renders only when someone starts or everyone stops. */
+export function useSomeoneTyping(store: TypingStore) {
+  return useSyncExternalStore(store.subscribe, () => store.getPeers().length > 0)
+}
 
 /**
  * Typing presence for one chat. Sending and seeing are reciprocal: turn off
@@ -33,29 +138,27 @@ export function useTyping(conversationId: string, meId: string | undefined, allo
   const [{ shareTyping }] = usePreferences()
   const status = useRealtimeStatus()
   const enabled = allowed && shareTyping && Boolean(meId) && status !== 'off'
-  const [peers, setPeers] = useState<Record<string, TypingPeer>>({})
+  const [store] = useState(() => new TypingStore())
   const channelRef = useRef<ReturnType<NonNullable<ReturnType<typeof getEcho>>['private']> | null>(null)
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
   // Outgoing buffer, flushed on a short interval while active.
   const out = useRef({ keys: [] as number[], len: 0, deleted: 0, levels: [] as number[], mode: null as 't' | 'r' | null, lastAt: 0 })
   const flushTimer = useRef<ReturnType<typeof setInterval>>(undefined)
 
-  const whisper = useCallback((wire: Omit<Wire, 'u'>) => {
-    if (meId) channelRef.current?.whisper('typing', { u: meId, ...wire })
-  }, [meId])
-
-  const stopFlushing = useCallback(() => {
-    clearInterval(flushTimer.current)
-    flushTimer.current = undefined
-  }, [])
+  const whisper = useCallback(
+    (wire: Omit<Wire, 'u'>) => {
+      if (meId) channelRef.current?.whisper('typing', { u: meId, ...wire })
+    },
+    [meId],
+  )
 
   const stop = useCallback(() => {
     if (!out.current.mode) return
     out.current = { keys: [], len: 0, deleted: 0, levels: [], mode: null, lastAt: 0 }
-    stopFlushing()
+    clearInterval(flushTimer.current)
+    flushTimer.current = undefined
     whisper({ s: 'i' })
-  }, [stopFlushing, whisper])
+  }, [whisper])
 
   const flush = useCallback(() => {
     const o = out.current
@@ -81,29 +184,33 @@ export function useTyping(conversationId: string, meId: string | undefined, allo
   }, [flush])
 
   /** Call from onChangeText. */
-  const text = useCallback((next: string) => {
-    if (!enabled) return
-    const o = out.current
-    if (!next.length) return stop()
-    if (next.length < o.len) o.deleted += o.len - next.length
-    o.len = next.length
-    o.mode = 't'
-    o.lastAt = Date.now()
-    o.keys.push(o.lastAt)
-    ensureFlushing()
-  }, [enabled, ensureFlushing, stop])
+  const text = useCallback(
+    (next: string) => {
+      if (!enabled) return
+      const o = out.current
+      if (!next.length) return stop()
+      if (next.length < o.len) o.deleted += o.len - next.length
+      o.len = next.length
+      o.mode = 't'
+      o.lastAt = Date.now()
+      o.keys.push(o.lastAt)
+      ensureFlushing()
+    },
+    [enabled, ensureFlushing, stop],
+  )
 
   /** Call with 0–1 loudness samples while recording a voice note. */
-  const level = useCallback((value: number) => {
-    if (!enabled) return
-    const o = out.current
-    o.mode = 'r'
-    o.lastAt = Date.now()
-    o.levels.push(value)
-    ensureFlushing()
-  }, [enabled, ensureFlushing])
-
-  const clear = useCallback((userId: string) => setPeers(({ [userId]: _gone, ...rest }) => rest), [])
+  const level = useCallback(
+    (value: number) => {
+      if (!enabled) return
+      const o = out.current
+      o.mode = 'r'
+      o.lastAt = Date.now()
+      o.levels.push(value)
+      ensureFlushing()
+    },
+    [enabled, ensureFlushing],
+  )
 
   useEffect(() => {
     const echo = getEcho()
@@ -111,46 +218,17 @@ export function useTyping(conversationId: string, meId: string | undefined, allo
     const name = `typing.${conversationId}`
     const channel = echo.private(name)
     channelRef.current = channel
-
-    channel.listenForWhisper('typing', (wire: Wire) => {
-      if (wire.u === meId) return
-      if (wire.s === 'i') return clear(wire.u)
-
-      setPeers((all) => {
-        const prev = all[wire.u]
-        const peer: TypingPeer = {
-          userId: wire.u,
-          mode: wire.s === 'r' ? 'recording' : 'typing',
-          size: wire.n ?? prev?.size ?? 1,
-          rewriting: Boolean(wire.d),
-          beat: prev?.beat ?? 0,
-          levels: wire.s === 'r' ? [...(prev?.levels ?? []), ...(wire.a ?? [])].slice(-16) : [],
-          at: Date.now(),
-        }
-        return { ...all, [wire.u]: peer }
-      })
-
-      // Replay keystrokes with their original spacing, one wire-flush behind.
-      for (const offset of wire.k ?? []) {
-        timers.current.push(setTimeout(() => setPeers((all) => (all[wire.u] ? { ...all, [wire.u]: { ...all[wire.u], beat: all[wire.u].beat + 1 } } : all)), offset))
-      }
-    })
-
-    const sweep = setInterval(() => {
-      const cutoff = Date.now() - EXPIRE_MS
-      setPeers((all) => (Object.values(all).some((p) => p.at < cutoff) ? Object.fromEntries(Object.entries(all).filter(([, p]) => p.at >= cutoff)) : all))
-    }, 1_000)
+    channel.listenForWhisper('typing', (wire: Wire) => wire.u !== meId && store.receive(wire))
+    const sweep = setInterval(() => store.sweep(), 1_000)
 
     return () => {
       stop()
       clearInterval(sweep)
-      timers.current.forEach(clearTimeout)
-      timers.current = []
       channelRef.current = null
       echo.leave(name)
-      setPeers({})
+      store.reset()
     }
-  }, [conversationId, enabled, meId, clear, stop])
+  }, [conversationId, enabled, meId, stop, store])
 
-  return { peers: Object.values(peers), text, level, stop, clear }
+  return { store, text, level, stop, clear: store.clear }
 }

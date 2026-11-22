@@ -28,7 +28,7 @@ import {
 } from '@/features/messaging/api'
 import { Bubble } from '@/features/messaging/Bubble'
 import { MediaViewer } from '@/features/messaging/MediaViewer'
-import { TypingPeek } from '@/features/messaging/TypingPeek'
+import { TypingPeek, TypingSpacer } from '@/features/messaging/TypingPeek'
 import { useTyping } from '@/features/realtime/typing'
 import { RecordingBar } from '@/features/voice/RecordingBar'
 import { useSendVoice } from '@/features/voice/useSendVoice'
@@ -162,8 +162,9 @@ export default function Chat() {
         inverted
         keyExtractor={(m) => m.client_id || m.id}
         onEndReached={() => messages.hasNextPage && messages.fetchNextPage()}
-        // Inverted, so top padding sits at the bottom: room for the typing peek.
-        contentContainerStyle={{ paddingBottom: 12, paddingTop: typing.peers.length ? 84 : 12 }}
+        contentContainerStyle={{ paddingVertical: 12 }}
+        // Inverted, so the header sits under the newest message: room for the typing peek.
+        ListHeaderComponent={<TypingSpacer store={typing.store} />}
         renderItem={({ item, index }) => (
           <Bubble
             message={item}
@@ -192,7 +193,7 @@ export default function Chat() {
           )
         }
       />
-      <TypingPeek peers={typing.peers} members={c?.members ?? []} />
+      <TypingPeek store={typing.store} members={c?.members ?? []} />
       </View>
 
       {isRequest ? (
