@@ -17,6 +17,7 @@ import { useEffect, useState } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { useUniwind } from 'uniwind'
 import { AppLockProvider } from '@/features/applock/AppLockProvider'
+import { PushBridge } from '@/features/notifications/PushBridge'
 import { SessionProvider, useSession } from '@/lib/session'
 
 SplashScreen.preventAutoHideAsync()
@@ -41,6 +42,7 @@ export default function RootLayout() {
         <SessionProvider>
           <AppLockProvider>
             <Navigator />
+            <PushBridge />
           </AppLockProvider>
         </SessionProvider>
       </QueryClientProvider>
@@ -92,6 +94,8 @@ function Navigator() {
           <Stack.Screen name="u/[username]/connections" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="edit-profile" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="security" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="activity" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="notification-settings" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="design" />
         </Stack.Protected>
       </Stack>

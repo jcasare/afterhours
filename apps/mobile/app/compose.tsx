@@ -13,6 +13,7 @@ import { Loader } from '@/components/Loader'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { useCreatePost } from '@/features/feed/api'
+import { askForPush } from '@/features/notifications/push'
 import { pickImages, prepareImage, type PickedImage } from '@/features/media/prepare'
 import { errorMessage, uploadImage } from '@/lib/api'
 import { haptics } from '@/lib/haptics'
@@ -84,6 +85,8 @@ export default function Compose() {
         onSuccess: () => {
           haptics.success()
           router.back()
+          // The moment a push is obviously useful: right after sharing something.
+          void askForPush()
         },
         onError: () => haptics.warning(),
       },

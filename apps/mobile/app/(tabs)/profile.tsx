@@ -132,6 +132,9 @@ export default function Profile() {
         </View>
       </View>
 
+      <Button variant="secondary" onPress={() => router.push('/notification-settings')}>
+        <Text>Notifications</Text>
+      </Button>
       <Button variant="secondary" onPress={() => router.push('/security')}>
         <Text>{me.security.two_step_enabled ? 'Security · locked in' : 'Security · turn on 2-step'}</Text>
       </Button>

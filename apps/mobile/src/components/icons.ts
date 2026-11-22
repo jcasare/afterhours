@@ -1,4 +1,6 @@
 // Per-icon paths: Metro does not tree-shake, and the barrel ships every icon.
+export { default as Bell } from 'lucide-react-native/icons/bell'
+export { default as BellRing } from 'lucide-react-native/icons/bell-ring'
 export { default as Bus } from 'lucide-react-native/icons/bus'
 export { default as Camera } from 'lucide-react-native/icons/camera'
 export { default as Check } from 'lucide-react-native/icons/check'

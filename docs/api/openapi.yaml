@@ -376,6 +376,73 @@ paths:
                       sent_to: { type: string }
                       dev_code: { $ref: "#/components/schemas/DevCode" }
 
+  /me/activity:
+    get:
+      operationId: listActivity
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Grouped activity, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Activity" }
+                  meta: { $ref: "#/components/schemas/CursorMeta" }
+
+  /me/activity/unread:
+    get:
+      operationId: unreadActivity
+      responses:
+        "200": { $ref: "#/components/responses/UnreadCount" }
+
+  /me/activity/read:
+    post:
+      operationId: markActivityRead
+      responses:
+        "200": { $ref: "#/components/responses/UnreadCount" }
+
+  /me/notification-settings:
+    get:
+      operationId: getNotificationSettings
+      responses:
+        "200": { $ref: "#/components/responses/NotificationSettings" }
+    patch:
+      operationId: updateNotificationSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotificationSettings" }
+      responses:
+        "200": { $ref: "#/components/responses/NotificationSettings" }
+
+  /me/push-token:
+    put:
+      operationId: registerPushToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, platform]
+              properties:
+                token: { type: string, description: "ExponentPushToken[...]" }
+                platform: { type: string, enum: [ios, android] }
+      responses:
+        "204": { description: Registered for this device }
+        "422": { $ref: "#/components/responses/ValidationError" }
+    delete:
+      operationId: removePushToken
+      responses:
+        "204": { description: This device stops receiving pushes }
+
   /me/devices:
     get:
       operationId: listDevices
@@ -763,6 +830,28 @@ components:
       schema: { type: string }
 
   responses:
+    UnreadCount:
+      description: Unread activity
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: object
+                required: [count]
+                properties:
+                  count: { type: integer }
+    NotificationSettings:
+      description: Push preferences
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: "#/components/schemas/NotificationSettings" }
     TwoStepRequired:
       description: 2-step is on and this device is not trusted. Complete with /auth/two-step.
       content:
@@ -879,6 +968,32 @@ components:
           additionalProperties:
             type: array
             items: { type: string }
+
+    Activity:
+      type: object
+      required: [id, type, actors, actors_count, text, url, read, updated_at]
+      properties:
+        id: { type: integer }
+        type: { type: string, enum: [reaction, comment, reply, follow] }
+        actors:
+          type: array
+          items: { $ref: "#/components/schemas/Author" }
+        actors_count: { type: integer }
+        text: { type: string }
+        url: { type: string, description: In-app path to open }
+        read: { type: boolean }
+        updated_at: { type: string, format: date-time }
+
+    NotificationSettings:
+      type: object
+      properties:
+        push_reactions: { type: boolean }
+        push_comments: { type: boolean }
+        push_replies: { type: boolean }
+        push_follows: { type: boolean }
+        quiet_hours: { type: boolean }
+        quiet_start: { type: integer, minimum: 0, maximum: 23 }
+        quiet_end: { type: integer, minimum: 0, maximum: 23 }
 
     ContactRequest:
       type: object

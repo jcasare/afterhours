@@ -4,6 +4,7 @@ import { Image } from 'expo-image'
 import * as SecureStore from 'expo-secure-store'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
 import { clearAppLock } from '@/features/applock/store'
+import { unregisterPush } from '@/features/notifications/push'
 import { api, setApiToken, unwrap } from './api'
 
 const TOKEN_KEY = 'session.token'
@@ -63,6 +64,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
   )
 
   const signOut = useCallback(async () => {
+    // Stop pushes to this phone before the token that identifies it is revoked.
+    await unregisterPush()
     await api.POST('/auth/logout').catch(() => undefined)
     await clear()
   }, [clear])

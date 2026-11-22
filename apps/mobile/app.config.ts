@@ -27,10 +27,13 @@ const config: ExpoConfig = {
     predictiveBackGestureEnabled: false,
   },
   web: { favicon: './assets/favicon.png' },
+  // Push tokens need an EAS project id: run `eas init`, then set EAS_PROJECT_ID.
+  extra: { eas: { projectId: process.env.EAS_PROJECT_ID } },
   plugins: [
     'expo-router',
     'expo-secure-store',
     'expo-apple-authentication',
+    ['expo-notifications', { color: '#baee00' }],
     ['expo-local-authentication', { faceIDPermission: 'Unlock the app with Face ID.' }],
     ['expo-image-picker', { photosPermission: 'Choose photos to share on your campus feed.', cameraPermission: 'Take photos to share on your campus feed.' }],
     // The Google plugin needs the reversed iOS client ID; skip it until one is configured.

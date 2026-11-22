@@ -11,6 +11,8 @@ import { VerifyCampusBanner } from '@/components/VerifyCampusBanner'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { useFeed } from '@/features/feed/api'
+import { useUnreadCount } from '@/features/notifications/api'
+import { BellButton } from '@/features/notifications/BellButton'
 import { PostCard, PostCardSkeleton } from '@/features/feed/PostCard'
 import type { FeedTab } from '@/features/feed/types'
 import { useImpressions } from '@/features/feed/useImpressions'
@@ -42,6 +44,7 @@ export default function Home() {
   const [tab, setTab] = useState<FeedTab>('for_you')
   const feed = useFeed(tab)
   const impressions = useImpressions(`feed:${tab}`)
+  const unread = useUnreadCount()
   const posts = useMemo(() => feed.data?.pages.flatMap((p) => p.data) ?? [], [feed.data])
 
   const compose = () => router.push(me?.is_campus_verified ? '/compose' : '/verify-campus')
@@ -61,13 +64,16 @@ export default function Home() {
         viewabilityConfig={impressions.viewabilityConfig}
         ListHeaderComponent={
           <View className="gap-5 px-5 pb-2">
-            <View className="gap-1">
-              <Text className="text-muted-foreground font-mono text-xs uppercase tracking-widest">
-                {me?.campus?.short_name} · @{me?.username}
-              </Text>
-              <Text className="text-fg-strong text-4xl font-extrabold tracking-tight">
-                {greeting()}, {me?.display_name?.split(' ')[0]}
-              </Text>
+            <View className="flex-row items-start justify-between gap-3">
+              <View className="flex-1 gap-1">
+                <Text className="text-muted-foreground font-mono text-xs uppercase tracking-widest">
+                  {me?.campus?.short_name} · @{me?.username}
+                </Text>
+                <Text className="text-fg-strong text-4xl font-extrabold tracking-tight">
+                  {greeting()}, {me?.display_name?.split(' ')[0]}
+                </Text>
+              </View>
+              <BellButton count={unread} />
             </View>
             <VerifyCampusBanner />
             <SecurityNudge />

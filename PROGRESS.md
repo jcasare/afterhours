@@ -111,6 +111,14 @@ Known gaps:
 
 - Opt-in Face ID / Touch ID / fingerprint with a 4-digit PIN fallback, lock on launch and after 0, 1, 5 or 15 minutes away, app-switcher privacy cover, sign-out after 5 wrong PINs, Gen Z lock screen with shake and haptics. Settings in Security. Sticker component replaces emoji on security screens.
 
+## 2026-11-23 · Notifications (branch `feature/notifications`)
+
+- Grouped activity (reactions, comments, replies, follows), never self or across blocks, pruned after 90 days.
+- Push via Expo: device-scoped tokens, per-type switches, quiet hours (10pm to 7am default), daily cap of 20, one ping per group per 10 minutes, dead tokens cleared, tokens move with shared phones.
+- Mobile: bell with unread badge on Home, Activity screen with contextual permission card, ask after first post, tap-to-open routing (including cold start), app icon badge, Notifications settings.
+- Push tokens need an EAS project (`eas init`, then `EAS_PROJECT_ID`); Android needs a development build (Expo Go on Android cannot receive pushes).
+- Verified: 119 Pest tests, type-check, Android bundle.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).
