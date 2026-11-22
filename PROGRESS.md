@@ -17,7 +17,7 @@ Done:
 
 Known gaps:
 
-- Docker and local Postgres/Redis were not running, so migrations have not run against Postgres yet. Tests use in-memory SQLite.
+- Migrations run cleanly against the Docker Postgres. Tests still use in-memory SQLite.
 - Node 24.7 is below Nuxt's supported 24.11. Upgrade Node.
 - Filament panel is installed but `User` does not implement `FilamentUser` yet (backlog 1.8).
 - KNUST student email domain unconfirmed.
