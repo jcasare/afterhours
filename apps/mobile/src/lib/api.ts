@@ -1,4 +1,5 @@
 import { createApiClient, type Schemas } from '@afterhours/api-client'
+import { File } from 'expo-file-system'
 import { resolveApiUrl } from './apiUrl'
 
 const TIMEOUT_MS = 15_000
@@ -57,11 +58,14 @@ export async function expectOk(promise: Promise<{ error?: unknown; response: Res
 
 export type UploadPurpose = 'post' | 'avatar'
 
-/** Multipart upload to /media. React Native's FormData takes { uri, name, type } for files. */
-export async function uploadImage(file: { uri: string; name: string; type: string }, purpose: UploadPurpose) {
+/**
+ * Multipart upload to /media. Expo's fetch needs a real Blob, so the file is wrapped in
+ * expo-file-system's File; React Native's old { uri, name, type } shape is rejected.
+ */
+export async function uploadImage(file: { uri: string; name: string }, purpose: UploadPurpose) {
   const form = new FormData()
   form.append('purpose', purpose)
-  form.append('file', file as unknown as Blob)
+  form.append('file', new File(file.uri), file.name)
 
   return unwrap(api.POST('/media', { body: { purpose, file: '' }, bodySerializer: () => form })).then((r) => r.data)
 }
