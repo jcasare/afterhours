@@ -1,7 +1,7 @@
 import { usePathname } from 'expo-router'
-import type { PropsWithChildren, ReactNode } from 'react'
+import { useEffect, type PropsWithChildren, type ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { Screen } from '@/components/Screen'
 import { Text } from '@/components/ui/text'
 import { timing } from '@/lib/motion'
@@ -18,7 +18,13 @@ export function OnboardingStep({ title, subtitle, footer, children }: Props) {
   const index = Math.max(0, ONBOARDING_STEPS.indexOf(pathname as (typeof ONBOARDING_STEPS)[number]))
   const progress = (index + 1) / ONBOARDING_STEPS.length
 
-  const bar = useAnimatedStyle(() => ({ width: withTiming(`${progress * 100}%`, timing('slow', 'standard')) }))
+  // Each step is its own screen: start where the previous step left off, then fill to this one.
+  const fill = useSharedValue(index / ONBOARDING_STEPS.length)
+  useEffect(() => {
+    fill.value = withTiming(progress, timing('slow', 'standard'))
+  }, [fill, progress])
+  // Worklet: only shared values and plain numbers inside, no JS helpers.
+  const bar = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }))
 
   return (
     <Screen footer={footer}>

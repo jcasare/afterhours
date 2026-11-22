@@ -11,6 +11,8 @@ const FLUSH_MS = 10_000
 const MAX_BATCH = 50
 const SESSION = Crypto.randomUUID()
 const queue: Event[] = []
+// Lists throw if this object changes between renders, so it is a module constant.
+const VIEWABILITY = { itemVisiblePercentThreshold: 50, minimumViewTime: 500 }
 
 function flush() {
   if (!queue.length) return
@@ -22,6 +24,8 @@ function flush() {
 /** Logs each post the first time at least half of it is on screen, batched for the ranking engine. */
 export function useImpressions(surface: string) {
   const seen = useRef(new Set<string>())
+  const surfaceRef = useRef(surface)
+  surfaceRef.current = surface
 
   useEffect(() => {
     const timer = setInterval(flush, FLUSH_MS)
@@ -37,17 +41,15 @@ export function useImpressions(surface: string) {
     seen.current.clear()
   }, [surface])
 
-  const onViewableItemsChanged = useCallback(
-    ({ viewableItems }: { viewableItems: ViewToken<Post>[] }) => {
-      for (const { item, index, isViewable } of viewableItems) {
-        if (!isViewable || !item || seen.current.has(item.id)) continue
-        seen.current.add(item.id)
-        queue.push({ post_id: item.id, event: 'impression', surface, position: index ?? 0 })
-      }
-      if (queue.length >= MAX_BATCH) flush()
-    },
-    [surface],
-  )
+  // Stable identity for the list's lifetime; the current surface is read from a ref.
+  const onViewableItemsChanged = useCallback(({ viewableItems }: { viewableItems: ViewToken<Post>[] }) => {
+    for (const { item, index, isViewable } of viewableItems) {
+      if (!isViewable || !item || seen.current.has(item.id)) continue
+      seen.current.add(item.id)
+      queue.push({ post_id: item.id, event: 'impression', surface: surfaceRef.current, position: index ?? 0 })
+    }
+    if (queue.length >= MAX_BATCH) flush()
+  }, [])
 
-  return { onViewableItemsChanged, viewabilityConfig: { itemVisiblePercentThreshold: 50, minimumViewTime: 500 } }
+  return { onViewableItemsChanged, viewabilityConfig: VIEWABILITY }
 }
