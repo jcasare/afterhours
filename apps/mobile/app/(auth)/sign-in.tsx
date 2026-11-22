@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { View } from 'react-native'
+import { View, type TextInputProps } from 'react-native'
 import type { Schemas } from '@afterhours/api-client'
 import { FieldError } from '@/components/FieldError'
 import { Screen } from '@/components/Screen'
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Text } from '@/components/ui/text'
 import { api, errorMessage, unwrap } from '@/lib/api'
+import { rules, useField } from '@/lib/validation'
 
 type Channel = Schemas['SignInChannel']
 
@@ -19,56 +20,45 @@ const CHANNELS: { value: Channel; label: string }[] = [
   { value: 'username', label: 'Username' },
 ]
 
-const FIELD: Record<Channel, { placeholder: string; keyboard: 'phone-pad' | 'email-address' | 'default' }> = {
-  phone: { placeholder: '024 123 4567', keyboard: 'phone-pad' },
-  email: { placeholder: 'you@example.com', keyboard: 'email-address' },
-  username: { placeholder: 'your.handle', keyboard: 'default' },
+const INPUT: Record<Channel, TextInputProps> = {
+  phone: { placeholder: '024 123 4567', keyboardType: 'phone-pad', autoComplete: 'tel-national', textContentType: 'telephoneNumber' },
+  email: { placeholder: 'you@example.com', keyboardType: 'email-address', autoComplete: 'email', textContentType: 'emailAddress' },
+  username: { placeholder: 'your.handle', keyboardType: 'default', autoComplete: 'username', textContentType: 'username' },
 }
 
 export default function SignIn() {
   const params = useLocalSearchParams<{ mode?: Channel }>()
   const [channel, setChannel] = useState<Channel>(params.mode ?? 'phone')
-  const [identifier, setIdentifier] = useState('')
-
-  const requestCode = useMutation({
-    mutationFn: () => unwrap(api.POST('/auth/code', { body: { channel, identifier } })),
-    onSuccess: ({ data }) =>
-      router.push({ pathname: '/verify', params: { channel, identifier, sentTo: data.sent_to ?? identifier } }),
-  })
-
-  const field = FIELD[channel]
 
   return (
-    <Screen
-      footer={
-        <>
-          <Button size="lg" disabled={!identifier.trim() || requestCode.isPending} onPress={() => requestCode.mutate()}>
-            <Text>{requestCode.isPending ? 'Sending code…' : 'Send code'}</Text>
-          </Button>
-          <Button size="lg" variant="outline" disabled>
-            <Text>Continue with Google</Text>
-          </Button>
-          <Text className="text-fg-dimmed text-center text-xs">
-            Google sign-in arrives with the full app build. It does not run in Expo Go.
-          </Text>
-        </>
-      }
-    >
+    <Screen>
       <View className="gap-2">
         <Text className="text-fg-strong text-4xl font-extrabold tracking-tight">Let's get you in</Text>
         <Text className="text-muted-foreground text-base">No passwords. We'll send you a 6-digit code.</Text>
       </View>
+      <Segmented options={CHANNELS} value={channel} onChange={setChannel} />
+      <ChannelForm key={channel} channel={channel} />
+    </Screen>
+  )
+}
 
-      <Segmented
-        options={CHANNELS}
-        value={channel}
-        onChange={(next) => {
-          setChannel(next)
-          setIdentifier('')
-          requestCode.reset()
-        }}
-      />
+function ChannelForm({ channel }: { channel: Channel }) {
+  const field = useField(rules[channel])
 
+  const requestCode = useMutation({
+    mutationFn: () => unwrap(api.POST('/auth/code', { body: { channel, identifier: field.submitValue } })),
+    onSuccess: ({ data }) =>
+      router.push({
+        pathname: '/verify',
+        params: { channel, identifier: field.submitValue, sentTo: data.sent_to ?? field.value },
+      }),
+  })
+
+  const canSend = field.valid && !requestCode.isPending
+  const send = () => canSend && requestCode.mutate()
+
+  return (
+    <View className="flex-1 gap-6">
       <View className="gap-2">
         <View className="flex-row items-center gap-2">
           {channel === 'phone' ? (
@@ -79,20 +69,30 @@ export default function SignIn() {
           {channel === 'username' ? <Text className="text-fg-muted text-xl font-semibold">@</Text> : null}
           <Input
             className="flex-1"
-            value={identifier}
-            onChangeText={setIdentifier}
-            placeholder={field.placeholder}
-            keyboardType={field.keyboard}
+            {...INPUT[channel]}
+            {...field.inputProps}
             autoCapitalize="none"
             autoCorrect={false}
-            autoComplete={channel === 'phone' ? 'tel' : channel === 'email' ? 'email' : 'username'}
             returnKeyType="send"
-            onSubmitEditing={() => identifier.trim() && requestCode.mutate()}
+            onSubmitEditing={send}
+            aria-invalid={Boolean(field.error)}
             autoFocus
           />
         </View>
-        <FieldError message={requestCode.isError ? errorMessage(requestCode.error, 'identifier') : null} />
+        <FieldError message={field.error ?? (requestCode.isError ? errorMessage(requestCode.error, 'identifier') : null)} />
       </View>
-    </Screen>
+
+      <View className="mt-auto gap-3">
+        <Button size="lg" disabled={!canSend} onPress={send}>
+          <Text>{requestCode.isPending ? 'Sending code…' : 'Send code'}</Text>
+        </Button>
+        <Button size="lg" variant="outline" disabled>
+          <Text>Continue with Google</Text>
+        </Button>
+        <Text className="text-fg-dimmed text-center text-xs">
+          Google sign-in arrives with the full app build. It does not run in Expo Go.
+        </Text>
+      </View>
+    </View>
   )
 }
