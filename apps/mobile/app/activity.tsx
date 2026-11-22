@@ -19,7 +19,7 @@ import { timeAgo } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
 const CloseIcon = withUniwind(X)
-const EMOJI: Record<Schemas['Activity']['type'], string> = { reaction: '🔥', comment: '💬', reply: '↩️', follow: '👋' }
+const EMOJI: Record<Schemas['Activity']['type'], string> = { reaction: '🔥', comment: '💬', reply: '↩️', follow: '👋', mention: '📣' }
 
 export default function Activity() {
   const insets = useSafeAreaInsets()

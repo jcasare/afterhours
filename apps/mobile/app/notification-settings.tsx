@@ -19,6 +19,7 @@ const TOGGLES: { key: keyof Settings; label: string; hint: string }[] = [
   { key: 'push_comments', label: 'Comments', hint: 'Someone comments on your post' },
   { key: 'push_replies', label: 'Replies', hint: 'Someone replies to your comment' },
   { key: 'push_follows', label: 'New followers', hint: 'Someone follows you' },
+  { key: 'push_mentions', label: 'Mentions', hint: 'Someone tags you with @' },
   { key: 'push_messages', label: 'Messages', hint: 'New chats and message requests' },
 ]
 

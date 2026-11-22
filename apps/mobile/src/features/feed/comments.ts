@@ -9,6 +9,8 @@ export function useComments(postId: string) {
       unwrap(api.GET('/posts/{post}/comments', { params: { path: { post: postId }, query: { cursor: pageParam } } })),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.meta.next_cursor ?? undefined,
+    // Stopgap until realtime: new replies show up within a few seconds while the post is open.
+    refetchInterval: 5_000,
   })
 }
 

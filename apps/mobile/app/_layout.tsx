@@ -96,6 +96,7 @@ function Navigator() {
           <Stack.Screen name="security" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="activity" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="inbox" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="tag/[tag]" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="notification-settings" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="design" />

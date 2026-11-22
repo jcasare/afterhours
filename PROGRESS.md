@@ -129,6 +129,12 @@ Known gaps:
 - Verified: 131 Pest tests (including a real ffmpeg transcode), type-check, Android bundle.
 - Realtime is polling (3 s in a chat, 15 to 20 s for the inbox) until Reverb; typing indicators and voice notes come with it.
 
+## 2026-11-23 · Hashtags and mentions (branch `feature/hashtags`)
+
+- API: unicode hashtags (tone marks included) linked to posts, tag pages (top, recent), trending per campus by distinct people over 48 hours, tag and people search, staff can hide tags; @mentions in posts and comments notify only people who can see the post; mentions push switch.
+- Mobile: tappable #tags and verified @mentions in posts and comments, @ and # suggestion strip in the composer and comment box, tag pages, Discover with trending and search, comments refresh every 5 s while open (stopgap until realtime), chat empty state fixed.
+- Verified: 139 Pest tests, parser parity check, type-check, Android bundle.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).

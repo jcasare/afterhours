@@ -12,6 +12,7 @@ import { haptics } from '@/lib/haptics'
 import { compactCount, timeAgo } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { useReact } from './api'
+import { RichText } from '@/features/entities/RichText'
 import { MediaGrid } from './MediaGrid'
 import { PostActions } from './PostActions'
 import { emojiFor, REACTIONS, type Post, type ReactionType } from './types'
@@ -85,9 +86,11 @@ export const PostCard = memo(function PostCard({ post, linkToDetail = true }: Pr
 
       <Pressable onPress={onContentPress} accessibilityHint="Double tap to react with fire" className="gap-3">
         {post.body ? (
-          <Text className={cn('text-fg', post.media.length || (post.body?.length ?? 0) > 140 ? 'text-base' : 'text-xl leading-snug')}>
-            {post.body}
-          </Text>
+          <RichText
+            text={post.body}
+            mentions={post.mentions}
+            className={cn('text-fg', post.media.length || (post.body?.length ?? 0) > 140 ? 'text-base' : 'text-xl leading-snug')}
+          />
         ) : null}
         <MediaGrid media={post.media} />
         {burst > 0 ? (

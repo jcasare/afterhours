@@ -669,6 +669,103 @@ paths:
         "204": { description: Deleted, with its replies }
         "403": { $ref: "#/components/responses/Forbidden" }
 
+  /hashtags/trending:
+    get:
+      operationId: trendingHashtags
+      responses:
+        "200":
+          description: Tags with the most distinct people posting on your campus in the last 48 hours
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [tag, people, posts]
+                      properties:
+                        tag: { type: string }
+                        people: { type: integer }
+                        posts: { type: integer }
+
+  /hashtags/search:
+    get:
+      operationId: searchHashtags
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, maxLength: 40 } }
+      responses:
+        "200":
+          description: Tag suggestions by popularity
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [tag, posts_count]
+                      properties:
+                        tag: { type: string }
+                        posts_count: { type: integer }
+
+  /hashtags/{tag}:
+    get:
+      operationId: getHashtag
+      parameters:
+        - { name: tag, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Tag summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [tag, posts_count]
+                    properties:
+                      tag: { type: string }
+                      posts_count: { type: integer }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /hashtags/{tag}/posts:
+    get:
+      operationId: listHashtagPosts
+      parameters:
+        - { name: tag, in: path, required: true, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [recent, top], default: recent } }
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Visible posts with this tag
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PostPage" }
+
+  /people/search:
+    get:
+      operationId: searchPeople
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, maxLength: 40 } }
+      responses:
+        "200":
+          description: People you follow first, then your campus
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Author" } }
+
   /users/{username}:
     parameters:
       - $ref: "#/components/parameters/Username"
@@ -1232,12 +1329,19 @@ components:
         deleted: { type: boolean }
         created_at: { type: string, format: date-time }
 
+    MentionRef:
+      type: object
+      required: [id, username]
+      properties:
+        id: { type: string }
+        username: { type: string }
+
     Activity:
       type: object
       required: [id, type, actors, actors_count, text, url, read, updated_at]
       properties:
         id: { type: integer }
-        type: { type: string, enum: [reaction, comment, reply, follow] }
+        type: { type: string, enum: [reaction, comment, reply, follow, mention] }
         actors:
           type: array
           items: { $ref: "#/components/schemas/Author" }
@@ -1254,6 +1358,7 @@ components:
         push_comments: { type: boolean }
         push_replies: { type: boolean }
         push_follows: { type: boolean }
+        push_mentions: { type: boolean }
         push_messages: { type: boolean }
         quiet_hours: { type: boolean }
         quiet_start: { type: integer, minimum: 0, maximum: 23 }
@@ -1418,7 +1523,7 @@ components:
 
     Post:
       type: object
-      required: [id, type, body, audience, author, media, counts, viewer, created_at]
+      required: [id, type, body, audience, author, media, hashtags, mentions, counts, viewer, created_at]
       properties:
         id: { type: string }
         type: { $ref: "#/components/schemas/PostType" }
@@ -1428,6 +1533,8 @@ components:
         media:
           type: array
           items: { $ref: "#/components/schemas/Media" }
+        hashtags: { type: array, items: { type: string } }
+        mentions: { type: array, items: { $ref: "#/components/schemas/MentionRef" } }
         counts:
           type: object
           required: [reactions, comments]
@@ -1473,13 +1580,14 @@ components:
 
     Comment:
       type: object
-      required: [id, parent_id, body, author, replies_count, viewer, created_at]
+      required: [id, parent_id, body, author, replies_count, mentions, viewer, created_at]
       properties:
         id: { type: string }
         parent_id: { type: ["string", "null"] }
         body: { type: string }
         author: { $ref: "#/components/schemas/Author" }
         replies_count: { type: integer }
+        mentions: { type: array, items: { $ref: "#/components/schemas/MentionRef" } }
         replies:
           type: array
           items: { $ref: "#/components/schemas/Comment" }

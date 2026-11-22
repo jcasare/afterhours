@@ -6,6 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { withUniwind } from 'uniwind'
 import { Avatar } from '@/components/Avatar'
 import { FieldError } from '@/components/FieldError'
+import { RichText } from '@/features/entities/RichText'
+import { SuggestionBar } from '@/features/entities/SuggestionBar'
+import { useAutocomplete } from '@/features/entities/useAutocomplete'
 import { SendHorizontal, X } from '@/components/icons'
 import { Loader } from '@/components/Loader'
 import { Sheet, SheetItem } from '@/components/Sheet'
@@ -34,6 +37,7 @@ export default function PostDetail() {
   const comments = useComments(id)
   const add = useAddComment(id)
   const [body, setBody] = useState('')
+  const autocomplete = useAutocomplete(body, setBody)
   const [replyTo, setReplyTo] = useState<Comment | null>(null)
   const [menuFor, setMenuFor] = useState<Comment | null>(null)
 
@@ -124,12 +128,14 @@ export default function PostDetail() {
             </Pressable>
           </View>
         ) : null}
+        <SuggestionBar items={autocomplete.suggestions} onPick={autocomplete.pick} />
         {me?.is_campus_verified ? (
           <View className="flex-row items-end gap-2">
             <TextInput
               value={body}
               onChangeText={setBody}
-              placeholder={replyTo ? 'Write a reply' : 'Add a comment'}
+              placeholder={replyTo ? 'Write a reply' : 'Add a comment, @ to tag'}
+              {...autocomplete.inputProps}
               placeholderTextColorClassName="accent-fg-dimmed"
               cursorColorClassName="accent-primary"
               multiline
@@ -163,7 +169,7 @@ function CommentRow({ row, onReply, onMore }: { row: Row; onReply: () => void; o
           <Text className="text-fg-strong font-semibold">{comment.author.display_name}</Text>
           <Text className="text-muted-foreground"> · {timeAgo(comment.created_at)}</Text>
         </Text>
-        <Text className="text-fg">{comment.body}</Text>
+        <RichText text={comment.body} mentions={comment.mentions} className="text-fg" />
         <Pressable hitSlop={8} onPress={onReply} className="self-start py-1">
           <Text className="text-muted-foreground text-sm font-semibold">Reply</Text>
         </Pressable>

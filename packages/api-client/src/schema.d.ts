@@ -553,6 +553,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/hashtags/trending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["trendingHashtags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hashtags/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["searchHashtags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hashtags/{tag}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHashtag"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hashtags/{tag}/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listHashtagPosts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/people/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["searchPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/{username}": {
         parameters: {
             query?: never;
@@ -912,10 +992,14 @@ export interface components {
             /** Format: date-time */
             created_at: string;
         };
+        MentionRef: {
+            id: string;
+            username: string;
+        };
         Activity: {
             id: number;
             /** @enum {string} */
-            type: "reaction" | "comment" | "reply" | "follow";
+            type: "reaction" | "comment" | "reply" | "follow" | "mention";
             actors: components["schemas"]["Author"][];
             actors_count: number;
             text: string;
@@ -930,6 +1014,7 @@ export interface components {
             push_comments?: boolean;
             push_replies?: boolean;
             push_follows?: boolean;
+            push_mentions?: boolean;
             push_messages?: boolean;
             quiet_hours?: boolean;
             quiet_start?: number;
@@ -1054,6 +1139,8 @@ export interface components {
             audience: components["schemas"]["PostAudience"];
             author: components["schemas"]["Author"];
             media: components["schemas"]["Media"][];
+            hashtags: string[];
+            mentions: components["schemas"]["MentionRef"][];
             counts: {
                 reactions: number;
                 comments: number;
@@ -1086,6 +1173,7 @@ export interface components {
             body: string;
             author: components["schemas"]["Author"];
             replies_count: number;
+            mentions: components["schemas"]["MentionRef"][];
             replies?: components["schemas"]["Comment"][];
             viewer: {
                 can_delete: boolean;
@@ -2239,6 +2327,136 @@ export interface operations {
                 content?: never;
             };
             403: components["responses"]["Forbidden"];
+        };
+    };
+    trendingHashtags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tags with the most distinct people posting on your campus in the last 48 hours */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            tag: string;
+                            people: number;
+                            posts: number;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    searchHashtags: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tag suggestions by popularity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            tag: string;
+                            posts_count: number;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getHashtag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tag: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tag summary */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            tag: string;
+                            posts_count: number;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listHashtagPosts: {
+        parameters: {
+            query?: {
+                sort?: "recent" | "top";
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                tag: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Visible posts with this tag */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostPage"];
+                };
+            };
+        };
+    };
+    searchPeople: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description People you follow first, then your campus */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Author"][];
+                    };
+                };
+            };
         };
     };
     getProfile: {

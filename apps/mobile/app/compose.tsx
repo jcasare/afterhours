@@ -12,6 +12,8 @@ import { Camera, ImagePlus, X } from '@/components/icons'
 import { Loader } from '@/components/Loader'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
+import { SuggestionBar } from '@/features/entities/SuggestionBar'
+import { useAutocomplete } from '@/features/entities/useAutocomplete'
 import { useCreatePost } from '@/features/feed/api'
 import { askForPush } from '@/features/notifications/push'
 import { pickImages, prepareImage, type PickedImage } from '@/features/media/prepare'
@@ -43,6 +45,7 @@ export default function Compose() {
   // Picked originals, kept so a failed upload can be retried.
   const originals = useRef<Record<string, PickedImage>>({})
   const create = useCreatePost()
+  const autocomplete = useAutocomplete(body, setBody)
 
   const patch = (key: string, next: Partial<Upload>) =>
     setUploads((list) => list.map((u) => (u.key === key ? { ...u, ...next } : u)))
@@ -109,12 +112,13 @@ export default function Compose() {
           <TextInput
             value={body}
             onChangeText={setBody}
-            placeholder="What's happening on campus?"
+            placeholder="What's happening on campus? Use # and @"
             placeholderTextColorClassName="accent-fg-dimmed"
             cursorColorClassName="accent-primary"
             multiline
             autoFocus
             maxLength={MAX_LENGTH}
+            {...autocomplete.inputProps}
             className="text-fg font-normal min-h-28 flex-1 pt-2 text-lg"
             textAlignVertical="top"
           />
@@ -151,6 +155,7 @@ export default function Compose() {
       </ScrollView>
 
       <View style={{ paddingBottom: insets.bottom + 8 }} className="border-border gap-3 border-t px-5 pt-3">
+        <SuggestionBar items={autocomplete.suggestions} onPick={autocomplete.pick} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
           {AUDIENCES.map((a) => (
             <Chip key={a.value} label={a.label} selected={a.value === audience} onPress={() => setAudience(a.value)} />
