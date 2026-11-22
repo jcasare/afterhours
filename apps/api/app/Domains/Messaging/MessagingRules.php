@@ -4,6 +4,8 @@ namespace App\Domains\Messaging;
 
 use App\Domains\Identity\Enums\Audience;
 use App\Domains\Identity\Enums\UserStatus;
+use App\Domains\Messaging\Enums\ParticipantState;
+use App\Domains\Messaging\Models\ConversationParticipant;
 use App\Models\User;
 
 /**
@@ -15,6 +17,22 @@ final class MessagingRules
     public function canReach(User $sender, User $recipient): bool
     {
         return $recipient->status === UserStatus::Active && ! $sender->hasBlockBetween($recipient);
+    }
+
+    /** Everyone in the chat is active (no pending request) and nobody has blocked anybody. */
+    public function canShareTyping(User $user, string $conversationId): bool
+    {
+        $participants = ConversationParticipant::where('conversation_id', $conversationId)
+            ->where('state', '!=', ParticipantState::Left)
+            ->with('user')
+            ->get();
+
+        $mine = $participants->firstWhere('user_id', $user->id);
+        if (! $mine || $participants->contains(fn ($p) => $p->state !== ParticipantState::Active)) {
+            return false;
+        }
+
+        return $participants->every(fn ($p) => $p->user_id === $user->id || ! $user->hasBlockBetween($p->user));
     }
 
     /** True when the message goes straight to the inbox; false means it becomes a request. */

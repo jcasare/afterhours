@@ -1,7 +1,7 @@
 import { FlashList } from '@shopify/flash-list'
 import { router } from 'expo-router'
 import { useMemo, useState } from 'react'
-import { Pressable, RefreshControl, View } from 'react-native'
+import { RefreshControl, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { withUniwind } from 'uniwind'
 import { Avatar } from '@/components/Avatar'
@@ -9,6 +9,7 @@ import { BellOff, MessageCircleMore, X } from '@/components/icons'
 import { Loader, Skeleton } from '@/components/Loader'
 import { Segmented } from '@/components/Segmented'
 import { Sticker } from '@/components/Sticker'
+import { Tap } from '@/components/Tap'
 import { Text } from '@/components/ui/text'
 import { useInbox, useUnreadChats, type Conversation } from '@/features/messaging/api'
 import { timeAgo } from '@/lib/time'
@@ -29,9 +30,9 @@ export default function Inbox() {
     <View className="bg-background flex-1">
       <View style={{ paddingTop: insets.top + 4 }} className="gap-3 px-5 pb-3">
         <View className="-ml-2 flex-row items-center gap-1">
-          <Pressable accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
+          <Tap accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
             <CloseIcon size={24} className="text-fg" />
-          </Pressable>
+          </Tap>
           <Text className="text-fg-strong text-lg font-bold">Messages</Text>
         </View>
         <Segmented
@@ -88,7 +89,7 @@ function Row({ conversation: c }: { conversation: Conversation }) {
     : 'Say hi 👋'
 
   return (
-    <Pressable
+    <Tap
       onPress={() => router.push({ pathname: '/chat/[id]', params: { id: c.id } })}
       className="active:bg-accent flex-row items-center gap-3 px-5 py-3"
     >
@@ -112,6 +113,6 @@ function Row({ conversation: c }: { conversation: Conversation }) {
           ) : null}
         </View>
       </View>
-    </Pressable>
+    </Tap>
   )
 }

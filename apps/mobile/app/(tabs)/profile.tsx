@@ -121,6 +121,19 @@ export default function Profile() {
           />
         </View>
         <View className="flex-row items-center justify-between gap-4">
+          <View className="flex-1">
+            <Text className="text-fg-strong font-semibold">Show when I'm typing</Text>
+            <Text className="text-muted-foreground text-sm">Turn off and you won't see others typing either.</Text>
+          </View>
+          <Switch
+            checked={preferences.shareTyping}
+            onCheckedChange={(shareTyping) => {
+              haptics.selection()
+              setPreferences({ shareTyping })
+            }}
+          />
+        </View>
+        <View className="flex-row items-center justify-between gap-4">
           <Text className="text-fg-strong flex-1 font-semibold">Dark mode</Text>
           <Switch
             checked={theme === 'dark'}

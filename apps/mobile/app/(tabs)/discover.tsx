@@ -1,10 +1,11 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { Avatar } from '@/components/Avatar'
 import { Skeleton } from '@/components/Loader'
 import { Screen } from '@/components/Screen'
 import { Input } from '@/components/ui/input'
+import { Tap } from '@/components/Tap'
 import { Text } from '@/components/ui/text'
 import { usePeopleSearch, useTagSearch, useTrending } from '@/features/entities/api'
 import { useSession } from '@/lib/session'
@@ -29,7 +30,7 @@ export default function Discover() {
           {people.data?.length ? (
             <Section title="People">
               {people.data.map((p) => (
-                <Pressable
+                <Tap
                   key={p.id}
                   onPress={() => p.username && router.push({ pathname: '/u/[username]', params: { username: p.username } })}
                   className="active:bg-accent flex-row items-center gap-3 rounded-md py-2"
@@ -39,7 +40,7 @@ export default function Discover() {
                     <Text className="text-fg-strong font-semibold">{p.display_name}</Text>
                     <Text className="text-muted-foreground text-sm">@{p.username}</Text>
                   </View>
-                </Pressable>
+                </Tap>
               ))}
             </Section>
           ) : null}
@@ -80,12 +81,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function TagRow({ tag, meta, rank }: { tag: string; meta: string; rank?: number }) {
   return (
-    <Pressable onPress={() => router.push({ pathname: '/tag/[tag]', params: { tag } })} className="active:bg-accent flex-row items-center gap-4 rounded-md py-2.5">
+    <Tap onPress={() => router.push({ pathname: '/tag/[tag]', params: { tag } })} className="active:bg-accent flex-row items-center gap-4 rounded-md py-2.5">
       {rank ? <Text className="text-fg-dimmed font-mono-medium w-6 text-lg">{rank}</Text> : null}
       <View className="flex-1">
         <Text className="text-fg-strong text-lg font-bold">#{tag}</Text>
         <Text className="text-muted-foreground text-sm">{meta}</Text>
       </View>
-    </Pressable>
+    </Tap>
   )
 }

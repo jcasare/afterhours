@@ -12,6 +12,7 @@ import { Ellipsis, ImagePlus, Mic, Send, X } from '@/components/icons'
 import { Loader } from '@/components/Loader'
 import { Sheet, SheetItem } from '@/components/Sheet'
 import { Button } from '@/components/ui/button'
+import { Tap } from '@/components/Tap'
 import { Text } from '@/components/ui/text'
 import { useReport } from '@/features/feed/api'
 import { REACTIONS, REPORT_REASONS } from '@/features/feed/types'
@@ -27,10 +28,13 @@ import {
 } from '@/features/messaging/api'
 import { Bubble } from '@/features/messaging/Bubble'
 import { MediaViewer } from '@/features/messaging/MediaViewer'
+import { TypingPeek } from '@/features/messaging/TypingPeek'
+import { useTyping } from '@/features/realtime/typing'
 import { RecordingBar } from '@/features/voice/RecordingBar'
 import { useSendVoice } from '@/features/voice/useSendVoice'
 import { errorMessage, uploadImage } from '@/lib/api'
 import { haptics } from '@/lib/haptics'
+import { useSession } from '@/lib/session'
 import { cn } from '@/lib/utils'
 
 const CloseIcon = withUniwind(X)
@@ -42,8 +46,12 @@ const MicIcon = withUniwind(Mic)
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const insets = useSafeAreaInsets()
+  const { me } = useSession()
+  const voice = useSendVoice('message')
   const conversation = useConversation(id)
-  const messages = useMessages(id)
+  // Their message landing ends their typing peek straight away.
+  const clearTyping = useRef<(userId: string) => void>(() => {})
+  const messages = useMessages(id, (_event, { sender_id }) => clearTyping.current(sender_id))
   const send = useSendMessage(id)
   const { mutate: markRead } = useMarkChatRead(id)
   const actions = useChatActions(id)
@@ -54,7 +62,6 @@ export default function Chat() {
   const [menu, setMenu] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
-  const voice = useSendVoice('message')
 
   const sendVoice = async () => {
     const mediaId = await voice.send()
@@ -68,6 +75,16 @@ export default function Chat() {
   const list = useMemo(() => messages.data?.pages.flatMap((p) => p.data) ?? [], [messages.data])
   const c = conversation.data
   const isRequest = c?.state === 'requested'
+  const typing = useTyping(id, me?.id, c?.state === 'active')
+  clearTyping.current = typing.clear
+
+  // While recording, stream loudness only; stopping ends the peek on their side.
+  useEffect(() => {
+    if (voice.recording) typing.level(voice.level)
+  }, [voice.recording, voice.level, typing.level])
+  useEffect(() => {
+    if (!voice.active) typing.stop()
+  }, [voice.active, typing.stop])
   const lastSeen = useRef<string | null>(null)
 
   // Mark read up to the newest message from someone else, once per new message.
@@ -88,6 +105,7 @@ export default function Chat() {
     const text = body.trim()
     if (!text) return
     haptics.press()
+    typing.stop()
     dispatch({ clientId: newClientId(), out: { type: 'text', body: text, replyTo } })
     setBody('')
     setReplyTo(null)
@@ -117,9 +135,9 @@ export default function Chat() {
   return (
     <KeyboardAvoidingView className="bg-background flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={{ paddingTop: insets.top + 4 }} className="border-border flex-row items-center gap-2 border-b px-3 pb-2">
-        <Pressable accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
+        <Tap accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
           <CloseIcon size={24} className="text-fg" />
-        </Pressable>
+        </Tap>
         <Pressable
           className="flex-1 flex-row items-center gap-3"
           disabled={c?.type !== 'direct' || !other?.username}
@@ -133,17 +151,19 @@ export default function Chat() {
             {c?.type === 'group' ? <Text className="text-muted-foreground text-xs">{c.members_count} people</Text> : null}
           </View>
         </Pressable>
-        <Pressable accessibilityLabel="Chat options" hitSlop={12} onPress={() => setMenu(true)} className="size-11 items-center justify-center">
+        <Tap accessibilityLabel="Chat options" hitSlop={12} onPress={() => setMenu(true)} className="size-11 items-center justify-center">
           <MoreIcon size={22} className="text-fg" />
-        </Pressable>
+        </Tap>
       </View>
 
+      <View className="flex-1">
       <FlashList
         data={list}
         inverted
         keyExtractor={(m) => m.client_id || m.id}
         onEndReached={() => messages.hasNextPage && messages.fetchNextPage()}
-        contentContainerStyle={{ paddingVertical: 12 }}
+        // Inverted, so top padding sits at the bottom: room for the typing peek.
+        contentContainerStyle={{ paddingBottom: 12, paddingTop: typing.peers.length ? 84 : 12 }}
         renderItem={({ item, index }) => (
           <Bubble
             message={item}
@@ -172,6 +192,8 @@ export default function Chat() {
           )
         }
       />
+      <TypingPeek peers={typing.peers} members={c?.members ?? []} />
+      </View>
 
       {isRequest ? (
         <View style={{ paddingBottom: insets.bottom + 8 }} className="border-border gap-3 border-t px-5 pt-3">
@@ -222,7 +244,10 @@ export default function Chat() {
             </Pressable>
             <TextInput
               value={body}
-              onChangeText={setBody}
+              onChangeText={(next) => {
+                setBody(next)
+                typing.text(next)
+              }}
               placeholder="Message"
               placeholderTextColorClassName="accent-fg-dimmed"
               cursorColorClassName="accent-primary"

@@ -4,6 +4,7 @@ namespace App\Domains\Messaging\Http\Controllers;
 
 use App\Domains\Messaging\Actions\StartConversation;
 use App\Domains\Messaging\Enums\ParticipantState;
+use App\Domains\Messaging\Events\ConversationEvent;
 use App\Domains\Messaging\Http\Resources\ConversationResource;
 use App\Domains\Messaging\Models\Conversation;
 use App\Domains\Messaging\Models\Message;
@@ -75,6 +76,7 @@ class ConversationController extends Controller
     public function accept(Request $request, string $conversation): ConversationResource
     {
         $this->participant($request, $conversation)->update(['state' => ParticipantState::Active]);
+        ConversationEvent::emit('conversation.updated', $conversation);
 
         return $this->show($request, $conversation);
     }
@@ -104,6 +106,7 @@ class ConversationController extends Controller
         if (Message::where('conversation_id', $conversation)->whereKey($validated['message_id'])->exists()
             && strcmp($validated['message_id'], (string) $participant->last_read_message_id) > 0) {
             $participant->update(['last_read_message_id' => $validated['message_id']]);
+            ConversationEvent::emit('conversation.read', $conversation, ['user_id' => $request->user()->id, 'message_id' => $validated['message_id']]);
         }
 
         return response()->noContent();

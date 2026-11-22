@@ -17,6 +17,7 @@ import { Mic, SendHorizontal, X } from '@/components/icons'
 import { Loader } from '@/components/Loader'
 import { Sheet, SheetItem } from '@/components/Sheet'
 import { Button } from '@/components/ui/button'
+import { Tap } from '@/components/Tap'
 import { Text } from '@/components/ui/text'
 import { usePost, useReport } from '@/features/feed/api'
 import { useAddComment, useComments, useDeleteComment } from '@/features/feed/comments'
@@ -100,9 +101,9 @@ export default function PostDetail() {
   return (
     <KeyboardAvoidingView className="bg-background flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={{ paddingTop: insets.top + 4 }} className="flex-row items-center px-3">
-        <Pressable accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
+        <Tap accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
           <CloseIcon size={24} className="text-fg" />
-        </Pressable>
+        </Tap>
         <Text className="text-fg-strong text-lg font-bold">Post</Text>
       </View>
 

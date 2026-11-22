@@ -14,7 +14,7 @@ import { useFeed } from '@/features/feed/api'
 import { useUnreadCount } from '@/features/notifications/api'
 import { BellButton, ChatButton } from '@/features/notifications/BellButton'
 import { useUnreadChats } from '@/features/messaging/api'
-import { PostCard, PostCardSkeleton } from '@/features/feed/PostCard'
+import { PostCard, PostGap, PostCardSkeleton } from '@/features/feed/PostCard'
 import type { FeedTab } from '@/features/feed/types'
 import { useImpressions } from '@/features/feed/useImpressions'
 import { errorMessage } from '@/lib/api'
@@ -57,7 +57,7 @@ export default function Home() {
         data={posts}
         keyExtractor={(post) => post.id}
         renderItem={({ item }) => <PostCard post={item} />}
-        ItemSeparatorComponent={() => <View className="bg-border mx-5 h-px opacity-60" />}
+        ItemSeparatorComponent={PostGap}
         onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && feed.fetchNextPage()}
         onEndReachedThreshold={0.6}
         refreshControl={<RefreshControl refreshing={feed.isRefetching && !feed.isFetchingNextPage} onRefresh={() => void feed.refetch()} />}

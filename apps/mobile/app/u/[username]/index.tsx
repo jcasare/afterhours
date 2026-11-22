@@ -10,9 +10,10 @@ import { Loader, Skeleton } from '@/components/Loader'
 import { Sheet, SheetItem } from '@/components/Sheet'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Tap } from '@/components/Tap'
 import { Text } from '@/components/ui/text'
 import { useBlock, useReport, useUserPosts } from '@/features/feed/api'
-import { PostCard } from '@/features/feed/PostCard'
+import { PostCard, PostGap } from '@/features/feed/PostCard'
 import { REPORT_REASONS } from '@/features/feed/types'
 import { useStartChat } from '@/features/messaging/api'
 import { useFollow, useProfile, useUnblock } from '@/features/profile/api'
@@ -50,13 +51,13 @@ export default function UserProfile() {
   return (
     <View className="bg-background flex-1">
       <View style={{ paddingTop: insets.top + 4 }} className="flex-row items-center justify-between px-3">
-        <Pressable accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
+        <Tap accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
           <CloseIcon size={24} className="text-fg" />
-        </Pressable>
+        </Tap>
         {p && !p.viewer.is_self ? (
-          <Pressable accessibilityLabel="More options" hitSlop={12} onPress={() => setMenu('menu')} className="size-11 items-center justify-center">
+          <Tap accessibilityLabel="More options" hitSlop={12} onPress={() => setMenu('menu')} className="size-11 items-center justify-center">
             <MoreIcon size={22} className="text-fg" />
-          </Pressable>
+          </Tap>
         ) : null}
       </View>
 
@@ -64,6 +65,7 @@ export default function UserProfile() {
         data={p?.viewer.is_blocked ? [] : items}
         keyExtractor={(post) => post.id}
         renderItem={({ item }) => <PostCard post={item} />}
+        ItemSeparatorComponent={PostGap}
         onEndReached={() => posts.hasNextPage && posts.fetchNextPage()}
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
         ListHeaderComponent={

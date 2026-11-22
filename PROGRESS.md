@@ -145,6 +145,14 @@ Known gaps:
 
 - Spec for OTA updates, a version check endpoint with soft and hard update levels, update prompts, and staff-managed releases with an optional push to old builds. Backlog 3.U1 to 3.U4.
 
+## 2026-11-23 · Realtime chat (branch `feature/realtime-chat`)
+
+- API: Laravel Reverb with token-authenticated private channels (inbox, chat, typing) and a public post-removal channel. Events carry ids only; a socket outage never fails a request.
+- Mobile: live messages, reactions, deletes and reads; inbox updates instantly; polling only while the socket is down; catch-up after reconnect; refetch on app foreground and when signal returns; deleted posts vanish from open feeds.
+- The Peek typing indicator: avatar peeks over the composer, draft bubble stretches with draft length, dots bounce to the sender's real keystrokes, "rewriting…" and "writing an essay" states, live voice waveform while recording, one soft haptic when someone starts. Reciprocal "Show when I'm typing" setting.
+- Tap feedback: shared `Tap` (spring press and haptic on release) on menus, back buttons, rows and post actions; posts are now separate cards with a gap.
+- Verified: 149 Pest tests, end-to-end socket check (message to open chat in about 235 ms, typing whisper, channel refusal), type-check, iOS bundle.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).
