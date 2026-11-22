@@ -29,6 +29,12 @@ class UserFactory extends Factory
         return $this->state(['password' => 'password', 'is_staff' => true]);
     }
 
+    /** Staff who have finished authenticator-app setup. */
+    public function withTwoFactor(): static
+    {
+        return $this->state(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP']);
+    }
+
     public function onCampus(Campus $campus, bool $verified = true): static
     {
         return $this->afterCreating(fn (User $user) => $user->campusMemberships()->create([

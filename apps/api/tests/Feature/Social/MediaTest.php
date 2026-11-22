@@ -43,3 +43,25 @@ it('refuses someone else\'s media as an avatar and non-images as uploads', funct
         ->post(route('v1.media.store'), ['purpose' => 'post', 'file' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')], ['Accept' => 'application/json'])
         ->assertJsonValidationErrors('file');
 });
+
+it('refuses images whose declared size would exhaust memory', function () {
+    config(['media.max_pixels' => 1000]);
+
+    $this->actingAs(student())
+        ->post(route('v1.media.store'), ['purpose' => 'post', 'file' => UploadedFile::fake()->image('huge.png', 100, 100)], ['Accept' => 'application/json'])
+        ->assertJsonValidationErrors(['file' => 'That image is too large. Try a smaller photo.']);
+});
+
+it('prunes uploads that were never used, and keeps used ones', function () {
+    $user = student();
+    $store = app(App\Domains\Media\Actions\StoreImage::class);
+    $orphan = $store($user, UploadedFile::fake()->image('a.jpg', 300, 300), App\Domains\Media\MediaPurpose::Post);
+    $avatar = $store($user, UploadedFile::fake()->image('b.jpg', 300, 300), App\Domains\Media\MediaPurpose::Avatar);
+    $user->profile->update(['avatar_media_id' => $avatar->id]);
+
+    $this->travel(25)->hours();
+    $this->artisan('media:prune-orphans')->assertSuccessful();
+
+    expect(App\Domains\Media\Models\Media::pluck('id')->all())->toBe([$avatar->id]);
+    expect(Storage::disk('public')->exists($orphan->variants['full']['path']))->toBeFalse();
+});

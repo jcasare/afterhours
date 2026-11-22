@@ -24,8 +24,7 @@ final class FindOrCreateUser
         $isNew = ! $user->exists;
 
         $user->fill($isNew ? $attributes : []);
-        $user->{$verifiedColumn} ??= now();
-        $user->save();
+        $user->forceFill([$verifiedColumn => $user->{$verifiedColumn} ?? now()])->save();
 
         if ($channel === CodeChannel::Email && ! $user->isCampusVerified()) {
             ($this->attachCampus)($user, $identifier);

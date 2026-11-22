@@ -9,6 +9,7 @@ use App\Domains\Social\Http\Resources\CommentResource;
 use App\Domains\Social\Models\Comment;
 use App\Domains\Social\Models\Post;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -22,7 +23,9 @@ class CommentController extends Controller
         $this->authorize('view', $post);
         $blocked = $request->user()->blockedEitherWay();
 
-        $visible = fn ($q) => $q->where('status', ContentStatus::Published)->whereNotIn('author_id', $blocked);
+        $visible = fn ($q) => $q->where('status', ContentStatus::Published)
+            ->whereNotIn('author_id', $blocked)
+            ->whereNotIn('author_id', User::suspendedIds());
 
         $comments = $post->comments()
             ->whereNull('parent_id')

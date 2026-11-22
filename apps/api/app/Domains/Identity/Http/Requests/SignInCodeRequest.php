@@ -28,13 +28,13 @@ class SignInCodeRequest extends FormRequest
 
             $valid = match ($this->channel()) {
                 CodeChannel::Email => filter_var($this->identifier(), FILTER_VALIDATE_EMAIL) !== false,
-                CodeChannel::Phone => $this->identifier() !== null,
+                CodeChannel::Phone => $this->identifier() !== null && PhoneNumber::isAllowedDestination($this->identifier()),
                 CodeChannel::Username => preg_match('/^[a-z0-9._]{3,30}$/', (string) $this->identifier()) === 1,
             };
 
             if (! $valid) {
                 $validator->errors()->add('identifier', match ($this->channel()) {
-                    CodeChannel::Phone => 'Enter a valid phone number.',
+                    CodeChannel::Phone => 'Enter a valid Ghana phone number.',
                     CodeChannel::Email => 'Enter a valid email address.',
                     CodeChannel::Username => 'Enter a valid username.',
                 });

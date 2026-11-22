@@ -88,7 +88,8 @@ class Post extends Model
                         });
                     }));
             })
-            ->whereNotIn('posts.author_id', $viewer->blockedEitherWay());
+            ->whereNotIn('posts.author_id', $viewer->blockedEitherWay())
+            ->whereNotIn('posts.author_id', User::suspendedIds());
     }
 
     #[Scope]

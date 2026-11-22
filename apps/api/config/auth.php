@@ -117,6 +117,9 @@ return [
     // Region used to read phone numbers typed without a country code.
     'phone_region' => env('AUTH_PHONE_REGION', 'GH'),
 
+    // Countries we will text. Everything else is refused, which blocks SMS toll fraud.
+    'sms_regions' => array_values(array_filter(explode(',', (string) env('AUTH_SMS_REGIONS', 'GH')))),
+
     // Local development only: include codes in API responses so the app can fill them in.
     // Ignored unless APP_ENV=local.
     'expose_codes' => (bool) env('AUTH_EXPOSE_CODES', false),

@@ -6,6 +6,7 @@ use App\Domains\Identity\Contracts\ProviderTokenVerifier;
 use App\Domains\Identity\Contracts\SmsSender;
 use App\Domains\Identity\Federation\JwksProviderTokenVerifier;
 use App\Domains\Identity\Sms\LogSmsSender;
+use App\Domains\Identity\Support\PhoneNumber;
 use App\Domains\Social\Models\Comment;
 use App\Domains\Social\Models\Post;
 use App\Models\User;
@@ -30,8 +31,38 @@ class AppServiceProvider extends ServiceProvider
         ]));
     }
 
+    /** Fail closed: a misconfigured production deploy should not start at all. */
+    private function refuseUnsafeProductionConfig(): void
+    {
+        if (! $this->app->isProduction()) {
+            return;
+        }
+
+        $problems = array_filter([
+            config('app.debug') ? 'APP_DEBUG must be false' : null,
+            config('services.sms.driver') === 'log' ? 'SMS_DRIVER=log writes sign-in codes to logs' : null,
+            config('auth.expose_codes') ? 'AUTH_EXPOSE_CODES must be false' : null,
+            empty(config('app.key')) ? 'APP_KEY is missing' : null,
+        ]);
+
+        if ($problems) {
+            throw new \RuntimeException('Unsafe production configuration: '.implode('; ', $problems));
+        }
+    }
+
+    /** Same key for every spelling of a destination, so "024..." and "+233 24..." share one budget. */
+    private static function destinationKey(Request $request): string
+    {
+        $raw = trim((string) ($request->input('identifier') ?? $request->input('email')));
+        $phone = $request->input('channel') === 'phone' ? PhoneNumber::normalize($raw) : null;
+
+        return $phone ?? strtolower(ltrim($raw, '@'));
+    }
+
     public function boot(): void
     {
+        $this->refuseUnsafeProductionConfig();
+
         // Stable names in morph columns (reports, interaction events, tokens) instead of class names.
         Relation::enforceMorphMap([
             'user' => User::class,
@@ -46,9 +77,11 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('auth-code', fn (Request $request) => [
             // Per destination, so one number or inbox can't be flooded from many IPs.
-            Limit::perHour(6)->by('dest:'.strtolower((string) ($request->input('identifier') ?? $request->input('email')))),
+            Limit::perHour(6)->by('dest:'.self::destinationKey($request)),
             Limit::perHour(30)->by('ip:'.$request->ip()),
         ]);
+
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(180)->by($request->user()?->id ?: $request->ip()));
 
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 

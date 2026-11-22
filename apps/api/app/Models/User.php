@@ -11,6 +11,8 @@ use App\Domains\Identity\Models\UserIdentity;
 use App\Domains\Media\Models\Media;
 use App\Domains\Social\Models\Post;
 use Database\Factories\UserFactory;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
 use Filament\Panel;
@@ -25,19 +27,19 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
+use SensitiveParameter;
 
-class User extends Authenticatable implements FilamentUser, HasName
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasName
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasUlids, Notifiable;
 
+    // Verification timestamps, staff and status are set explicitly with forceFill, never mass-assigned.
     protected $fillable = [
         'username',
         'display_name',
         'email',
-        'email_verified_at',
         'phone',
-        'phone_verified_at',
     ];
 
     // Mirrors the column defaults so new instances are correct before a reload.
@@ -49,6 +51,8 @@ class User extends Authenticatable implements FilamentUser, HasName
     protected $hidden = [
         'password',
         'remember_token',
+        'app_authentication_secret',
+        'app_authentication_recovery_codes',
     ];
 
     protected function casts(): array
@@ -57,6 +61,8 @@ class User extends Authenticatable implements FilamentUser, HasName
             'email_verified_at' => 'datetime',
             'phone_verified_at' => 'datetime',
             'password' => 'hashed',
+            'app_authentication_secret' => 'encrypted',
+            'app_authentication_recovery_codes' => 'encrypted:array',
             'is_staff' => 'boolean',
             'status' => UserStatus::class,
         ];
@@ -125,6 +131,12 @@ class User extends Authenticatable implements FilamentUser, HasName
             ->union(DB::table('blocks')->select('blocker_id')->where('blocked_id', $this->id));
     }
 
+    /** Subquery of suspended account ids, so their content drops out of every read. */
+    public static function suspendedIds(): QueryBuilder
+    {
+        return DB::table('users')->select('id')->where('status', UserStatus::Suspended->value);
+    }
+
     public function hasBlockBetween(User $other): bool
     {
         return DB::table('blocks')
@@ -162,6 +174,31 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_staff && $this->status === UserStatus::Active;
+    }
+
+    public function getAppAuthenticationSecret(): ?string
+    {
+        return $this->app_authentication_secret;
+    }
+
+    public function saveAppAuthenticationSecret(#[SensitiveParameter] ?string $secret): void
+    {
+        $this->forceFill(['app_authentication_secret' => $secret])->save();
+    }
+
+    public function getAppAuthenticationHolderName(): string
+    {
+        return $this->email ?? $this->username ?? $this->id;
+    }
+
+    public function getAppAuthenticationRecoveryCodes(): ?array
+    {
+        return $this->app_authentication_recovery_codes;
+    }
+
+    public function saveAppAuthenticationRecoveryCodes(#[SensitiveParameter] ?array $codes): void
+    {
+        $this->forceFill(['app_authentication_recovery_codes' => $codes])->save();
     }
 
     public function getFilamentName(): string

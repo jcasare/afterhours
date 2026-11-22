@@ -50,7 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Minutes. Long enough that students rarely sign in again; expired tokens are pruned daily.
+    'expiration' => (int) env('SANCTUM_TOKEN_MINUTES', 60 * 24 * 180),
 
     /*
     |--------------------------------------------------------------------------

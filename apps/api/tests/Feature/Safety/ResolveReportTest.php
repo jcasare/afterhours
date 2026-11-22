@@ -51,5 +51,5 @@ it('dismisses without touching the content', function () {
 it('shows the queue to staff', function () {
     reportOn(Post::factory()->by(student())->create());
 
-    $this->actingAs(User::factory()->staff()->create())->get('/admin/reports')->assertOk()->assertSee('Spam');
+    $this->actingAs(User::factory()->staff()->withTwoFactor()->create())->get('/admin/reports')->assertOk()->assertSee('Spam');
 });

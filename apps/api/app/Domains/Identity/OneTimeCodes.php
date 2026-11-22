@@ -25,7 +25,7 @@ final class OneTimeCodes
         $key = $this->key($purpose, $subject);
         $existing = $this->cache->get($key);
 
-        if ($existing && ($wait = $existing['sent_at'] + self::COOLDOWN_SECONDS - time()) > 0) {
+        if ($existing && ($wait = $existing['sent_at'] + self::COOLDOWN_SECONDS - now()->getTimestamp()) > 0) {
             throw new CodeCooldown($wait);
         }
 
@@ -34,7 +34,7 @@ final class OneTimeCodes
         $this->cache->put($key, [
             'hash' => $this->hash($code),
             'attempts' => 0,
-            'sent_at' => time(),
+            'sent_at' => now()->getTimestamp(),
         ], self::TTL_SECONDS);
 
         return $code;

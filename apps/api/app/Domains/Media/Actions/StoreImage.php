@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\ImageInterface;
@@ -20,6 +21,8 @@ final class StoreImage
 {
     public function __invoke(User $user, UploadedFile $file, MediaPurpose $purpose): Media
     {
+        $this->guardAgainstDecompressionBombs($file);
+
         $image = (new ImageManager(new Driver, autoOrientation: true))->read($file->getRealPath());
         $disk = config('media.disk');
         $directory = 'media/'.Str::ulid()->toBase32();
@@ -45,6 +48,16 @@ final class StoreImage
             'size' => $bytes,
             'variants' => $variants,
         ]);
+    }
+
+    /** Reads only the header, so a tiny file declaring huge dimensions is refused before decoding. */
+    private function guardAgainstDecompressionBombs(UploadedFile $file): void
+    {
+        [$width, $height] = getimagesize($file->getRealPath()) ?: [0, 0];
+
+        if ($width * $height === 0 || $width * $height > config('media.max_pixels')) {
+            throw ValidationException::withMessages(['file' => 'That image is too large. Try a smaller photo.']);
+        }
     }
 
     private function fit(ImageInterface $image, MediaPurpose $purpose, int $edge): void

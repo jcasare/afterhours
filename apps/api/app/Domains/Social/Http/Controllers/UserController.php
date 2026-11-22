@@ -6,6 +6,7 @@ use App\Domains\Social\Http\Resources\PersonResource;
 use App\Domains\Social\Http\Resources\PostResource;
 use App\Domains\Social\Http\Resources\ProfileResource;
 use App\Domains\Social\Queries\FeedQuery;
+use App\Domains\Identity\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -73,7 +74,7 @@ class UserController extends Controller
     /** Blocks hide profiles both ways, so a blocked profile looks the same as a missing one. */
     private function visibleUser(User $viewer, string $username): User
     {
-        $user = User::where('username', strtolower($username))->firstOrFail();
+        $user = User::where('username', strtolower($username))->where('status', UserStatus::Active)->firstOrFail();
         abort_if($viewer->hasBlockBetween($user) && ! $viewer->blocking()->whereKey($user->id)->exists(), 404);
 
         return $user;
