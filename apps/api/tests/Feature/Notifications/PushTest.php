@@ -96,3 +96,15 @@ it('saves notification settings', function () {
         ->assertJsonPath('data.quiet_start', 23)
         ->assertJsonPath('data.push_follows', true);
 });
+
+it('only sends an authorization header when an Expo access token is configured', function () {
+    Http::fake(['exp.host/*' => Http::response(['data' => [['status' => 'ok']]])]);
+
+    config(['services.expo.access_token' => null]);
+    app(App\Domains\Notifications\Push\ExpoPush::class)->send([['to' => 'ExponentPushToken[a]', 'body' => 'hi']]);
+    Http::assertSent(fn ($r) => ! $r->hasHeader('Authorization'));
+
+    config(['services.expo.access_token' => 'secret']);
+    app(App\Domains\Notifications\Push\ExpoPush::class)->send([['to' => 'ExponentPushToken[a]', 'body' => 'hi']]);
+    Http::assertSent(fn ($r) => $r->header('Authorization')[0] === 'Bearer secret');
+});

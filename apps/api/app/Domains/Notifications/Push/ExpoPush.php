@@ -17,8 +17,10 @@ class ExpoPush
     public function send(array $messages): void
     {
         foreach (array_chunk($messages, self::BATCH) as $batch) {
+            // The access token is optional (Expo's enhanced push security). An empty bearer header gets a 401.
+            $token = config('services.expo.access_token');
             $response = Http::timeout(10)
-                ->withToken(config('services.expo.access_token'))
+                ->when(filled($token), fn ($http) => $http->withToken($token))
                 ->acceptJson()
                 ->post(self::ENDPOINT, $batch);
 
