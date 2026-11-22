@@ -2,6 +2,7 @@
 
 namespace App\Domains\Social\Http\Resources;
 
+use App\Domains\Media\Http\Resources\MediaResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,6 +17,7 @@ class CommentResource extends JsonResource
             'id' => $this->id,
             'parent_id' => $this->parent_id,
             'body' => $this->body,
+            'media' => $this->whenLoaded('media', fn () => $this->media ? new MediaResource($this->media) : null),
             'author' => new AuthorResource($this->author),
             'replies_count' => $this->replies_count,
             'mentions' => $this->whenLoaded('mentionedUsers', fn () => $this->mentionedUsers->map(fn ($u) => ['id' => $u->id, 'username' => $u->username])->values(), []),

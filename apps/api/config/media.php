@@ -21,6 +21,14 @@ return [
 
     'webp_quality' => 80,
 
+    // Voice notes in comments and messages: mono AAC, small enough for mobile data.
+    'audio' => [
+        'max_seconds' => ['comment' => 30, 'message' => 30],
+        'max_upload_kb' => 10240,
+        'bitrate' => '48k',
+        'waveform_bars' => 48,
+    ],
+
     // Short clips in messages. Servers need ffmpeg installed (see SECURITY.md checklist).
     'video' => [
         'max_seconds' => 30,

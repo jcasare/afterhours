@@ -34,7 +34,8 @@ class CommentController extends Controller
                 'author.profile.avatar',
                 'post',
                 'mentionedUsers:id,username',
-                'replies' => fn ($q) => $q->where($visible)->with('author.profile.avatar', 'post', 'mentionedUsers:id,username')->oldest()->limit(self::REPLIES_PREVIEW),
+                'media',
+                'replies' => fn ($q) => $q->where($visible)->with('author.profile.avatar', 'post', 'mentionedUsers:id,username', 'media')->oldest()->limit(self::REPLIES_PREVIEW),
             ])
             ->oldest()
             ->orderBy('id')
@@ -49,13 +50,15 @@ class CommentController extends Controller
         abort_unless($request->user()->isCampusVerified(), 403, 'Verify your campus email to comment.');
 
         $validated = $request->validate([
-            'body' => ['required', 'string', 'max:1000'],
+            'body' => ['required_without:media_id', 'nullable', 'string', 'max:1000'],
+            'media_id' => ['nullable', 'string'],
             'parent_id' => ['nullable', 'string'],
         ]);
 
-        $comment = $add($request->user(), $post, trim($validated['body']), $validated['parent_id'] ?? null);
+        $body = isset($validated['body']) ? trim($validated['body']) : null;
+        $comment = $add($request->user(), $post, $body === '' ? null : $body, $validated['parent_id'] ?? null, $validated['media_id'] ?? null);
 
-        return new CommentResource($comment->load('author.profile.avatar', 'post', 'mentionedUsers:id,username'));
+        return new CommentResource($comment->load('author.profile.avatar', 'post', 'mentionedUsers:id,username', 'media'));
     }
 
     public function destroy(Comment $comment, DeleteComment $delete): Response

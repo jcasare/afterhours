@@ -80,7 +80,12 @@ final class SendMessage
         }
 
         $media = $sender->media()->where('purpose', MediaPurpose::Message)->find($data['media_id'] ?? null);
-        $kindMatches = $media && ($type === MessageType::Video) === $media->isVideo();
+        $expected = match ($type) {
+            MessageType::Video => 'video',
+            MessageType::Voice => 'audio',
+            default => 'image',
+        };
+        $kindMatches = $media && $media->kind === $expected;
         $unused = $media && ! Message::where('media_id', $media->id)->exists();
 
         if (! $kindMatches || ! $unused || $media->status === 'failed') {

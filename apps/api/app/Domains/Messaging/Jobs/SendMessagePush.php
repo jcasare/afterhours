@@ -49,6 +49,7 @@ class SendMessagePush implements ShouldQueue
                 : match ($message->type) {
                     MessageType::Photo => "{$sender} sent a photo",
                     MessageType::Video => "{$sender} sent a video",
+                    MessageType::Voice => "{$sender} sent a voice note",
                     MessageType::Text => "{$sender}: ".mb_strimwidth((string) $message->body, 0, 120, '…'),
                 };
 

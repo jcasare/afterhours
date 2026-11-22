@@ -14,6 +14,7 @@ final class DeleteComment
             $removed = 1 + $comment->replies()->count();
             $comment->replies()->delete();
             $comment->delete();
+            $comment->media?->delete();
 
             $comment->post()->decrement('comments_count', $removed);
             $comment->parent?->decrement('replies_count');

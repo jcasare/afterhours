@@ -20,6 +20,8 @@ class PruneOrphanMedia extends Command
             ->where('created_at', '<', $cutoff)
             ->where(fn ($q) => $q
                 ->where(fn ($q) => $q->where('purpose', MediaPurpose::Post)->whereDoesntHave('posts'))
+                ->orWhere(fn ($q) => $q->where('purpose', MediaPurpose::Comment)->whereNotIn('id', fn ($q) => $q
+                    ->select('media_id')->from('comments')->whereNotNull('media_id')))
                 ->orWhere(fn ($q) => $q->where('purpose', MediaPurpose::Message)->whereNotIn('id', fn ($q) => $q
                     ->select('media_id')->from('messages')->whereNotNull('media_id')))
                 ->orWhere(fn ($q) => $q->where('purpose', MediaPurpose::Avatar)->whereNotIn('id', fn ($q) => $q

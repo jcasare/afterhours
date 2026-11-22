@@ -2,6 +2,7 @@
 
 namespace App\Domains\Social\Models;
 
+use App\Domains\Media\Models\Media;
 use App\Domains\Social\Enums\ContentStatus;
 use App\Domains\Social\Policies\CommentPolicy;
 use App\Models\User;
@@ -18,7 +19,7 @@ class Comment extends Model
 {
     use HasUlids, SoftDeletes;
 
-    protected $fillable = ['body', 'parent_id', 'author_id', 'status'];
+    protected $fillable = ['body', 'media_id', 'parent_id', 'author_id', 'status'];
 
     protected $attributes = [
         'status' => 'published',
@@ -43,6 +44,11 @@ class Comment extends Model
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function media(): BelongsTo
+    {
+        return $this->belongsTo(Media::class);
     }
 
     public function mentionedUsers(): MorphToMany

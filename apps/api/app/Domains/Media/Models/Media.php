@@ -48,7 +48,7 @@ class Media extends Model
 
     public function url(string $variant = 'medium'): ?string
     {
-        $path = $this->variants[$variant]['path'] ?? $this->variants['full']['path'] ?? null;
+        $path = $this->variants[$variant]['path'] ?? $this->variants['full']['path'] ?? $this->variants['audio']['path'] ?? null;
 
         return $path ? Storage::disk($this->disk)->url($path) : null;
     }
