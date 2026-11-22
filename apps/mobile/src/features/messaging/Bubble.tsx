@@ -27,7 +27,7 @@ export const Bubble = memo(function Bubble({ message, showSender, onLongPress, o
 
   return (
     <View className={cn('max-w-[80%] gap-1 px-4 py-0.5', mine ? 'self-end items-end' : 'self-start items-start')}>
-      {showSender && !mine && message.sender ? <Text className="text-muted-foreground px-1 text-xs font-semibold">{message.sender.display_name}</Text> : null}
+      {showSender && !mine && message.sender ? <Text className="text-muted-foreground text-meta px-1 font-semibold">{message.sender.display_name}</Text> : null}
 
       <Pressable
         onLongPress={onLongPress}
@@ -73,7 +73,7 @@ export const Bubble = memo(function Bubble({ message, showSender, onLongPress, o
         ) : null}
 
         {message.body && !message.deleted ? (
-          <Text className={cn('px-4 py-2.5 text-base', mine ? 'text-primary-foreground' : 'text-fg')}>{message.body}</Text>
+          <Text className={cn('text-message px-4 py-2.5', mine ? 'text-primary-foreground' : 'text-fg')}>{message.body}</Text>
         ) : null}
       </Pressable>
 

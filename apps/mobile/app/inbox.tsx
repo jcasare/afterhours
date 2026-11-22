@@ -95,14 +95,14 @@ function Row({ conversation: c }: { conversation: Conversation }) {
       <Avatar url={first?.avatar_url} name={c.title} />
       <View className="flex-1 gap-0.5">
         <View className="flex-row items-center gap-2">
-          <Text className={cn('text-fg-strong flex-1', unread ? 'font-bold' : 'font-semibold')} numberOfLines={1}>
+          <Text className={cn('text-fg-strong text-post flex-1', unread ? 'font-bold' : 'font-semibold')} numberOfLines={1}>
             {c.title}
           </Text>
           {c.muted ? <MutedIcon size={14} className="text-fg-dimmed" /> : null}
-          {c.last_message_at ? <Text className="text-fg-dimmed text-xs">{timeAgo(c.last_message_at)}</Text> : null}
+          {c.last_message_at ? <Text className="text-fg-dimmed text-meta">{timeAgo(c.last_message_at)}</Text> : null}
         </View>
         <View className="flex-row items-center gap-2">
-          <Text className={cn('flex-1 text-sm', unread ? 'text-fg' : 'text-muted-foreground')} numberOfLines={1}>
+          <Text className={cn('text-comment flex-1', unread ? 'text-fg' : 'text-muted-foreground')} numberOfLines={1}>
             {preview}
           </Text>
           {unread ? (

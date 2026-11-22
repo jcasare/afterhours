@@ -21,6 +21,18 @@ Stack: DTCG tokens (`packages/design-tokens`) → Nuxt UI (web), React Native Re
 | Type | Bricolage Grotesque (one family, weight hierarchy, optical sizing), Geist Mono for numbers and ETAs. Scale xs to 5xl | `tokens/primitive/typography.json` |
 | Shape and motion | Radius 6 / 10 / 14 / 20 / 28, durations 120 / 200 / 320 ms, standard / enter / exit curves | `tokens/primitive/dimension.json`, `motion.json` |
 
+Social text roles (tokens, so web matches mobile):
+
+| Class | Size / line | Use |
+| --- | --- | --- |
+| `text-post` | 15 / 21 | Post text, names on posts |
+| `text-post-lg` | 18 / 24 | Text-only posts up to 85 characters |
+| `text-comment` | 14 / 20 | Comments, inbox previews, activity |
+| `text-meta` | 13 / 18 | Handles, times, counts |
+| `text-message` | 16 / 22 | Chat bubbles |
+
+Text follows the phone's accessibility size, capped at 1.4×.
+
 Dark mode: volt buttons with ink text. Light mode: ink buttons with volt text, so the accent survives both themes. Every text and control pair is checked against WCAG 2.2 AA in `pnpm --filter @afterhours/design-tokens test`.
 
 Retention-focused interaction patterns are in [research/retention-playbook.md](research/retention-playbook.md).

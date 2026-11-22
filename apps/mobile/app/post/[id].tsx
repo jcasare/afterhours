@@ -165,13 +165,13 @@ function CommentRow({ row, onReply, onMore }: { row: Row; onReply: () => void; o
     <Pressable onLongPress={onMore} delayLongPress={300} className={cn('flex-row gap-3 px-5 py-3', reply && 'pl-16')}>
       <Avatar url={comment.author.avatar_url} name={comment.author.display_name} size="sm" />
       <View className="flex-1 gap-1">
-        <Text className="text-sm">
-          <Text className="text-fg-strong font-semibold">{comment.author.display_name}</Text>
-          <Text className="text-muted-foreground"> · {timeAgo(comment.created_at)}</Text>
+        <Text className="text-meta">
+          <Text className="text-fg-strong text-meta font-semibold">{comment.author.display_name}</Text>
+          <Text className="text-muted-foreground text-meta"> · {timeAgo(comment.created_at)}</Text>
         </Text>
-        <RichText text={comment.body} mentions={comment.mentions} className="text-fg" />
+        <RichText text={comment.body} mentions={comment.mentions} className="text-fg text-comment" />
         <Pressable hitSlop={8} onPress={onReply} className="self-start py-1">
-          <Text className="text-muted-foreground text-sm font-semibold">Reply</Text>
+          <Text className="text-muted-foreground text-meta font-semibold">Reply</Text>
         </Pressable>
       </View>
     </Pressable>

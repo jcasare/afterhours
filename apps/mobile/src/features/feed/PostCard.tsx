@@ -18,6 +18,7 @@ import { PostActions } from './PostActions'
 import { emojiFor, REACTIONS, type Post, type ReactionType } from './types'
 
 const DOUBLE_TAP_MS = 260
+const SHORT_POST = 85
 const FlameIcon = withUniwind(Flame)
 const CommentIcon = withUniwind(MessageCircle)
 const MoreIcon = withUniwind(Ellipsis)
@@ -72,10 +73,10 @@ export const PostCard = memo(function PostCard({ post, linkToDetail = true }: Pr
           <Avatar url={post.author.avatar_url} name={post.author.display_name} />
         </Pressable>
         <Pressable className="flex-1" onPress={openProfile}>
-          <Text className="text-fg-strong font-semibold" numberOfLines={1}>
+          <Text className="text-fg-strong text-post font-semibold" numberOfLines={1}>
             {post.author.display_name}
           </Text>
-          <Text className="text-muted-foreground text-sm" numberOfLines={1}>
+          <Text className="text-muted-foreground text-meta" numberOfLines={1}>
             @{post.author.username} · {timeAgo(post.created_at)}
           </Text>
         </Pressable>
@@ -89,7 +90,8 @@ export const PostCard = memo(function PostCard({ post, linkToDetail = true }: Pr
           <RichText
             text={post.body}
             mentions={post.mentions}
-            className={cn('text-fg', post.media.length || (post.body?.length ?? 0) > 140 ? 'text-base' : 'text-xl leading-snug')}
+            // Short text-only posts read bigger, the way Threads and Facebook do it.
+            className={cn('text-fg', !post.media.length && (post.body?.length ?? 0) <= SHORT_POST ? 'text-post-lg' : 'text-post')}
           />
         ) : null}
         <MediaGrid media={post.media} />
@@ -123,14 +125,14 @@ export const PostCard = memo(function PostCard({ post, linkToDetail = true }: Pr
           ) : (
             <FlameIcon size={22} className="text-muted-foreground" />
           )}
-          <Text className={cn('font-mono-medium text-sm', post.viewer.reaction ? 'text-fg-strong' : 'text-muted-foreground')}>
+          <Text className={cn('font-mono-medium text-meta', post.viewer.reaction ? 'text-fg-strong' : 'text-muted-foreground')}>
             {post.counts.reactions ? compactCount(post.counts.reactions) : ''}
           </Text>
         </Pressable>
 
         <Pressable accessibilityRole="button" accessibilityLabel="Comments" onPress={openDetail} className="h-10 flex-row items-center gap-2">
           <CommentIcon size={21} className="text-muted-foreground" />
-          <Text className="text-muted-foreground font-mono-medium text-sm">
+          <Text className="text-muted-foreground font-mono-medium text-meta">
             {post.counts.comments ? compactCount(post.counts.comments) : ''}
           </Text>
         </Pressable>

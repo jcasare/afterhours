@@ -64,6 +64,9 @@ const ARIA_LEVEL: Partial<Record<TextVariant, string>> = {
 
 const TextClassContext = React.createContext<string | undefined>(undefined);
 
+/** Accessibility text sizes are honoured up to this multiple, so cards and bubbles keep their shape. */
+const MAX_FONT_SCALE = 1.4;
+
 function Text({
   className,
   asChild = false,
@@ -80,6 +83,7 @@ function Text({
     <Component
       className={cn(textVariants({ variant }), textClass, className)}
       role={variant ? ROLE[variant] : undefined}
+      maxFontSizeMultiplier={MAX_FONT_SCALE}
       aria-level={variant ? ARIA_LEVEL[variant] : undefined}
       {...props}
     />

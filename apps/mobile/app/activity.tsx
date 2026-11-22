@@ -118,10 +118,10 @@ function ActivityRow({ item }: { item: Schemas['Activity'] }) {
         ) : null}
       </View>
       <View className="flex-1 gap-0.5">
-        <Text className="text-fg" numberOfLines={2}>
-          <Text className="text-fg-strong font-semibold">{item.text}</Text> {EMOJI[item.type]}
+        <Text className="text-fg text-comment" numberOfLines={2}>
+          <Text className="text-fg-strong text-comment font-semibold">{item.text}</Text> {EMOJI[item.type]}
         </Text>
-        <Text className="text-muted-foreground text-xs">{timeAgo(item.updated_at)}</Text>
+        <Text className="text-muted-foreground text-meta">{timeAgo(item.updated_at)}</Text>
       </View>
       {!item.read ? <View className="bg-primary size-2.5 rounded-pill" accessibilityLabel="Unread" /> : null}
     </Pressable>
