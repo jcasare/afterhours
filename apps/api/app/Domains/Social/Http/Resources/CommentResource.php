@@ -18,6 +18,7 @@ class CommentResource extends JsonResource
             'body' => $this->body,
             'author' => new AuthorResource($this->author),
             'replies_count' => $this->replies_count,
+            'mentions' => $this->whenLoaded('mentionedUsers', fn () => $this->mentionedUsers->map(fn ($u) => ['id' => $u->id, 'username' => $u->username])->values(), []),
             'replies' => self::collection($this->whenLoaded('replies')),
             'viewer' => [
                 'can_delete' => $viewer?->id === $this->author_id

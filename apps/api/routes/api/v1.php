@@ -13,6 +13,8 @@ use App\Domains\Safety\Http\Controllers\ReportController;
 use App\Domains\Social\Http\Controllers\CommentController;
 use App\Domains\Social\Http\Controllers\FeedController;
 use App\Domains\Social\Http\Controllers\FollowController;
+use App\Domains\Social\Http\Controllers\HashtagController;
+use App\Domains\Social\Http\Controllers\PeopleSearchController;
 use App\Domains\Social\Http\Controllers\InteractionController;
 use App\Domains\Social\Http\Controllers\PostController;
 use App\Domains\Social\Http\Controllers\ReactionController;
@@ -64,6 +66,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('posts/{post}/comments', [CommentController::class, 'index'])->name('posts.comments.index');
     Route::post('posts/{post}/comments', [CommentController::class, 'store'])->middleware('throttle:commenting')->name('posts.comments.store');
     Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+
+    Route::get('hashtags/trending', [HashtagController::class, 'trending'])->name('hashtags.trending');
+    Route::get('hashtags/search', [HashtagController::class, 'search'])->middleware('throttle:lookups')->name('hashtags.search');
+    Route::get('hashtags/{tag}', [HashtagController::class, 'show'])->name('hashtags.show');
+    Route::get('hashtags/{tag}/posts', [HashtagController::class, 'posts'])->name('hashtags.posts');
+    Route::get('people/search', PeopleSearchController::class)->middleware('throttle:lookups')->name('people.search');
 
     Route::get('users/{username}', [UserController::class, 'show'])->name('users.show');
     Route::get('users/{username}/posts', [UserController::class, 'posts'])->name('users.posts');

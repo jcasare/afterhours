@@ -13,6 +13,8 @@ use Illuminate\Validation\ValidationException;
 final class CreatePost
 {
     /** @param  list<string>  $mediaIds */
+    public function __construct(private readonly LinkTextEntities $entities) {}
+
     public function __invoke(User $author, PostType $type, ?string $body, PostAudience $audience, array $mediaIds = []): Post
     {
         $media = $author->media()
@@ -26,7 +28,7 @@ final class CreatePost
             throw ValidationException::withMessages(['media_ids' => 'One of the photos is missing or already used. Try adding it again.']);
         }
 
-        return DB::transaction(function () use ($author, $type, $body, $audience, $mediaIds, $media) {
+        $post = DB::transaction(function () use ($author, $type, $body, $audience, $mediaIds, $media) {
             $post = new Post([
                 'campus_id' => $author->primaryMembership->campus_id,
                 'type' => $type,
@@ -41,5 +43,9 @@ final class CreatePost
 
             return $post;
         });
+
+        $this->entities->forPost($post);
+
+        return $post;
     }
 }

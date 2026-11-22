@@ -24,6 +24,9 @@ class PostResource extends JsonResource
             'audience' => $this->audience,
             'author' => new AuthorResource($this->author),
             'media' => MediaResource::collection($this->media),
+            'hashtags' => $this->whenLoaded('hashtags', fn () => $this->hashtags->pluck('display')->values(), []),
+            // Only real, visible mentions; the app links just these, so typos stay plain text.
+            'mentions' => $this->whenLoaded('mentionedUsers', fn () => $this->mentionedUsers->map(fn ($u) => ['id' => $u->id, 'username' => $u->username])->values(), []),
             'counts' => [
                 'reactions' => $this->reactions_count,
                 'comments' => $this->comments_count,

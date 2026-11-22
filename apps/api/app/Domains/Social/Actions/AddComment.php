@@ -12,7 +12,10 @@ use Illuminate\Validation\ValidationException;
 
 final class AddComment
 {
-    public function __construct(private readonly RecordActivity $activity) {}
+    public function __construct(
+        private readonly RecordActivity $activity,
+        private readonly LinkTextEntities $entities,
+    ) {}
 
     public function __invoke(User $author, Post $post, string $body, ?string $parentId = null): Comment
     {
@@ -45,6 +48,8 @@ final class AddComment
         if (! $root || ! $root->author->is($post->author)) {
             ($this->activity)($post->author, ActivityType::Comment, $author, $post, $body);
         }
+
+        $this->entities->forComment($comment);
 
         return $comment;
     }

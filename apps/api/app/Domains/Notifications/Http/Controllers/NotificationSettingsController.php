@@ -22,6 +22,7 @@ class NotificationSettingsController extends Controller
             'push_replies' => ['sometimes', 'boolean'],
             'push_follows' => ['sometimes', 'boolean'],
             'push_messages' => ['sometimes', 'boolean'],
+            'push_mentions' => ['sometimes', 'boolean'],
             'quiet_hours' => ['sometimes', 'boolean'],
             'quiet_start' => ['sometimes', 'integer', 'between:0,23'],
             'quiet_end' => ['sometimes', 'integer', 'between:0,23'],
@@ -35,6 +36,6 @@ class NotificationSettingsController extends Controller
 
     private function present(NotificationSettings $s): array
     {
-        return $s->only(['push_reactions', 'push_comments', 'push_replies', 'push_follows', 'push_messages', 'quiet_hours', 'quiet_start', 'quiet_end']);
+        return $s->only(['push_reactions', 'push_comments', 'push_replies', 'push_follows', 'push_mentions', 'push_messages', 'quiet_hours', 'quiet_start', 'quiet_end']);
     }
 }

@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[UsePolicy(PostPolicy::class)]
@@ -59,6 +60,16 @@ class Post extends Model
         return $this->belongsToMany(Media::class, 'post_media')->withPivot('position')->orderByPivot('position');
     }
 
+    public function hashtags(): BelongsToMany
+    {
+        return $this->belongsToMany(Hashtag::class, 'post_hashtag')->withPivot('campus_id', 'created_at');
+    }
+
+    public function mentionedUsers(): MorphToMany
+    {
+        return $this->morphToMany(User::class, 'subject', 'mentions', 'subject_id', 'user_id');
+    }
+
     public function reactions(): HasMany
     {
         return $this->hasMany(Reaction::class);
@@ -96,6 +107,14 @@ class Post extends Model
     protected function onCampus(Builder $query, ?string $campusId): void
     {
         $query->where('posts.campus_id', $campusId);
+    }
+
+    protected static function booted(): void
+    {
+        // Tag counts follow deletions so trending and tag pages never inflate.
+        static::deleted(fn (Post $post) => Hashtag::whereIn('id', $post->hashtags()->select('hashtags.id'))
+            ->where('posts_count', '>', 0)
+            ->decrement('posts_count'));
     }
 
     protected static function newFactory(): PostFactory

@@ -8,6 +8,7 @@ enum ActivityType: string
     case Comment = 'comment';
     case Reply = 'reply';
     case Follow = 'follow';
+    case Mention = 'mention';
 
     public function settingColumn(): string
     {
@@ -16,6 +17,7 @@ enum ActivityType: string
             self::Comment => 'push_comments',
             self::Reply => 'push_replies',
             self::Follow => 'push_follows',
+            self::Mention => 'push_mentions',
         };
     }
 
@@ -30,6 +32,7 @@ enum ActivityType: string
             self::Comment => "{$who} commented{$quote}",
             self::Reply => "{$who} replied{$quote}",
             self::Follow => "{$who} started following you",
+            self::Mention => "{$who} mentioned you{$quote}",
         };
     }
 }

@@ -33,7 +33,8 @@ class CommentController extends Controller
             ->with([
                 'author.profile.avatar',
                 'post',
-                'replies' => fn ($q) => $q->where($visible)->with('author.profile.avatar', 'post')->oldest()->limit(self::REPLIES_PREVIEW),
+                'mentionedUsers:id,username',
+                'replies' => fn ($q) => $q->where($visible)->with('author.profile.avatar', 'post', 'mentionedUsers:id,username')->oldest()->limit(self::REPLIES_PREVIEW),
             ])
             ->oldest()
             ->orderBy('id')
@@ -54,7 +55,7 @@ class CommentController extends Controller
 
         $comment = $add($request->user(), $post, trim($validated['body']), $validated['parent_id'] ?? null);
 
-        return new CommentResource($comment->load('author.profile.avatar', 'post'));
+        return new CommentResource($comment->load('author.profile.avatar', 'post', 'mentionedUsers:id,username'));
     }
 
     public function destroy(Comment $comment, DeleteComment $delete): Response

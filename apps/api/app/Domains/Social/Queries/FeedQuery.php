@@ -36,6 +36,8 @@ final class FeedQuery
         return $query->with([
             'author.profile.avatar',
             'media',
+            'hashtags:id,tag,display',
+            'mentionedUsers:id,username',
             'reactions' => fn ($q) => $q->where('user_id', $viewer->id),
         ]);
     }

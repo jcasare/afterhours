@@ -154,7 +154,7 @@ export default function Chat() {
               <Loader />
             </View>
           ) : (
-            <View className="items-center gap-2 px-8 py-16" style={{ transform: [{ scaleY: -1 }] }}>
+            <View className="items-center gap-2 px-8 py-16">
               <Text className="text-3xl">👋</Text>
               <Text className="text-muted-foreground text-center">Say hi to {c?.title ?? 'them'}.</Text>
             </View>

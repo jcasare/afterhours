@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[UsePolicy(CommentPolicy::class)]
@@ -42,6 +43,11 @@ class Comment extends Model
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function mentionedUsers(): MorphToMany
+    {
+        return $this->morphToMany(User::class, 'subject', 'mentions', 'subject_id', 'user_id');
     }
 
     public function replies(): HasMany
