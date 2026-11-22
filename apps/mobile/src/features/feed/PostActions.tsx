@@ -36,11 +36,14 @@ export function PostActions({ post, open, onClose }: { post: Post; open: boolean
           ) : (
             <>
               <SheetItem label="Report post" destructive onPress={() => setStep('report')} />
-              <SheetItem
-                label={`Block @${post.author.username}`}
-                destructive
-                onPress={() => block.mutate(post.author, { onSuccess: close })}
-              />
+              {/* Anonymous authors can't be blocked by name; reporting reaches staff, who can act. */}
+              {post.is_anonymous ? null : (
+                <SheetItem
+                  label={`Block @${post.author.username}`}
+                  destructive
+                  onPress={() => block.mutate(post.author, { onSuccess: close })}
+                />
+              )}
             </>
           )}
           <SheetItem label="Cancel" onPress={close} />
@@ -55,11 +58,13 @@ export function PostActions({ post, open, onClose }: { post: Post; open: boolean
         ))
       ) : (
         <>
-          <SheetItem
-            label={`Also block @${post.author.username}`}
-            destructive
-            onPress={() => block.mutate(post.author, { onSuccess: close })}
-          />
+          {post.is_anonymous ? null : (
+            <SheetItem
+              label={`Also block @${post.author.username}`}
+              destructive
+              onPress={() => block.mutate(post.author, { onSuccess: close })}
+            />
+          )}
           <SheetItem label="Done" onPress={close} />
         </>
       )}

@@ -53,10 +53,11 @@ class CommentController extends Controller
             'body' => ['required_without:media_id', 'nullable', 'string', 'max:1000'],
             'media_id' => ['nullable', 'string'],
             'parent_id' => ['nullable', 'string'],
+            'anonymous' => ['sometimes', 'boolean'],
         ]);
 
         $body = isset($validated['body']) ? trim($validated['body']) : null;
-        $comment = $add($request->user(), $post, $body === '' ? null : $body, $validated['parent_id'] ?? null, $validated['media_id'] ?? null);
+        $comment = $add($request->user(), $post, $body === '' ? null : $body, $validated['parent_id'] ?? null, $validated['media_id'] ?? null, $request->boolean('anonymous'));
 
         return new CommentResource($comment->load('author.profile.avatar', 'post', 'mentionedUsers:id,username', 'media'));
     }

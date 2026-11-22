@@ -155,6 +155,13 @@ Known gaps:
 - Fixes after device testing: React Native Pusher import crash (falls back to polling if realtime fails); typing peek state moved outside React so only the peek re-renders, with a 900 ms linger and an animated spacer; chats always open at the newest message; pull-to-refresh spinner only on a real pull; profile layout overlaps.
 - Inbox typing indicator parked as backlog O.1.
 
+## 2026-11-23 · Anonymous posts and comments (branch `feature/anonymous`)
+
+- Spec: [docs/features/anonymous.md](docs/features/anonymous.md).
+- API: `anonymous` on posts (3 a day, hidden from profiles and counts except to the author) and comments (first comment per post fixes your identity; per-post animal aliases; anonymous post author is "Author"). Notifications and push show the alias, never the actor.
+- App: "🎭 Anonymous" chip in the composer (hides Followers-only), mask avatars with animal emoji, "You" chip for your own anonymous posts, comment identity toggle that locks after your first comment, OP badge, masked activity rows, no block option on anonymous posts.
+- Verified: 157 Pest tests (8 new), type-check, iOS bundle.
+
 ## Next
 
 Merge `feature/realtime-chat`, then Clubs (Phase 2).

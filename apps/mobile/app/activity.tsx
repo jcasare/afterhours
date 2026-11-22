@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { withUniwind } from 'uniwind'
 import type { Schemas } from '@afterhours/api-client'
 import { Avatar } from '@/components/Avatar'
+import { AnonAvatar } from '@/features/feed/Anon'
 import { BellRing, X } from '@/components/icons'
 import { Loader, Skeleton } from '@/components/Loader'
 import { Sticker } from '@/components/Sticker'
@@ -113,7 +114,12 @@ function ActivityRow({ item }: { item: Schemas['Activity'] }) {
   return (
     <Tap onPress={() => router.push(item.url as Href)} className={cn('active:bg-accent flex-row items-center gap-3 px-5 py-3', !item.read && 'bg-primary/5')}>
       <View className="h-11 w-14">
-        {first ? <Avatar url={first.avatar_url} name={first.display_name} /> : null}
+        {item.is_anonymous ? (
+          // The sentence starts with the alias ("Anonymous Fox replied…"), which picks the emoji.
+          <AnonAvatar name={item.text.split(' ').slice(0, 2).join(' ')} />
+        ) : first ? (
+          <Avatar url={first.avatar_url} name={first.display_name} />
+        ) : null}
         {second ? (
           <View className="border-background absolute left-5 top-1 rounded-pill border-2">
             <Avatar url={second.avatar_url} name={second.display_name} size="sm" />

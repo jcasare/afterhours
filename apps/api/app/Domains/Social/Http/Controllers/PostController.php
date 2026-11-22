@@ -2,15 +2,16 @@
 
 namespace App\Domains\Social\Http\Controllers;
 
+use App\Domains\Shared\Realtime;
 use App\Domains\Social\Actions\CreatePost;
 use App\Domains\Social\Enums\PostAudience;
-use App\Domains\Shared\Realtime;
 use App\Domains\Social\Enums\PostType;
 use App\Domains\Social\Events\PostRemoved;
 use App\Domains\Social\Http\Requests\StorePostRequest;
 use App\Domains\Social\Http\Resources\PostResource;
 use App\Domains\Social\Models\Post;
 use App\Domains\Social\Queries\FeedQuery;
+use App\Domains\Social\Support\Anonymity;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,7 @@ class PostController extends Controller
             $request->input('body'),
             PostAudience::from($request->input('audience')),
             $request->input('media_ids', []),
+            $request->boolean('anonymous'),
         );
 
         return (new PostResource(FeedQuery::withViewerContext(Post::query(), $request->user())->find($post->id)))
@@ -37,7 +39,11 @@ class PostController extends Controller
     {
         $this->authorize('view', $post);
 
-        return new PostResource(FeedQuery::withViewerContext(Post::query(), $request->user())->find($post->id));
+        $resource = FeedQuery::withViewerContext(Post::query(), $request->user())->find($post->id);
+        // The detail screen needs to know how the viewer will appear in the comments.
+        $resource->comment_identity = Anonymity::identity($request->user(), $post);
+
+        return new PostResource($resource);
     }
 
     public function destroy(Post $post): Response

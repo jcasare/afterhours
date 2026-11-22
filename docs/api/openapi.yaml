@@ -645,6 +645,7 @@ paths:
                 body: { type: string, maxLength: 1000, description: Required unless media_id is a voice note }
                 media_id: { type: string }
                 parent_id: { type: ["string", "null"] }
+                anonymous: { type: boolean, description: "Only applies to your first comment on the post; later ones keep that identity" }
       responses:
         "201":
           description: Created
@@ -1347,6 +1348,7 @@ components:
           type: array
           items: { $ref: "#/components/schemas/Author" }
         actors_count: { type: integer }
+        is_anonymous: { type: boolean, description: Caused by anonymous content; actors is empty and text uses the alias }
         text: { type: string }
         url: { type: string, description: In-app path to open }
         read: { type: boolean }
@@ -1485,6 +1487,17 @@ components:
         username: { type: ["string", "null"] }
         display_name: { type: ["string", "null"] }
         avatar_url: { type: ["string", "null"] }
+        is_anonymous: { type: boolean, description: "Present and true for anonymous content: id is 'anonymous', username and avatar are null, display_name is the alias" }
+        is_post_author: { type: boolean, description: Anonymous comments only; true when written by the post's anonymous author }
+
+    CommentIdentity:
+      type: object
+      required: [anonymous, alias, locked]
+      description: How the viewer appears in this post's comments. Fixed by their first comment; the post author's is fixed by the post.
+      properties:
+        anonymous: { type: boolean }
+        alias: { type: ["string", "null"] }
+        locked: { type: boolean }
 
     Media:
       type: object
@@ -1534,6 +1547,7 @@ components:
         type: { $ref: "#/components/schemas/PostType" }
         body: { type: ["string", "null"] }
         audience: { $ref: "#/components/schemas/PostAudience" }
+        is_anonymous: { type: boolean }
         author: { $ref: "#/components/schemas/Author" }
         media:
           type: array
@@ -1548,10 +1562,12 @@ components:
             comments: { type: integer }
         viewer:
           type: object
-          required: [reaction, can_delete]
+          required: [reaction, can_delete, is_author]
           properties:
             reaction: { oneOf: [{ $ref: "#/components/schemas/ReactionType" }, { type: "null" }] }
             can_delete: { type: boolean }
+            is_author: { type: boolean, description: Only ever true for the author }
+            comment_identity: { $ref: "#/components/schemas/CommentIdentity", description: Post detail only }
         created_at: { type: string, format: date-time }
 
     CursorMeta:
@@ -1582,6 +1598,7 @@ components:
           type: array
           maxItems: 4
           items: { type: string }
+        anonymous: { type: boolean, description: Hide the author. Three a day. Staff can still see who posted when it is reported. }
 
     Comment:
       type: object
@@ -1599,9 +1616,10 @@ components:
           items: { $ref: "#/components/schemas/Comment" }
         viewer:
           type: object
-          required: [can_delete]
+          required: [can_delete, is_author]
           properties:
             can_delete: { type: boolean }
+            is_author: { type: boolean }
         created_at: { type: string, format: date-time }
 
     CommentPage:

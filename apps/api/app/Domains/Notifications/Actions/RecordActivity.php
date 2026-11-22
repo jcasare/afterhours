@@ -21,7 +21,8 @@ final class RecordActivity
 
     public function __construct(private readonly PushPolicy $policy) {}
 
-    public function __invoke(User $recipient, ActivityType $type, User $actor, ?Model $subject = null, ?string $preview = null): void
+    /** $actorAlias masks the actor for anonymous content; those items never merge with named ones. */
+    public function __invoke(User $recipient, ActivityType $type, User $actor, ?Model $subject = null, ?string $preview = null, ?string $actorAlias = null): void
     {
         if ($recipient->is($actor)
             || $recipient->status !== UserStatus::Active
@@ -30,9 +31,9 @@ final class RecordActivity
             return;
         }
 
-        $groupKey = $subject ? "{$type->value}:{$subject->getMorphClass()}:{$subject->getKey()}" : $type->value;
+        $groupKey = ($subject ? "{$type->value}:{$subject->getMorphClass()}:{$subject->getKey()}" : $type->value).($actorAlias ? ':anon' : '');
 
-        $item = DB::transaction(function () use ($recipient, $type, $actor, $subject, $preview, $groupKey) {
+        $item = DB::transaction(function () use ($recipient, $type, $actor, $subject, $preview, $groupKey, $actorAlias) {
             $item = ActivityItem::where('user_id', $recipient->id)
                 ->where('group_key', $groupKey)
                 ->whereNull('read_at')
@@ -46,6 +47,7 @@ final class RecordActivity
                 $item->actor_ids = array_slice($actors, -self::MAX_ACTORS);
                 $item->actors_count = in_array($actor->id, $item->getOriginal('actor_ids'), true) ? $item->actors_count : $item->actors_count + 1;
                 $item->preview = $preview ?? $item->preview;
+                $item->actor_alias = $actorAlias;
                 $item->touch();
 
                 return $item;
@@ -58,6 +60,7 @@ final class RecordActivity
                 'group_key' => $groupKey,
                 'actor_ids' => [$actor->id],
                 'actors_count' => 1,
+                'actor_alias' => $actorAlias,
                 'preview' => $preview ? mb_substr($preview, 0, 160) : null,
             ]);
             $item->user()->associate($recipient)->save();

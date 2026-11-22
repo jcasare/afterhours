@@ -13,6 +13,7 @@ import { Loader } from '@/components/Loader'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { RichInput } from '@/features/entities/RichInput'
+import { AnonAvatar } from '@/features/feed/Anon'
 import { SuggestionBar } from '@/features/entities/SuggestionBar'
 import { useAutocomplete } from '@/features/entities/useAutocomplete'
 import { useCreatePost } from '@/features/feed/api'
@@ -42,6 +43,9 @@ export default function Compose() {
   const { me } = useSession()
   const [body, setBody] = useState('')
   const [audience, setAudience] = useState<Schemas['PostAudience']>('campus')
+  const [anonymous, setAnonymous] = useState(false)
+  // Followers-only would narrow an anonymous author down to people they know.
+  const audiences = anonymous ? AUDIENCES.filter((a) => a.value !== 'followers') : AUDIENCES
   const [uploads, setUploads] = useState<Upload[]>([])
   // Picked originals, kept so a failed upload can be retried.
   const originals = useRef<Record<string, PickedImage>>({})
@@ -84,6 +88,7 @@ export default function Compose() {
         audience,
         body: text || undefined,
         media_ids: ready.map((u) => u.mediaId as string),
+        anonymous,
       },
       {
         onSuccess: () => {
@@ -109,7 +114,7 @@ export default function Compose() {
 
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4 px-5 pb-6">
         <View className="flex-row gap-3">
-          <Avatar url={me?.avatar_url} name={me?.display_name} />
+          {anonymous ? <AnonAvatar /> : <Avatar url={me?.avatar_url} name={me?.display_name} />}
           <RichInput
             value={body}
             onChangeText={setBody}
@@ -152,13 +157,28 @@ export default function Compose() {
         ) : null}
 
         <FieldError message={failed ? 'A photo did not upload. Tap it to retry, or remove it.' : null} />
-        <FieldError message={create.isError ? errorMessage(create.error) : null} />
+        <FieldError message={create.isError ? errorMessage(create.error, 'anonymous') : null} />
       </ScrollView>
 
       <View style={{ paddingBottom: insets.bottom + 8 }} className="border-border gap-3 border-t px-5 pt-3">
         <SuggestionBar items={autocomplete.suggestions} onPick={autocomplete.pick} />
+        {anonymous ? (
+          <Text className="text-muted-foreground text-xs">
+            Your name and profile stay hidden, and it won't show on your profile. Staff can still see who posted if it's reported. 3 a day.
+          </Text>
+        ) : null}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
-          {AUDIENCES.map((a) => (
+          <Chip
+            label="🎭 Anonymous"
+            selected={anonymous}
+            onPress={() => {
+              haptics.selection()
+              if (!anonymous && audience === 'followers') setAudience('campus')
+              setAnonymous(!anonymous)
+            }}
+          />
+          <View className="bg-border my-1.5 w-px" />
+          {audiences.map((a) => (
             <Chip key={a.value} label={a.label} selected={a.value === audience} onPress={() => setAudience(a.value)} />
           ))}
         </ScrollView>

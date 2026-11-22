@@ -59,6 +59,7 @@ How the platform protects students, what is still open, and what must be true be
 - Production refuses to boot with `APP_DEBUG=true`, the log SMS driver, exposed codes, or no `APP_KEY`.
 - CORS limited to configured browser origins. Baseline security headers on every response; API responses are `no-store`.
 - Mobile: tokens in the Keychain or Keystore (SecureStore); release builds require an `https://` API URL; signing out clears the query and image caches.
+- **Anonymous content:** the author is kept on the row and hidden only in API responses (posts, comments, activity, push). Aliases are per post, so anonymous people cannot be followed across threads. Anonymous posts are rate limited and excluded from profiles and counts. Staff see real authors through reports.
 - **App lock (opt-in):** Face ID, Touch ID or fingerprint, with a 4-digit app PIN as fallback (salted hash in SecureStore). Locks on launch and after a chosen time away; the app-switcher preview is covered while inactive. Five wrong PINs sign the device out, so the PIN cannot be brute-forced; getting back in needs a sign-in code. Sign-out removes the lock.
 
 ## Known gaps
@@ -69,6 +70,7 @@ How the platform protects students, what is still open, and what must be true be
 | No content security policy for the admin panel | Add a CSP compatible with Filament and Livewire |
 | Messages will not be end-to-end encrypted in the MVP | Stated in the privacy policy; staff read messages only through reports, audit-logged |
 | No admin audit log yet | Backlog 1.8 |
+| Staff can see who wrote anonymous content without a logged reveal | Audit-logged reveal action in Filament, with the admin audit log |
 | Push approval of new sign-ins and passkeys | After push notifications ship |
 | `minimatch` ReDoS advisory in Expo's build tooling | Dev-time only, not shipped; update when Expo bumps it |
 | Web sign-in (Sanctum SPA cookies, CSRF) | When the student web app gets accounts |

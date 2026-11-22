@@ -7,6 +7,7 @@ use App\Domains\Notifications\Actions\RecordActivity;
 use App\Domains\Notifications\Enums\ActivityType;
 use App\Domains\Social\Models\Comment;
 use App\Domains\Social\Models\Post;
+use App\Domains\Social\Support\Anonymity;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -18,8 +19,10 @@ final class AddComment
         private readonly LinkTextEntities $entities,
     ) {}
 
-    public function __invoke(User $author, Post $post, ?string $body, ?string $parentId = null, ?string $mediaId = null): Comment
+    public function __invoke(User $author, Post $post, ?string $body, ?string $parentId = null, ?string $mediaId = null, bool $anonymous = false): Comment
     {
+        $alias = Anonymity::aliasFor($author, $post, $anonymous);
+
         $voice = $mediaId ? $author->media()->where('purpose', MediaPurpose::Comment)->where('kind', 'audio')->find($mediaId) : null;
         if ($mediaId && (! $voice || Comment::where('media_id', $voice->id)->exists())) {
             throw ValidationException::withMessages(['media_id' => 'That voice note is missing or already posted. Record it again.']);
@@ -34,9 +37,10 @@ final class AddComment
         // Threads stay one level deep: a reply to a reply joins the same thread.
         $root = $parent?->parent_id ? $parent->parent : $parent;
 
-        $comment = DB::transaction(function () use ($author, $post, $body, $root, $voice) {
+        $comment = DB::transaction(function () use ($author, $post, $body, $root, $voice, $alias) {
             $comment = $post->comments()->create([
                 'author_id' => $author->id,
+                'anon_alias' => $alias,
                 'parent_id' => $root?->id,
                 'body' => $body,
                 'media_id' => $voice?->id,
@@ -52,10 +56,10 @@ final class AddComment
 
         // Replies tell the thread starter; the post author hears about every comment, but only once.
         if ($root) {
-            ($this->activity)($root->author, ActivityType::Reply, $author, $root, $preview);
+            ($this->activity)($root->author, ActivityType::Reply, $author, $root, $preview, $alias);
         }
         if (! $root || ! $root->author->is($post->author)) {
-            ($this->activity)($post->author, ActivityType::Comment, $author, $post, $preview);
+            ($this->activity)($post->author, ActivityType::Comment, $author, $post, $preview, $alias);
         }
 
         $this->entities->forComment($comment);

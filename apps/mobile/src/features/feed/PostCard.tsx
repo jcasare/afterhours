@@ -4,7 +4,6 @@ import { Pressable, View } from 'react-native'
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, ZoomIn, ZoomOut } from 'react-native-reanimated'
 import { withUniwind } from 'uniwind'
 import { tokens } from '@afterhours/design-tokens'
-import { Avatar } from '@/components/Avatar'
 import { Skeleton } from '@/components/Loader'
 import { Tap } from '@/components/Tap'
 import { Ellipsis, Flame, MessageCircle } from '@/components/icons'
@@ -15,6 +14,7 @@ import { cn } from '@/lib/utils'
 import { useReact } from './api'
 import { RichText } from '@/features/entities/RichText'
 import { MediaGrid } from './MediaGrid'
+import { AuthorAvatar } from './Anon'
 import { PostActions } from './PostActions'
 import { emojiFor, REACTIONS, type Post, type ReactionType } from './types'
 
@@ -77,21 +77,35 @@ export const PostCard = memo(function PostCard({ post, linkToDetail = true }: Pr
     singleTap.current = setTimeout(openDetail, DOUBLE_TAP_MS)
   }
 
+  const anonymous = post.is_anonymous === true
   const openProfile = () =>
-    post.author.username && router.push({ pathname: '/u/[username]', params: { username: post.author.username } })
+    !anonymous && post.author.username && router.push({ pathname: '/u/[username]', params: { username: post.author.username } })
 
   return (
     <Animated.View style={linkToDetail ? sinkStyle : undefined} className={cn('gap-3 py-4', linkToDetail ? CARD : 'px-5')}>
       <View className="flex-row items-center gap-3">
-        <Pressable onPress={openProfile} accessibilityRole="link" accessibilityLabel={`${post.author.display_name}'s profile`}>
-          <Avatar url={post.author.avatar_url} name={post.author.display_name} />
+        <Pressable
+          disabled={anonymous}
+          onPress={openProfile}
+          accessibilityRole={anonymous ? undefined : 'link'}
+          accessibilityLabel={anonymous ? 'Anonymous post' : `${post.author.display_name}'s profile`}
+        >
+          <AuthorAvatar author={post.author} />
         </Pressable>
-        <Pressable className="flex-1" onPress={openProfile}>
-          <Text className="text-fg-strong text-post font-semibold" numberOfLines={1}>
-            {post.author.display_name}
-          </Text>
+        <Pressable className="flex-1" disabled={anonymous} onPress={openProfile}>
+          <View className="flex-row items-center gap-2">
+            <Text className="text-fg-strong text-post shrink font-semibold" numberOfLines={1}>
+              {post.author.display_name}
+            </Text>
+            {/* Only the author ever sees this. */}
+            {anonymous && post.viewer.is_author ? (
+              <View className="bg-highlight rounded-pill px-2 py-0.5">
+                <Text className="text-[11px] font-bold text-black">You</Text>
+              </View>
+            ) : null}
+          </View>
           <Text className="text-muted-foreground text-meta" numberOfLines={1}>
-            @{post.author.username} · {timeAgo(post.created_at)}
+            {anonymous ? 'posted anonymously' : `@${post.author.username}`} · {timeAgo(post.created_at)}
           </Text>
         </Pressable>
         <Tap hitSlop={12} accessibilityLabel="More options" onPress={() => setMenuOpen(true)} className="size-10 items-center justify-center rounded-pill">

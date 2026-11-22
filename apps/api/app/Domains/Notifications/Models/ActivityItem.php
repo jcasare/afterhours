@@ -20,7 +20,7 @@ class ActivityItem extends Model
         return static::where('updated_at', '<', now()->subDays(90));
     }
 
-    protected $fillable = ['type', 'subject_type', 'subject_id', 'group_key', 'actor_ids', 'actors_count', 'preview', 'read_at'];
+    protected $fillable = ['type', 'subject_type', 'subject_id', 'group_key', 'actor_ids', 'actors_count', 'preview', 'read_at', 'actor_alias'];
 
     protected function casts(): array
     {

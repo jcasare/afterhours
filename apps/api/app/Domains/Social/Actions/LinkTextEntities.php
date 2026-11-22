@@ -8,6 +8,7 @@ use App\Domains\Notifications\Enums\ActivityType;
 use App\Domains\Social\Models\Comment;
 use App\Domains\Social\Models\Hashtag;
 use App\Domains\Social\Models\Post;
+use App\Domains\Social\Support\Anonymity;
 use App\Domains\Social\Support\TextEntities;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -60,7 +61,8 @@ final class LinkTextEntities
                 'user_id' => $user->id,
                 'created_at' => now(),
             ]);
-            ($this->activity)($user, ActivityType::Mention, $author, $subject, $text);
+            $alias = $subject instanceof Comment ? $subject->anon_alias : ($subject->is_anonymous ? Anonymity::POST_NAME : null);
+            ($this->activity)($user, ActivityType::Mention, $author, $subject, $text, $alias);
         }
     }
 }

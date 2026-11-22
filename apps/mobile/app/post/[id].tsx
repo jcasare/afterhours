@@ -19,6 +19,7 @@ import { Sheet, SheetItem } from '@/components/Sheet'
 import { Button } from '@/components/ui/button'
 import { Tap } from '@/components/Tap'
 import { Text } from '@/components/ui/text'
+import { AuthorAvatar, anonEmoji } from '@/features/feed/Anon'
 import { usePost, useReport } from '@/features/feed/api'
 import { useAddComment, useComments, useDeleteComment } from '@/features/feed/comments'
 import { PostCard, PostCardSkeleton } from '@/features/feed/PostCard'
@@ -50,7 +51,7 @@ export default function PostDetail() {
     const mediaId = await voice.send()
     if (!mediaId) return
     add.mutate(
-      { media_id: mediaId, parent_id: replyTo?.id ?? null },
+      { media_id: mediaId, parent_id: replyTo?.id ?? null, anonymous },
       {
         onSuccess: () => {
           haptics.success()
@@ -61,6 +62,10 @@ export default function PostDetail() {
   }
   const [replyTo, setReplyTo] = useState<Comment | null>(null)
   const [menuFor, setMenuFor] = useState<Comment | null>(null)
+  const identity = post.data?.viewer.comment_identity
+  const [wantsAnon, setWantsAnon] = useState(false)
+  // Once you've commented here (or wrote the post), how you appear is fixed.
+  const anonymous = identity?.locked ? identity.anonymous : wantsAnon
 
   // Flatten threads: each top-level comment followed by its replies, indented.
   const rows = useMemo<Row[]>(
@@ -75,7 +80,7 @@ export default function PostDetail() {
     const text = body.trim()
     if (!text || add.isPending) return
     add.mutate(
-      { body: text, parent_id: replyTo?.id ?? null },
+      { body: text, parent_id: replyTo?.id ?? null, anonymous },
       {
         onSuccess: () => {
           haptics.success()
@@ -142,12 +147,21 @@ export default function PostDetail() {
         {replyTo ? (
           <View className="flex-row items-center justify-between">
             <Text className="text-muted-foreground text-sm">
-              Replying to <Text className="text-fg font-semibold">@{replyTo.author.username}</Text>
+              Replying to <Text className="text-fg font-semibold">{replyTo.author.is_anonymous ? replyTo.author.display_name : `@${replyTo.author.username}`}</Text>
             </Text>
             <Pressable hitSlop={8} onPress={() => setReplyTo(null)} accessibilityLabel="Cancel reply">
               <CloseIcon size={16} className="text-muted-foreground" />
             </Pressable>
           </View>
+        ) : null}
+        {me?.is_campus_verified && anonymous ? (
+          <Text className="text-muted-foreground text-xs">
+            {identity?.locked
+              ? identity.alias === 'Author'
+                ? "You're the anonymous author in this thread."
+                : `You're ${identity.alias} in this thread.`
+              : "Commenting anonymously. You'll stay anonymous for every comment in this thread."}
+          </Text>
         ) : null}
         <SuggestionBar items={autocomplete.suggestions} onPick={autocomplete.pick} />
         {me?.is_campus_verified && voice.active ? (
@@ -160,6 +174,19 @@ export default function PostDetail() {
           />
         ) : me?.is_campus_verified ? (
           <View className="flex-row items-end gap-2">
+            {/* Hidden once your identity here is named; shown (fixed) once it's anonymous. */}
+            {identity && !(identity.locked && !identity.anonymous) ? (
+              <Tap
+                accessibilityRole="switch"
+                accessibilityState={{ checked: anonymous, disabled: identity.locked }}
+                accessibilityLabel="Comment anonymously"
+                disabled={identity.locked}
+                onPress={() => setWantsAnon((on) => !on)}
+                className={cn('size-12 items-center justify-center rounded-pill border', anonymous ? 'bg-highlight/25 border-highlight/60' : 'border-border')}
+              >
+                {anonymous ? <Text className="text-xl">{anonEmoji(identity.alias)}</Text> : <Avatar url={me?.avatar_url} name={me?.display_name} size="sm" />}
+              </Tap>
+            ) : null}
             <RichInput
               value={body}
               onChangeText={setBody}
@@ -198,12 +225,18 @@ function CommentRow({ row, onReply, onMore }: { row: Row; onReply: () => void; o
   const { comment, reply } = row
   return (
     <Pressable onLongPress={onMore} delayLongPress={300} className={cn('flex-row gap-3 px-5 py-3', reply && 'pl-16')}>
-      <Avatar url={comment.author.avatar_url} name={comment.author.display_name} size="sm" />
+      <AuthorAvatar author={comment.author} size="sm" />
       <View className="flex-1 gap-1">
-        <Text className="text-meta">
+        <View className="flex-row flex-wrap items-center gap-1.5">
           <Text className="text-fg-strong text-meta font-semibold">{comment.author.display_name}</Text>
-          <Text className="text-muted-foreground text-meta"> · {timeAgo(comment.created_at)}</Text>
-        </Text>
+          {comment.author.is_post_author ? (
+            <View className="bg-highlight rounded-pill px-1.5">
+              <Text className="text-[10px] font-bold text-black">OP</Text>
+            </View>
+          ) : null}
+          {comment.author.is_anonymous && comment.viewer.is_author ? <Text className="text-muted-foreground text-meta">(you)</Text> : null}
+          <Text className="text-muted-foreground text-meta">· {timeAgo(comment.created_at)}</Text>
+        </View>
         {comment.body ? <RichText text={comment.body} mentions={comment.mentions} className="text-fg text-comment" /> : null}
         {comment.media?.kind === 'audio' ? <VoicePlayer media={comment.media} /> : null}
         <Pressable hitSlop={8} onPress={onReply} className="self-start py-1">

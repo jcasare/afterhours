@@ -2,11 +2,11 @@
 
 namespace App\Domains\Social\Http\Controllers;
 
+use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Social\Http\Resources\PersonResource;
 use App\Domains\Social\Http\Resources\PostResource;
 use App\Domains\Social\Http\Resources\ProfileResource;
 use App\Domains\Social\Queries\FeedQuery;
-use App\Domains\Identity\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -19,7 +19,7 @@ class UserController extends Controller
         $viewer = $request->user();
         $user = $this->visibleUser($viewer, $username);
 
-        $user->loadCount(['followers', 'following', 'posts' => fn ($q) => $q->visibleTo($viewer)])
+        $user->loadCount(['followers', 'following', 'posts' => fn ($q) => $q->visibleTo($viewer)->where('is_anonymous', false)])
             ->load('profile.avatar', 'primaryMembership.campus');
         $user->viewer_follows = $viewer->following()->whereKey($user->id)->exists();
         $user->viewer_blocked = $viewer->blocking()->whereKey($user->id)->exists();

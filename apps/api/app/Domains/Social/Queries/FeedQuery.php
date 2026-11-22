@@ -25,7 +25,7 @@ final class FeedQuery
     public function byAuthor(User $viewer, User $author): Builder
     {
         return self::withViewerContext(Post::query()->visibleTo($viewer), $viewer)
-            ->where('posts.author_id', $author->id)
+            ->attributableTo($author, $viewer)
             ->orderByDesc('posts.created_at')
             ->orderByDesc('posts.id');
     }

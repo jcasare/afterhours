@@ -23,11 +23,13 @@ export function useAddComment(postId: string) {
   const client = useQueryClient()
 
   return useMutation({
-    mutationFn: (body: { body?: string; media_id?: string; parent_id?: string | null }) =>
+    mutationFn: (body: { body?: string; media_id?: string; parent_id?: string | null; anonymous?: boolean }) =>
       unwrap(api.POST('/posts/{post}/comments', { params: { path: { post: postId } }, body })).then((r) => r.data),
     onSuccess: () => {
       updatePost(client, postId, bumpComments(1))
       void client.invalidateQueries({ queryKey: feedKeys.comments(postId) })
+      // The first comment locks how you appear in this thread.
+      void client.invalidateQueries({ queryKey: feedKeys.post(postId) })
     },
   })
 }

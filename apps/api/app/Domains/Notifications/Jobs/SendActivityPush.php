@@ -5,9 +5,9 @@ namespace App\Domains\Notifications\Jobs;
 use App\Domains\Notifications\Models\ActivityItem;
 use App\Domains\Notifications\Push\ExpoPush;
 use App\Models\User;
-use Illuminate\Support\Arr;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Arr;
 
 class SendActivityPush implements ShouldQueue
 {
@@ -31,7 +31,7 @@ class SendActivityPush implements ShouldQueue
 
         $actor = User::find(Arr::last($item->actor_ids));
         $badge = ActivityItem::where('user_id', $item->user_id)->whereNull('read_at')->count();
-        $body = $item->type->sentence($actor?->display_name ?? 'Someone', $item->actors_count - 1, $item->preview);
+        $body = $item->type->sentence($item->actor_alias ?? $actor?->display_name ?? 'Someone', $item->actors_count - 1, $item->preview);
 
         $push->send($tokens->map(fn (string $token) => [
             'to' => $token,

@@ -28,12 +28,13 @@ class Post extends Model
     /** @use HasFactory<PostFactory> */
     use HasFactory, HasUlids, SoftDeletes;
 
-    protected $fillable = ['campus_id', 'author_id', 'type', 'body', 'audience', 'status'];
+    protected $fillable = ['campus_id', 'author_id', 'type', 'body', 'audience', 'is_anonymous', 'status'];
 
     protected $attributes = [
         'status' => 'published',
         'reactions_count' => 0,
         'comments_count' => 0,
+        'is_anonymous' => false,
     ];
 
     protected function casts(): array
@@ -42,6 +43,7 @@ class Post extends Model
             'type' => PostType::class,
             'audience' => PostAudience::class,
             'status' => ContentStatus::class,
+            'is_anonymous' => 'boolean',
         ];
     }
 
@@ -101,6 +103,14 @@ class Post extends Model
             })
             ->whereNotIn('posts.author_id', $viewer->blockedEitherWay())
             ->whereNotIn('posts.author_id', User::suspendedIds());
+    }
+
+    /** Anonymous posts never surface on a profile or its counts, except to their author. */
+    #[Scope]
+    protected function attributableTo(Builder $query, User $author, User $viewer): void
+    {
+        $query->where('posts.author_id', $author->id)
+            ->when(! $author->is($viewer), fn (Builder $q) => $q->where('posts.is_anonymous', false));
     }
 
     #[Scope]

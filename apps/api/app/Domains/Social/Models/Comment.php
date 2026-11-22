@@ -19,7 +19,7 @@ class Comment extends Model
 {
     use HasUlids, SoftDeletes;
 
-    protected $fillable = ['body', 'media_id', 'parent_id', 'author_id', 'status'];
+    protected $fillable = ['body', 'media_id', 'parent_id', 'author_id', 'anon_alias', 'status'];
 
     protected $attributes = [
         'status' => 'published',

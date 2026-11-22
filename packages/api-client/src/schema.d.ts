@@ -1002,6 +1002,8 @@ export interface components {
             type: "reaction" | "comment" | "reply" | "follow" | "mention";
             actors: components["schemas"]["Author"][];
             actors_count: number;
+            /** @description Caused by anonymous content; actors is empty and text uses the alias */
+            is_anonymous?: boolean;
             text: string;
             /** @description In-app path to open */
             url: string;
@@ -1099,6 +1101,16 @@ export interface components {
             username: string | null;
             display_name: string | null;
             avatar_url: string | null;
+            /** @description Present and true for anonymous content: id is 'anonymous', username and avatar are null, display_name is the alias */
+            is_anonymous?: boolean;
+            /** @description Anonymous comments only; true when written by the post's anonymous author */
+            is_post_author?: boolean;
+        };
+        /** @description How the viewer appears in this post's comments. Fixed by their first comment; the post author's is fixed by the post. */
+        CommentIdentity: {
+            anonymous: boolean;
+            alias: string | null;
+            locked: boolean;
         };
         Media: {
             id: string;
@@ -1139,6 +1151,7 @@ export interface components {
             type: components["schemas"]["PostType"];
             body: string | null;
             audience: components["schemas"]["PostAudience"];
+            is_anonymous?: boolean;
             author: components["schemas"]["Author"];
             media: components["schemas"]["Media"][];
             hashtags: string[];
@@ -1150,6 +1163,10 @@ export interface components {
             viewer: {
                 reaction: components["schemas"]["ReactionType"] | null;
                 can_delete: boolean;
+                /** @description Only ever true for the author */
+                is_author: boolean;
+                /** @description Post detail only */
+                comment_identity?: components["schemas"]["CommentIdentity"];
             };
             /** Format: date-time */
             created_at: string;
@@ -1168,6 +1185,8 @@ export interface components {
             audience: components["schemas"]["PostAudience"];
             body?: string;
             media_ids?: string[];
+            /** @description Hide the author. Three a day. Staff can still see who posted when it is reported. */
+            anonymous?: boolean;
         };
         Comment: {
             id: string;
@@ -1180,6 +1199,7 @@ export interface components {
             replies?: components["schemas"]["Comment"][];
             viewer: {
                 can_delete: boolean;
+                is_author: boolean;
             };
             /** Format: date-time */
             created_at: string;
@@ -2299,6 +2319,8 @@ export interface operations {
                     body?: string;
                     media_id?: string;
                     parent_id?: string | null;
+                    /** @description Only applies to your first comment on the post; later ones keep that identity */
+                    anonymous?: boolean;
                 };
             };
         };

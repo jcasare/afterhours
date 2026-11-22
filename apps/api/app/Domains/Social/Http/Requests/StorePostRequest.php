@@ -31,6 +31,7 @@ class StorePostRequest extends FormRequest
             'body' => ['nullable', 'string', 'max:2000', Rule::requiredIf(fn () => $this->input('type') !== PostType::Media->value)],
             'media_ids' => ['array', 'max:4', Rule::requiredIf(fn () => $this->input('type') === PostType::Media->value)],
             'media_ids.*' => ['string', 'distinct'],
+            'anonymous' => ['sometimes', 'boolean'],
         ];
     }
 
