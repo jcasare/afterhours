@@ -22,7 +22,7 @@ export default function NameStep() {
       title="What do friends call you?"
       subtitle="This is how you show up. You can change it any time."
       footer={
-        <Button size="lg" disabled={!name.valid || update.isPending} onPress={submit}>
+        <Button size="lg" disabled={!name.valid} loading={update.isPending} onPress={submit}>
           <Text>Continue</Text>
         </Button>
       }

@@ -32,7 +32,8 @@ export default function VibesStep() {
         <>
           <Button
             size="lg"
-            disabled={remaining > 0 || update.isPending}
+            disabled={remaining > 0}
+            loading={update.isPending}
             onPress={() => update.mutate({ interests: picked }, { onSuccess: () => router.push('/handle') })}
           >
             <Text>{remaining > 0 ? `Pick ${remaining} more` : 'Continue'}</Text>

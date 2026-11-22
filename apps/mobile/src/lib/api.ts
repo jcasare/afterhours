@@ -1,7 +1,7 @@
 import { createApiClient, type Schemas } from '@afterhours/api-client'
+import { resolveApiUrl } from './apiUrl'
 
-const baseUrl = process.env.EXPO_PUBLIC_API_URL
-if (!baseUrl) throw new Error('EXPO_PUBLIC_API_URL is not set')
+const TIMEOUT_MS = 15_000
 
 let token: string | null = null
 
@@ -10,7 +10,14 @@ export function setApiToken(next: string | null) {
   token = next
 }
 
-export const api = createApiClient({ baseUrl })
+// A request to an unreachable host can hang for over a minute without this.
+function fetchWithTimeout(request: Request): Promise<Response> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer))
+}
+
+export const api = createApiClient({ baseUrl: resolveApiUrl(), fetch: fetchWithTimeout })
 
 api.use({
   onRequest({ request }) {
@@ -24,6 +31,7 @@ type ApiError = Partial<Schemas['ValidationError']> | undefined
 
 /** First human-readable message from an API error, preferring the given field. */
 export function errorMessage(error: unknown, field?: string): string {
+  if (isNetworkError(error)) return "Can't reach the server. Check your connection and try again."
   const e = error as ApiError
   const fieldError = field ? e?.errors?.[field]?.[0] : undefined
   const anyFieldError = e?.errors ? Object.values(e.errors)[0]?.[0] : undefined
@@ -35,4 +43,8 @@ export async function unwrap<T>(promise: Promise<{ data?: T; error?: unknown }>)
   const { data, error } = await promise
   if (error !== undefined || data === undefined) throw error ?? new Error('Empty response')
   return data
+}
+
+function isNetworkError(error: unknown): boolean {
+  return error instanceof Error && (error.name === 'AbortError' || error.message === 'Network request failed')
 }

@@ -1,8 +1,9 @@
 import { TextClassContext } from '@/components/ui/text';
+import { Loader } from '@/components/Loader';
 import { haptics } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Platform, Pressable } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 const buttonVariants = cva(
   cn(
@@ -91,21 +92,48 @@ const buttonTextVariants = cva(
 
 type ButtonProps = React.ComponentProps<typeof Pressable> &
   React.RefAttributes<typeof Pressable> &
-  VariantProps<typeof buttonVariants>;
+  VariantProps<typeof buttonVariants> & {
+    /** Swaps the label for the loader without changing the button's size, and blocks presses. */
+    loading?: boolean;
+  };
 
-function Button({ className, variant, size, onPressIn, ...props }: ButtonProps) {
+const LOADER_DOTS: Record<NonNullable<ButtonProps['variant']>, string> = {
+  default: 'bg-primary-foreground',
+  destructive: 'bg-white',
+  outline: 'bg-foreground',
+  secondary: 'bg-secondary-foreground',
+  ghost: 'bg-foreground',
+  link: 'bg-primary',
+};
+
+function Button({ className, variant, size, onPressIn, loading = false, disabled, children, ...props }: ButtonProps) {
   return (
     <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
       <Pressable
-        className={cn(props.disabled && 'opacity-50', buttonVariants({ variant, size }), className)}
+        className={cn(disabled && !loading && 'opacity-50', buttonVariants({ variant, size }), className)}
         role="button"
         hitSlop={size === 'sm' ? 4 : undefined}
+        disabled={disabled || loading}
+        aria-busy={loading}
         onPressIn={(event) => {
           haptics.press();
           onPressIn?.(event);
         }}
         {...props}
-      />
+      >
+        {(state) => (
+          <>
+            <View className="flex-row items-center gap-2" style={loading ? { opacity: 0 } : undefined}>
+              {typeof children === 'function' ? children(state) : children}
+            </View>
+            {loading ? (
+              <View className="absolute inset-0 items-center justify-center">
+                <Loader size="sm" dotClassName={LOADER_DOTS[variant ?? 'default']} />
+              </View>
+            ) : null}
+          </>
+        )}
+      </Pressable>
     </TextClassContext.Provider>
   );
 }

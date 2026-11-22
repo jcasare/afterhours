@@ -5,6 +5,7 @@ import Animated, { FadeIn, FadeInUp, ZoomIn } from 'react-native-reanimated'
 import { tokens } from '@afterhours/design-tokens'
 import { Chip } from '@/components/Chip'
 import { FieldError } from '@/components/FieldError'
+import { Loader, Skeleton } from '@/components/Loader'
 import { OnboardingStep } from '@/components/OnboardingStep'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -50,6 +51,7 @@ export default function HandleStep() {
 
   const settled = debounced === handle && availability.data?.username === handle
   const available = settled && availability.data?.available === true
+  const checking = rules.username.isValid(handle) && !settled
   const hint = !handle
     ? null
     : handle.length >= rules.username.hintAfter && !rules.username.isValid(handle)
@@ -79,8 +81,8 @@ export default function HandleStep() {
       title="Claim your @"
       subtitle="Your handle is how people find you. Friends can sign in with theirs too."
       footer={
-        <Button size="lg" disabled={!available || update.isPending} onPress={claim}>
-          <Text>{update.isPending ? 'Claiming…' : available ? `Claim @${handle}` : 'Claim handle'}</Text>
+        <Button size="lg" disabled={!available} loading={update.isPending} onPress={claim}>
+          <Text>{available ? `Claim @${handle}` : 'Claim handle'}</Text>
         </Button>
       }
     >
@@ -96,7 +98,11 @@ export default function HandleStep() {
             maxLength={30}
             className="h-14 flex-1 border-0 bg-transparent text-xl"
           />
-          {available ? (
+          {checking ? (
+            <View className="pr-4">
+              <Loader size="sm" label="Checking availability" />
+            </View>
+          ) : available ? (
             <Animated.View entering={ZoomIn.duration(tokens.duration.base)} className="pr-4">
               <Text className="text-success text-sm font-semibold">Available</Text>
             </Animated.View>
@@ -104,6 +110,14 @@ export default function HandleStep() {
         </View>
         <FieldError message={hint ?? (update.isError ? errorMessage(update.error, 'username') : null)} />
       </View>
+
+      {suggestions.isPending ? (
+        <View className="flex-row flex-wrap gap-2">
+          {[28, 36, 24, 32].map((w) => (
+            <Skeleton key={w} className="h-11 rounded-pill" style={{ width: w * 4 }} />
+          ))}
+        </View>
+      ) : null}
 
       {suggestions.data?.length ? (
         <View className="gap-3">
@@ -113,7 +127,7 @@ export default function HandleStep() {
               <Chip key={idea} label={`@${idea}`} selected={idea === handle} onPress={() => setHandle(idea)} />
             ))}
           </View>
-          <Button variant="ghost" size="sm" className="self-start" onPress={() => suggestions.refetch()}>
+          <Button variant="ghost" size="sm" className="self-start" loading={suggestions.isFetching} onPress={() => suggestions.refetch()}>
             <Text>Shuffle ideas</Text>
           </Button>
         </View>

@@ -1,4 +1,5 @@
 import { router } from 'expo-router'
+import { useState } from 'react'
 import { View } from 'react-native'
 import { Uniwind, useUniwind } from 'uniwind'
 import { Screen } from '@/components/Screen'
@@ -12,6 +13,7 @@ import { useSession } from '@/lib/session'
 export default function Profile() {
   const { me, signOut } = useSession()
   const { theme } = useUniwind()
+  const [signingOut, setSigningOut] = useState(false)
   if (!me) return null
 
   const initial = (me.display_name ?? me.username ?? '?').charAt(0).toUpperCase()
@@ -20,7 +22,14 @@ export default function Profile() {
   return (
     <Screen
       footer={
-        <Button variant="outline" onPress={signOut}>
+        <Button
+          variant="outline"
+          loading={signingOut}
+          onPress={() => {
+            setSigningOut(true)
+            void signOut()
+          }}
+        >
           <Text>Sign out</Text>
         </Button>
       }

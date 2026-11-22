@@ -54,8 +54,7 @@ function ChannelForm({ channel }: { channel: Channel }) {
       }),
   })
 
-  const canSend = field.valid && !requestCode.isPending
-  const send = () => canSend && requestCode.mutate()
+  const send = () => field.valid && !requestCode.isPending && requestCode.mutate()
 
   return (
     <View className="flex-1 gap-6">
@@ -83,8 +82,8 @@ function ChannelForm({ channel }: { channel: Channel }) {
       </View>
 
       <View className="mt-auto gap-3">
-        <Button size="lg" disabled={!canSend} onPress={send}>
-          <Text>{requestCode.isPending ? 'Sending code…' : 'Send code'}</Text>
+        <Button size="lg" disabled={!field.valid} loading={requestCode.isPending} onPress={send}>
+          <Text>Send code</Text>
         </Button>
         <Button size="lg" variant="outline" disabled>
           <Text>Continue with Google</Text>

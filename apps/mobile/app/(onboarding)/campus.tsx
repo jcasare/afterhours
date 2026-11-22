@@ -4,6 +4,7 @@ import { Check } from '@/components/icons'
 import { Pressable, View } from 'react-native'
 import { withUniwind } from 'uniwind'
 import { FieldError } from '@/components/FieldError'
+import { Loader, Skeleton } from '@/components/Loader'
 import { OnboardingStep } from '@/components/OnboardingStep'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
@@ -49,6 +50,7 @@ export default function CampusStep() {
       <View className="gap-3">
         {campuses.data?.map((campus) => {
           const active = campus.id === selected
+          const saving = select.isPending && select.variables === campus.id
           return (
             <Pressable
               key={campus.id}
@@ -66,11 +68,16 @@ export default function CampusStep() {
                   {campus.name} · {campus.city}
                 </Text>
               </View>
-              {active ? <CheckIcon size={22} className="text-primary-foreground" /> : null}
+              {saving ? <Loader size="sm" /> : active ? <CheckIcon size={22} className="text-primary-foreground" /> : null}
             </Pressable>
           )
         })}
-        {campuses.isPending ? <View className="bg-muted h-24 rounded-lg" /> : null}
+        {campuses.isPending ? (
+          <>
+            <Skeleton className="h-24 rounded-lg" />
+            <Skeleton className="h-24 rounded-lg" />
+          </>
+        ) : null}
         <Text className="text-fg-dimmed text-sm">More campuses are coming. Starting with KNUST.</Text>
         <FieldError message={campuses.isError || select.isError ? errorMessage(campuses.error ?? select.error) : null} />
       </View>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import type { Schemas } from '@afterhours/api-client'
 import { CodeField } from '@/components/CodeField'
+import { Loader } from '@/components/Loader'
 import { FieldError } from '@/components/FieldError'
 import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
@@ -57,7 +58,7 @@ export default function Verify() {
   return (
     <Screen
       footer={
-        <Button variant="ghost" disabled={wait > 0 || resend.isPending} onPress={() => resend.mutate()}>
+        <Button variant="ghost" disabled={wait > 0} loading={resend.isPending} onPress={() => resend.mutate()}>
           <Text>{wait > 0 ? `Resend code in ${wait}s` : 'Resend code'}</Text>
         </Button>
       }
@@ -71,7 +72,7 @@ export default function Verify() {
 
       <CodeField value={code} onChange={onChange} />
 
-      {verify.isPending ? <Text className="text-muted-foreground">Checking…</Text> : null}
+      {verify.isPending ? <Loader label="Checking your code" /> : null}
       <FieldError message={verify.isError ? errorMessage(verify.error, 'code') : null} />
       <FieldError message={resend.isError ? errorMessage(resend.error) : null} />
     </Screen>

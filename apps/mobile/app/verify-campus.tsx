@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { View } from 'react-native'
 import { CodeField } from '@/components/CodeField'
 import { FieldError } from '@/components/FieldError'
+import { Loader } from '@/components/Loader'
 import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -47,8 +48,8 @@ export default function VerifyCampus() {
       footer={
         <>
           {!sent ? (
-            <Button size="lg" disabled={!emailField.valid || request.isPending} onPress={() => request.mutate()}>
-              <Text>{request.isPending ? 'Sending…' : 'Send code'}</Text>
+            <Button size="lg" disabled={!emailField.valid} loading={request.isPending} onPress={() => request.mutate()}>
+              <Text>Send code</Text>
             </Button>
           ) : null}
           <Button variant="ghost" onPress={() => router.back()}>
@@ -92,6 +93,7 @@ export default function VerifyCampus() {
       )}
 
       <FieldError message={sent ? null : emailField.error} />
+      {confirm.isPending ? <Loader label="Checking your code" /> : null}
 
       <FieldError message={request.isError ? errorMessage(request.error, 'email') : null} />
       <FieldError message={confirm.isError ? errorMessage(confirm.error, 'code') : null} />
