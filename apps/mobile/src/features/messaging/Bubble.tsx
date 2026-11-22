@@ -7,6 +7,7 @@ import { Loader } from '@/components/Loader'
 import { Text } from '@/components/ui/text'
 import { RichText } from '@/features/entities/RichText'
 import { emojiFor } from '@/features/feed/types'
+import { VoicePlayer } from '@/features/voice/VoicePlayer'
 import { cn } from '@/lib/utils'
 import type { Message } from './api'
 
@@ -49,6 +50,17 @@ export const Bubble = memo(function Bubble({ message, showSender, onLongPress, o
           <Text className={cn('px-4 py-2.5 italic', mine ? 'text-primary-foreground' : 'text-muted-foreground')}>Message deleted</Text>
         ) : message.media_hidden ? (
           <Text className="text-muted-foreground px-4 py-2.5 italic">Accept to see this {message.type}</Text>
+        ) : message.type === 'voice' ? (
+          <View className="px-3 py-2">
+            {media ? (
+              <VoicePlayer media={media} onAccent={mine} />
+            ) : (
+              <View className="flex-row items-center gap-2 py-2">
+                <Loader size="sm" dotClassName={mine ? 'bg-primary-foreground' : 'bg-primary'} label="Sending voice note" />
+                <Text className={cn('text-meta', mine ? 'text-primary-foreground' : 'text-muted-foreground')}>Voice note</Text>
+              </View>
+            )}
+          </View>
         ) : media || message.localMediaUri ? (
           <Pressable onPress={onOpenMedia} disabled={!media || (media.kind === 'video' && media.status !== 'ready')}>
             <Image

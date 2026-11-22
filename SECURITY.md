@@ -50,7 +50,7 @@ How the platform protects students, what is still open, and what must be true be
 - Images are re-encoded to WebP, which strips EXIF (including GPS). Originals are never stored.
 - Pixel cap checked from the header before decoding, to stop decompression bombs. Size and type limits.
 - Uploads never attached to a post, profile or message are deleted after 24 hours.
-- Videos (messages only, up to 30 s) are probed with ffprobe, then transcoded in the background to H.264 at up to 720p with metadata stripped; the original upload is deleted. Commands are run as argument arrays, never through a shell.
+- Videos (messages only, up to 30 s) are probed with ffprobe, then transcoded in the background to H.264 at up to 720p with metadata stripped; the original upload is deleted. Voice notes (comments and messages, up to 30 s) are converted to mono AAC with metadata stripped. Commands are run as argument arrays, never through a shell.
 
 ### Platform
 

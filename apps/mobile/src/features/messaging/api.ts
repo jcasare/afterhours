@@ -97,7 +97,7 @@ function merge(client: ReturnType<typeof useQueryClient>, id: string, incoming: 
   })
 }
 
-type Outgoing = { type: 'text' | 'photo' | 'video'; body?: string; mediaId?: string; localMediaUri?: string; replyTo?: Message | null }
+type Outgoing = { type: 'text' | 'photo' | 'video' | 'voice'; body?: string; mediaId?: string; localMediaUri?: string; replyTo?: Message | null }
 
 /** Shows the message instantly as "sending", then swaps in the server copy or marks it failed for retry. */
 export function useSendMessage(id: string) {

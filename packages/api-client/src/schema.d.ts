@@ -958,7 +958,7 @@ export interface components {
             last_message: null | {
                 id: string;
                 /** @enum {string} */
-                type: "text" | "photo" | "video";
+                type: "text" | "photo" | "video" | "voice";
                 preview: string | null;
                 is_mine: boolean;
                 /** Format: date-time */
@@ -971,7 +971,7 @@ export interface components {
             id: string;
             client_id: string;
             /** @enum {string} */
-            type: "text" | "photo" | "video";
+            type: "text" | "photo" | "video" | "voice";
             body: string | null;
             sender: components["schemas"]["Author"] | null;
             is_mine: boolean;
@@ -1103,7 +1103,7 @@ export interface components {
         Media: {
             id: string;
             /** @enum {string} */
-            kind: "image" | "video";
+            kind: "image" | "video" | "audio";
             /**
              * @description Videos transcode in the background
              * @enum {string}
@@ -1112,11 +1112,13 @@ export interface components {
             /** @description Null while a video is processing */
             url: string | null;
             full_url: string | null;
-            /** @description Poster frame for videos */
-            thumb_url: string;
+            /** @description Poster frame for videos; null for voice notes */
+            thumb_url: string | null;
             width: number;
             height: number;
             duration_ms: number | null;
+            /** @description Voice notes only, loudness per bar */
+            waveform?: number[];
         };
         /**
          * @description for_you is the campus feed until ranking v1 personalises it
@@ -1170,7 +1172,8 @@ export interface components {
         Comment: {
             id: string;
             parent_id: string | null;
-            body: string;
+            body: string | null;
+            media?: components["schemas"]["Media"] | null;
             author: components["schemas"]["Author"];
             replies_count: number;
             mentions: components["schemas"]["MentionRef"][];
@@ -2119,7 +2122,12 @@ export interface operations {
             content: {
                 "multipart/form-data": {
                     /** @enum {string} */
-                    purpose: "post" | "avatar" | "message";
+                    purpose: "post" | "avatar" | "message" | "comment";
+                    /**
+                     * @description Set for voice notes
+                     * @enum {string}
+                     */
+                    kind?: "audio";
                     /** Format: binary */
                     file: string;
                 };
@@ -2287,7 +2295,9 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    body: string;
+                    /** @description Required unless media_id is a voice note */
+                    body?: string;
+                    media_id?: string;
                     parent_id?: string | null;
                 };
             };
@@ -2869,7 +2879,7 @@ export interface operations {
                 "application/json": {
                     client_id: string;
                     /** @enum {string} */
-                    type: "text" | "photo" | "video";
+                    type: "text" | "photo" | "video" | "voice";
                     body?: string;
                     media_id?: string;
                     reply_to_id?: string;

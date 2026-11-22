@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { withUniwind } from 'uniwind'
 import { Avatar } from '@/components/Avatar'
 import { FieldError } from '@/components/FieldError'
-import { Ellipsis, ImagePlus, Send, X } from '@/components/icons'
+import { Ellipsis, ImagePlus, Mic, Send, X } from '@/components/icons'
 import { Loader } from '@/components/Loader'
 import { Sheet, SheetItem } from '@/components/Sheet'
 import { Button } from '@/components/ui/button'
@@ -27,6 +27,8 @@ import {
 } from '@/features/messaging/api'
 import { Bubble } from '@/features/messaging/Bubble'
 import { MediaViewer } from '@/features/messaging/MediaViewer'
+import { RecordingBar } from '@/features/voice/RecordingBar'
+import { useSendVoice } from '@/features/voice/useSendVoice'
 import { errorMessage, uploadImage } from '@/lib/api'
 import { haptics } from '@/lib/haptics'
 import { cn } from '@/lib/utils'
@@ -35,6 +37,7 @@ const CloseIcon = withUniwind(X)
 const MoreIcon = withUniwind(Ellipsis)
 const SendIcon = withUniwind(Send)
 const AttachIcon = withUniwind(ImagePlus)
+const MicIcon = withUniwind(Mic)
 
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -51,6 +54,14 @@ export default function Chat() {
   const [menu, setMenu] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
+  const voice = useSendVoice('message')
+
+  const sendVoice = async () => {
+    const mediaId = await voice.send()
+    if (!mediaId) return
+    dispatch({ clientId: newClientId(), out: { type: 'voice', mediaId, replyTo } })
+    setReplyTo(null)
+  }
   // Outgoing payloads kept for retries, keyed by client id.
   const outbox = useRef(new Map<string, Parameters<typeof send.mutate>[0]>())
 
@@ -191,6 +202,15 @@ export default function Chat() {
               </Pressable>
             </View>
           ) : null}
+          {voice.active ? (
+            <RecordingBar
+              durationMs={voice.durationMs}
+              recording={voice.recording}
+              sending={voice.sending}
+              onCancel={() => void voice.discard()}
+              onSend={() => void sendVoice()}
+            />
+          ) : (
           <View className="flex-row items-end gap-2">
             <Pressable
               accessibilityLabel="Send a photo or video"
@@ -210,16 +230,22 @@ export default function Chat() {
               maxLength={4000}
               className="bg-muted text-fg font-normal max-h-32 min-h-12 flex-1 rounded-xl px-4 py-3 text-base"
             />
-            <Pressable
-              accessibilityLabel="Send"
-              disabled={!body.trim()}
-              onPress={sendText}
-              className={cn('bg-primary size-12 items-center justify-center rounded-pill', !body.trim() && 'opacity-40')}
-            >
-              <SendIcon size={20} className="text-primary-foreground" />
-            </Pressable>
+            {body.trim() ? (
+              <Pressable accessibilityLabel="Send" onPress={sendText} className="bg-primary size-12 items-center justify-center rounded-pill">
+                <SendIcon size={20} className="text-primary-foreground" />
+              </Pressable>
+            ) : (
+              <Pressable
+                accessibilityLabel="Record a voice note"
+                onPress={() => void voice.begin()}
+                className={cn('bg-secondary size-12 items-center justify-center rounded-pill active:opacity-80')}
+              >
+                <MicIcon size={20} className="text-fg-strong" />
+              </Pressable>
+            )}
           </View>
-          <FieldError message={uploadError ?? (send.isError ? errorMessage(send.error) : null)} />
+          )}
+          <FieldError message={voice.error ?? uploadError ?? (send.isError ? errorMessage(send.error) : null)} />
         </View>
       )}
 

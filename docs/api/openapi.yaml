@@ -542,7 +542,8 @@ paths:
               type: object
               required: [purpose, file]
               properties:
-                purpose: { type: string, enum: [post, avatar, message] }
+                purpose: { type: string, enum: [post, avatar, message, comment] }
+                kind: { type: string, enum: [audio], description: Set for voice notes, since M4A can be sniffed as video }
                 file: { type: string, format: binary }
       responses:
         "201":
@@ -640,9 +641,9 @@ paths:
           application/json:
             schema:
               type: object
-              required: [body]
               properties:
-                body: { type: string, maxLength: 1000 }
+                body: { type: string, maxLength: 1000, description: Required unless media_id is a voice note }
+                media_id: { type: string }
                 parent_id: { type: ["string", "null"] }
       responses:
         "201":
@@ -1003,7 +1004,7 @@ paths:
               required: [client_id, type]
               properties:
                 client_id: { type: string, maxLength: 40 }
-                type: { type: string, enum: [text, photo, video] }
+                type: { type: string, enum: [text, photo, video, voice] }
                 body: { type: string, maxLength: 4000 }
                 media_id: { type: string }
                 reply_to_id: { type: string }
@@ -1290,7 +1291,7 @@ components:
               required: [id, type, preview, is_mine, created_at]
               properties:
                 id: { type: string }
-                type: { type: string, enum: [text, photo, video] }
+                type: { type: string, enum: [text, photo, video, voice] }
                 preview: { type: ["string", "null"] }
                 is_mine: { type: boolean }
                 created_at: { type: string, format: date-time }
@@ -1302,7 +1303,7 @@ components:
       properties:
         id: { type: string }
         client_id: { type: string }
-        type: { type: string, enum: [text, photo, video] }
+        type: { type: string, enum: [text, photo, video, voice] }
         body: { type: ["string", "null"] }
         sender: { oneOf: [{ $ref: "#/components/schemas/Author" }, { type: "null" }] }
         is_mine: { type: boolean }
@@ -1490,14 +1491,18 @@ components:
       required: [id, kind, status, url, full_url, thumb_url, width, height, duration_ms]
       properties:
         id: { type: string }
-        kind: { type: string, enum: [image, video] }
+        kind: { type: string, enum: [image, video, audio] }
         status: { type: string, enum: [ready, processing, failed], description: Videos transcode in the background }
         url: { type: ["string", "null"], description: Null while a video is processing }
         full_url: { type: ["string", "null"] }
-        thumb_url: { type: string, description: Poster frame for videos }
+        thumb_url: { type: ["string", "null"], description: Poster frame for videos; null for voice notes }
         width: { type: integer }
         height: { type: integer }
         duration_ms: { type: ["integer", "null"] }
+        waveform:
+          type: array
+          items: { type: number, minimum: 0, maximum: 1 }
+          description: Voice notes only, loudness per bar
 
     FeedTab:
       type: string
@@ -1584,7 +1589,8 @@ components:
       properties:
         id: { type: string }
         parent_id: { type: ["string", "null"] }
-        body: { type: string }
+        body: { type: ["string", "null"] }
+        media: { oneOf: [{ $ref: "#/components/schemas/Media" }, { type: "null" }] }
         author: { $ref: "#/components/schemas/Author" }
         replies_count: { type: integer }
         mentions: { type: array, items: { $ref: "#/components/schemas/MentionRef" } }

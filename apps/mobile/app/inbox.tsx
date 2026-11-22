@@ -84,7 +84,7 @@ function Row({ conversation: c }: { conversation: Conversation }) {
   const [first] = c.members
   const unread = c.unread_count > 0
   const preview = c.last_message
-    ? `${c.last_message.is_mine ? 'You: ' : ''}${c.last_message.preview ?? (c.last_message.type === 'video' ? '🎬 Video' : '📷 Photo')}`
+    ? `${c.last_message.is_mine ? 'You: ' : ''}${c.last_message.preview ?? ({ video: '🎬 Video', voice: '🎤 Voice note', photo: '📷 Photo', text: '' } as const)[c.last_message.type]}`
     : 'Say hi 👋'
 
   return (

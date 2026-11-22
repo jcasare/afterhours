@@ -35,6 +35,7 @@ const config: ExpoConfig = {
     'expo-secure-store',
     'expo-apple-authentication',
     ['expo-notifications', { color: '#baee00' }],
+    ['expo-audio', { microphonePermission: 'Record voice notes for comments and chats.' }],
     ['expo-local-authentication', { faceIDPermission: 'Unlock the app with Face ID.' }],
     ['expo-image-picker', { photosPermission: 'Choose photos to share on your campus feed.', cameraPermission: 'Take photos to share on your campus feed.' }],
     // The Google plugin needs the reversed iOS client ID; skip it until one is configured.

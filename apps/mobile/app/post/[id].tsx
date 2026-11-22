@@ -7,10 +7,13 @@ import { withUniwind } from 'uniwind'
 import { Avatar } from '@/components/Avatar'
 import { FieldError } from '@/components/FieldError'
 import { RichInput } from '@/features/entities/RichInput'
+import { RecordingBar } from '@/features/voice/RecordingBar'
+import { useSendVoice } from '@/features/voice/useSendVoice'
+import { VoicePlayer } from '@/features/voice/VoicePlayer'
 import { RichText } from '@/features/entities/RichText'
 import { SuggestionBar } from '@/features/entities/SuggestionBar'
 import { useAutocomplete } from '@/features/entities/useAutocomplete'
-import { SendHorizontal, X } from '@/components/icons'
+import { Mic, SendHorizontal, X } from '@/components/icons'
 import { Loader } from '@/components/Loader'
 import { Sheet, SheetItem } from '@/components/Sheet'
 import { Button } from '@/components/ui/button'
@@ -26,6 +29,7 @@ import { timeAgo } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
 const SendIcon = withUniwind(SendHorizontal)
+const MicIcon = withUniwind(Mic)
 const CloseIcon = withUniwind(X)
 
 type Row = { comment: Comment; reply: boolean }
@@ -39,6 +43,21 @@ export default function PostDetail() {
   const add = useAddComment(id)
   const [body, setBody] = useState('')
   const autocomplete = useAutocomplete(body, setBody)
+  const voice = useSendVoice('comment')
+
+  const sendVoice = async () => {
+    const mediaId = await voice.send()
+    if (!mediaId) return
+    add.mutate(
+      { media_id: mediaId, parent_id: replyTo?.id ?? null },
+      {
+        onSuccess: () => {
+          haptics.success()
+          setReplyTo(null)
+        },
+      },
+    )
+  }
   const [replyTo, setReplyTo] = useState<Comment | null>(null)
   const [menuFor, setMenuFor] = useState<Comment | null>(null)
 
@@ -130,7 +149,15 @@ export default function PostDetail() {
           </View>
         ) : null}
         <SuggestionBar items={autocomplete.suggestions} onPick={autocomplete.pick} />
-        {me?.is_campus_verified ? (
+        {me?.is_campus_verified && voice.active ? (
+          <RecordingBar
+            durationMs={voice.durationMs}
+            recording={voice.recording}
+            sending={voice.sending || add.isPending}
+            onCancel={() => void voice.discard()}
+            onSend={() => void sendVoice()}
+          />
+        ) : me?.is_campus_verified ? (
           <View className="flex-row items-end gap-2">
             <RichInput
               value={body}
@@ -143,16 +170,22 @@ export default function PostDetail() {
               maxLength={1000}
               className="bg-muted text-fg font-normal max-h-32 min-h-12 flex-1 rounded-lg px-4 py-3 text-base"
             />
-            <Button size="icon" disabled={!body.trim()} loading={add.isPending} onPress={send} accessibilityLabel="Send">
-              <SendIcon size={20} className="text-primary-foreground" />
-            </Button>
+            {body.trim() ? (
+              <Button size="icon" loading={add.isPending} onPress={send} accessibilityLabel="Send">
+                <SendIcon size={20} className="text-primary-foreground" />
+              </Button>
+            ) : (
+              <Button size="icon" variant="secondary" onPress={() => void voice.begin()} accessibilityLabel="Record a voice note">
+                <MicIcon size={20} className="text-fg-strong" />
+              </Button>
+            )}
           </View>
         ) : (
           <Button variant="secondary" onPress={() => router.push('/verify-campus')}>
             <Text>Verify your campus to comment</Text>
           </Button>
         )}
-        <FieldError message={add.isError ? errorMessage(add.error, 'body') : null} />
+        <FieldError message={voice.error ?? (add.isError ? errorMessage(add.error, 'body') : null)} />
       </View>
 
       {menuFor ? <CommentMenu postId={id} comment={menuFor} onClose={() => setMenuFor(null)} /> : null}
@@ -170,7 +203,8 @@ function CommentRow({ row, onReply, onMore }: { row: Row; onReply: () => void; o
           <Text className="text-fg-strong text-meta font-semibold">{comment.author.display_name}</Text>
           <Text className="text-muted-foreground text-meta"> · {timeAgo(comment.created_at)}</Text>
         </Text>
-        <RichText text={comment.body} mentions={comment.mentions} className="text-fg text-comment" />
+        {comment.body ? <RichText text={comment.body} mentions={comment.mentions} className="text-fg text-comment" /> : null}
+        {comment.media?.kind === 'audio' ? <VoicePlayer media={comment.media} /> : null}
         <Pressable hitSlop={8} onPress={onReply} className="self-start py-1">
           <Text className="text-muted-foreground text-meta font-semibold">Reply</Text>
         </Pressable>

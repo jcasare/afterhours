@@ -56,15 +56,16 @@ export async function expectOk(promise: Promise<{ error?: unknown; response: Res
   if (error !== undefined || !response.ok) throw error ?? new Error(`Request failed (${response.status})`)
 }
 
-export type UploadPurpose = 'post' | 'avatar' | 'message'
+export type UploadPurpose = 'post' | 'avatar' | 'message' | 'comment'
 
 /**
  * Multipart upload to /media. Expo's fetch needs a real Blob, so the file is wrapped in
  * expo-file-system's File; React Native's old { uri, name, type } shape is rejected.
  */
-export async function uploadImage(file: { uri: string; name: string }, purpose: UploadPurpose) {
+export async function uploadImage(file: { uri: string; name: string }, purpose: UploadPurpose, kind?: 'audio') {
   const form = new FormData()
   form.append('purpose', purpose)
+  if (kind) form.append('kind', kind)
   form.append('file', new File(file.uri), file.name)
 
   return unwrap(api.POST('/media', { body: { purpose, file: '' }, bodySerializer: () => form })).then((r) => r.data)

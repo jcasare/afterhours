@@ -135,6 +135,12 @@ Known gaps:
 - Mobile: tappable #tags and verified @mentions in posts and comments, @ and # suggestion strip in the composer and comment box, tag pages, Discover with trending and search, comments refresh every 5 s while open (stopgap until realtime), chat empty state fixed.
 - Verified: 139 Pest tests, parser parity check, type-check, Android bundle.
 
+## 2026-11-23 · Voice notes (branch `feature/voice-notes`)
+
+- API: voice notes on comments and chats, capped at 30 s, converted to mono AAC with metadata stripped and a waveform stored; comments can be voice-only; pushes and previews say "Voice note".
+- Mobile: hold-free recorder (tap mic, cancel or send, auto-stops at 0:30), waveform player with 1x, 1.5x and 2x speed, plays in silent mode, inbox preview, microphone permission text.
+- Verified: 145 Pest tests, type-check, Android bundle.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).
