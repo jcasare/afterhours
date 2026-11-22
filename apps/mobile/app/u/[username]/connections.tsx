@@ -1,7 +1,7 @@
 import { FlashList } from '@shopify/flash-list'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useMemo, useState } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { withUniwind } from 'uniwind'
 import { Avatar } from '@/components/Avatar'
@@ -11,6 +11,7 @@ import { Segmented } from '@/components/Segmented'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Tap } from '@/components/Tap'
 import { Text } from '@/components/ui/text'
 import { useConnections, useFollowPerson, type Connection } from '@/features/profile/api'
 import { errorMessage } from '@/lib/api'
@@ -37,9 +38,9 @@ export default function Connections() {
     <View className="bg-background flex-1">
       <View style={{ paddingTop: insets.top + 4 }} className="gap-3 px-5 pb-3">
         <View className="-ml-2 flex-row items-center gap-1">
-          <Pressable accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
+          <Tap accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
             <CloseIcon size={24} className="text-fg" />
-          </Pressable>
+          </Tap>
           <Text className="text-fg-strong text-lg font-bold">@{params.username}</Text>
         </View>
         <Segmented options={TABS} value={tab} onChange={setTab} />
@@ -53,7 +54,7 @@ export default function Connections() {
         onEndReached={() => list.hasNextPage && list.fetchNextPage()}
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         renderItem={({ item }) => (
-          <Pressable
+          <Tap
             onPress={() => item.username && router.push({ pathname: '/u/[username]', params: { username: item.username } })}
             className="active:bg-accent flex-row items-center gap-3 px-5 py-3"
           >
@@ -87,7 +88,7 @@ export default function Connections() {
                 <Text>{item.viewer.is_following ? 'Following' : item.viewer.follows_you ? 'Follow back' : 'Follow'}</Text>
               </Button>
             )}
-          </Pressable>
+          </Tap>
         )}
         ListEmptyComponent={
           list.isPending ? (

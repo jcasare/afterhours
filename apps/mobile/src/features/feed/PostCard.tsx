@@ -1,11 +1,12 @@
 import { router } from 'expo-router'
 import { memo, useEffect, useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
-import Animated, { FadeIn, FadeOut, ZoomIn, ZoomOut } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, ZoomIn, ZoomOut } from 'react-native-reanimated'
 import { withUniwind } from 'uniwind'
 import { tokens } from '@afterhours/design-tokens'
 import { Avatar } from '@/components/Avatar'
 import { Skeleton } from '@/components/Loader'
+import { Tap } from '@/components/Tap'
 import { Ellipsis, Flame, MessageCircle } from '@/components/icons'
 import { Text } from '@/components/ui/text'
 import { haptics } from '@/lib/haptics'
@@ -25,6 +26,11 @@ const MoreIcon = withUniwind(Ellipsis)
 
 type Props = { post: Post; linkToDetail?: boolean }
 
+/** Space between cards in a feed. */
+export const PostGap = () => <View className="h-3" />
+
+const CARD = 'bg-card border-border/60 mx-3 rounded-3xl border px-4'
+
 export const PostCard = memo(function PostCard({ post, linkToDetail = true }: Props) {
   const react = useReact()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -32,6 +38,10 @@ export const PostCard = memo(function PostCard({ post, linkToDetail = true }: Pr
   const [burst, setBurst] = useState(0)
   const lastTap = useRef(0)
   const singleTap = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const reduce = useReducedMotion()
+  // The whole card sinks a touch while the content is held, so taps feel physical.
+  const sink = useSharedValue(1)
+  const sinkStyle = useAnimatedStyle(() => ({ transform: [{ scale: sink.value }] }))
 
   const setReaction = (type: ReactionType | null) => {
     haptics.press()
@@ -47,7 +57,11 @@ export const PostCard = memo(function PostCard({ post, linkToDetail = true }: Pr
 
   useEffect(() => () => clearTimeout(singleTap.current), [])
 
-  const openDetail = () => linkToDetail && router.push({ pathname: '/post/[id]', params: { id: post.id } })
+  const openDetail = () => {
+    if (!linkToDetail) return
+    haptics.selection()
+    router.push({ pathname: '/post/[id]', params: { id: post.id } })
+  }
 
   // Double tap anywhere on the content: 🔥 with a burst. Single tap opens the post.
   const onContentPress = () => {
@@ -67,7 +81,7 @@ export const PostCard = memo(function PostCard({ post, linkToDetail = true }: Pr
     post.author.username && router.push({ pathname: '/u/[username]', params: { username: post.author.username } })
 
   return (
-    <View className="gap-3 px-5 py-4">
+    <Animated.View style={linkToDetail ? sinkStyle : undefined} className={cn('gap-3 py-4', linkToDetail ? CARD : 'px-5')}>
       <View className="flex-row items-center gap-3">
         <Pressable onPress={openProfile} accessibilityRole="link" accessibilityLabel={`${post.author.display_name}'s profile`}>
           <Avatar url={post.author.avatar_url} name={post.author.display_name} />
@@ -80,12 +94,23 @@ export const PostCard = memo(function PostCard({ post, linkToDetail = true }: Pr
             @{post.author.username} · {timeAgo(post.created_at)}
           </Text>
         </Pressable>
-        <Pressable hitSlop={12} accessibilityLabel="More options" onPress={() => setMenuOpen(true)} className="size-10 items-center justify-center">
+        <Tap hitSlop={12} accessibilityLabel="More options" onPress={() => setMenuOpen(true)} className="size-10 items-center justify-center rounded-pill">
           <MoreIcon size={20} className="text-muted-foreground" />
-        </Pressable>
+        </Tap>
       </View>
 
-      <Pressable onPress={onContentPress} accessibilityHint="Double tap to react with fire" className="gap-3">
+      <Pressable
+        onPress={onContentPress}
+        onPressIn={() => {
+          if (linkToDetail && !reduce) sink.value = withTiming(0.985, { duration: 100 })
+        }}
+        onPressOut={() => {
+          sink.value = withSpring(1, { damping: 14, stiffness: 300 })
+        }}
+        unstable_pressDelay={40}
+        accessibilityHint="Double tap to react with fire"
+        className="gap-3"
+      >
         {post.body ? (
           <RichText
             text={post.body}
@@ -109,7 +134,9 @@ export const PostCard = memo(function PostCard({ post, linkToDetail = true }: Pr
       </Pressable>
 
       <View className="flex-row items-center gap-6">
-        <Pressable
+        <Tap
+          feedback="none"
+          scaleTo={0.88}
           accessibilityRole="button"
           accessibilityLabel={post.viewer.reaction ? 'Remove reaction' : 'React with fire'}
           accessibilityHint="Long press for more reactions"
@@ -128,14 +155,14 @@ export const PostCard = memo(function PostCard({ post, linkToDetail = true }: Pr
           <Text className={cn('font-mono-medium text-meta', post.viewer.reaction ? 'text-fg-strong' : 'text-muted-foreground')}>
             {post.counts.reactions ? compactCount(post.counts.reactions) : ''}
           </Text>
-        </Pressable>
+        </Tap>
 
-        <Pressable accessibilityRole="button" accessibilityLabel="Comments" onPress={openDetail} className="h-10 flex-row items-center gap-2">
+        <Tap feedback="none" scaleTo={0.88} accessibilityRole="button" accessibilityLabel="Comments" onPress={openDetail} className="h-10 flex-row items-center gap-2">
           <CommentIcon size={21} className="text-muted-foreground" />
           <Text className="text-muted-foreground font-mono-medium text-meta">
             {post.counts.comments ? compactCount(post.counts.comments) : ''}
           </Text>
-        </Pressable>
+        </Tap>
       </View>
 
       {picking ? (
@@ -146,26 +173,28 @@ export const PostCard = memo(function PostCard({ post, linkToDetail = true }: Pr
         >
           {REACTIONS.map((r, i) => (
             <Animated.View key={r.type} entering={ZoomIn.delay(i * 30).springify()}>
-              <Pressable
+              <Tap
+                feedback="none"
+                scaleTo={0.8}
                 accessibilityLabel={r.label}
                 onPress={() => setReaction(r.type)}
                 className={cn('size-12 items-center justify-center rounded-pill', post.viewer.reaction === r.type && 'bg-accent')}
               >
                 <Text className="text-2xl">{r.emoji}</Text>
-              </Pressable>
+              </Tap>
             </Animated.View>
           ))}
         </Animated.View>
       ) : null}
 
       <PostActions post={post} open={menuOpen} onClose={() => setMenuOpen(false)} />
-    </View>
+    </Animated.View>
   )
 })
 
 export function PostCardSkeleton() {
   return (
-    <View className="gap-3 px-5 py-4">
+    <View className={cn('gap-3 py-4', CARD)}>
       <View className="flex-row items-center gap-3">
         <Skeleton className="size-10 rounded-pill" />
         <View className="flex-1 gap-2">

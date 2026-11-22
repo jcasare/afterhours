@@ -1,7 +1,7 @@
 import { FlashList } from '@shopify/flash-list'
 import { router, type Href } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
-import { Pressable, RefreshControl, View } from 'react-native'
+import { RefreshControl, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { withUniwind } from 'uniwind'
 import type { Schemas } from '@afterhours/api-client'
@@ -10,6 +10,7 @@ import { BellRing, X } from '@/components/icons'
 import { Loader, Skeleton } from '@/components/Loader'
 import { Sticker } from '@/components/Sticker'
 import { Button } from '@/components/ui/button'
+import { Tap } from '@/components/Tap'
 import { Text } from '@/components/ui/text'
 import { useActivity, useMarkRead } from '@/features/notifications/api'
 import { askForPush, pushStatus, type PushStatus } from '@/features/notifications/push'
@@ -17,6 +18,7 @@ import { errorMessage } from '@/lib/api'
 import { haptics } from '@/lib/haptics'
 import { timeAgo } from '@/lib/time'
 import { cn } from '@/lib/utils'
+import { usePullToRefresh } from '@/lib/usePullToRefresh'
 
 const CloseIcon = withUniwind(X)
 const EMOJI: Record<Schemas['Activity']['type'], string> = { reaction: '🔥', comment: '💬', reply: '↩️', follow: '👋', mention: '📣' }
@@ -24,6 +26,7 @@ const EMOJI: Record<Schemas['Activity']['type'], string> = { reaction: '🔥', c
 export default function Activity() {
   const insets = useSafeAreaInsets()
   const activity = useActivity()
+  const pull = usePullToRefresh(activity.refetch)
   const { mutate: markRead } = useMarkRead()
   const items = useMemo(() => activity.data?.pages.flatMap((p) => p.data) ?? [], [activity.data])
   const [push, setPush] = useState<PushStatus | null>(null)
@@ -42,9 +45,9 @@ export default function Activity() {
     <View className="bg-background flex-1">
       <View style={{ paddingTop: insets.top + 4 }} className="flex-row items-center justify-between px-3">
         <View className="flex-row items-center gap-1">
-          <Pressable accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
+          <Tap accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
             <CloseIcon size={24} className="text-fg" />
-          </Pressable>
+          </Tap>
           <Text className="text-fg-strong text-lg font-bold">Activity</Text>
         </View>
         <Button size="sm" variant="ghost" onPress={() => router.push('/notification-settings')}>
@@ -56,7 +59,7 @@ export default function Activity() {
         data={items}
         keyExtractor={(item) => String(item.id)}
         onEndReached={() => activity.hasNextPage && activity.fetchNextPage()}
-        refreshControl={<RefreshControl refreshing={activity.isRefetching} onRefresh={() => void activity.refetch()} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={() => void pull.onRefresh()} />}
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         ListHeaderComponent={
           push === 'undetermined' ? (
@@ -108,7 +111,7 @@ function ActivityRow({ item }: { item: Schemas['Activity'] }) {
   const [first, second] = item.actors
 
   return (
-    <Pressable onPress={() => router.push(item.url as Href)} className={cn('active:bg-accent flex-row items-center gap-3 px-5 py-3', !item.read && 'bg-primary/5')}>
+    <Tap onPress={() => router.push(item.url as Href)} className={cn('active:bg-accent flex-row items-center gap-3 px-5 py-3', !item.read && 'bg-primary/5')}>
       <View className="h-11 w-14">
         {first ? <Avatar url={first.avatar_url} name={first.display_name} /> : null}
         {second ? (
@@ -124,6 +127,6 @@ function ActivityRow({ item }: { item: Schemas['Activity'] }) {
         <Text className="text-muted-foreground text-meta">{timeAgo(item.updated_at)}</Text>
       </View>
       {!item.read ? <View className="bg-primary size-2.5 rounded-pill" accessibilityLabel="Unread" /> : null}
-    </Pressable>
+    </Tap>
   )
 }

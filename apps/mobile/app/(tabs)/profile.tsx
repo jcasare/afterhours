@@ -41,20 +41,7 @@ export default function Profile() {
   const vibes = INTERESTS.filter((i) => me.profile.interests.includes(i.value))
 
   return (
-    <Screen
-      footer={
-        <Button
-          variant="outline"
-          loading={signingOut}
-          onPress={() => {
-            setSigningOut(true)
-            void signOut()
-          }}
-        >
-          <Text>Sign out</Text>
-        </Button>
-      }
-    >
+    <Screen>
       <View className="flex-row items-center gap-4">
         <Pressable accessibilityRole="button" accessibilityLabel="Change profile photo" onPress={() => changeAvatar.mutate()} disabled={changeAvatar.isPending}>
           <Avatar url={me.avatar_url} name={me.display_name} size="lg" />
@@ -102,7 +89,13 @@ export default function Profile() {
       {vibes.length ? (
         <View className="gap-2">
           <Text className="text-muted-foreground text-sm font-medium">Vibes</Text>
-          <Text className="text-fg">{vibes.map((v) => v.label).join('   ')}</Text>
+          <View className="flex-row flex-wrap gap-2">
+            {vibes.map((v) => (
+              <View key={v.value} className="bg-card rounded-pill px-3 py-1.5">
+                <Text className="text-fg text-sm">{v.label}</Text>
+              </View>
+            ))}
+          </View>
         </View>
       ) : null}
 
@@ -117,6 +110,19 @@ export default function Profile() {
             onCheckedChange={(lowData) => {
               haptics.selection()
               setPreferences({ lowData })
+            }}
+          />
+        </View>
+        <View className="flex-row items-center justify-between gap-4">
+          <View className="flex-1">
+            <Text className="text-fg-strong font-semibold">Show when I'm typing</Text>
+            <Text className="text-muted-foreground text-sm">Turn off and you won't see others typing either.</Text>
+          </View>
+          <Switch
+            checked={preferences.shareTyping}
+            onCheckedChange={(shareTyping) => {
+              haptics.selection()
+              setPreferences({ shareTyping })
             }}
           />
         </View>
@@ -137,6 +143,17 @@ export default function Profile() {
       </Button>
       <Button variant="secondary" onPress={() => router.push('/security')}>
         <Text>{me.security.two_step_enabled ? 'Security · locked in' : 'Security · turn on 2-step'}</Text>
+      </Button>
+
+      <Button
+        variant="outline"
+        loading={signingOut}
+        onPress={() => {
+          setSigningOut(true)
+          void signOut()
+        }}
+      >
+        <Text>Sign out</Text>
       </Button>
 
       {__DEV__ ? (

@@ -5,6 +5,7 @@ namespace App\Domains\Messaging\Http\Controllers;
 use App\Domains\Messaging\Actions\SendMessage;
 use App\Domains\Messaging\Enums\MessageType;
 use App\Domains\Messaging\Enums\ParticipantState;
+use App\Domains\Messaging\Events\ConversationEvent;
 use App\Domains\Messaging\Http\Resources\MessageResource;
 use App\Domains\Messaging\Models\Conversation;
 use App\Domains\Messaging\Models\ConversationParticipant;
@@ -62,6 +63,7 @@ class MessageController extends Controller
         $media = $model->media;
         $model->forceFill(['body' => null, 'media_id' => null, 'deleted_at' => now()])->save();
         $media?->delete();
+        ConversationEvent::emit('message.deleted', $model->conversation_id, ['message_id' => $model->id]);
 
         return response()->noContent();
     }
@@ -71,13 +73,16 @@ class MessageController extends Controller
         $validated = $request->validate(['type' => ['required', Rule::enum(ReactionType::class)]]);
         $model = $this->visibleMessage($request, $message);
         $model->reactions()->updateOrCreate(['user_id' => $request->user()->id], ['type' => $validated['type']]);
+        ConversationEvent::emit('message.updated', $model->conversation_id, ['message_id' => $model->id]);
 
         return response()->noContent();
     }
 
     public function unreact(Request $request, string $message): Response
     {
-        $this->visibleMessage($request, $message)->reactions()->where('user_id', $request->user()->id)->delete();
+        $model = $this->visibleMessage($request, $message);
+        $model->reactions()->where('user_id', $request->user()->id)->delete();
+        ConversationEvent::emit('message.updated', $model->conversation_id, ['message_id' => $model->id]);
 
         return response()->noContent();
     }

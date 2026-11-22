@@ -14,11 +14,12 @@ import { useFeed } from '@/features/feed/api'
 import { useUnreadCount } from '@/features/notifications/api'
 import { BellButton, ChatButton } from '@/features/notifications/BellButton'
 import { useUnreadChats } from '@/features/messaging/api'
-import { PostCard, PostCardSkeleton } from '@/features/feed/PostCard'
+import { PostCard, PostGap, PostCardSkeleton } from '@/features/feed/PostCard'
 import type { FeedTab } from '@/features/feed/types'
 import { useImpressions } from '@/features/feed/useImpressions'
 import { errorMessage } from '@/lib/api'
 import { useSession } from '@/lib/session'
+import { usePullToRefresh } from '@/lib/usePullToRefresh'
 
 const TABS: { value: FeedTab; label: string }[] = [
   { value: 'for_you', label: 'For You' },
@@ -44,6 +45,7 @@ export default function Home() {
   const { me } = useSession()
   const [tab, setTab] = useState<FeedTab>('for_you')
   const feed = useFeed(tab)
+  const pull = usePullToRefresh(feed.refetch)
   const impressions = useImpressions(`feed:${tab}`)
   const unread = useUnreadCount()
   const chats = useUnreadChats()
@@ -57,10 +59,10 @@ export default function Home() {
         data={posts}
         keyExtractor={(post) => post.id}
         renderItem={({ item }) => <PostCard post={item} />}
-        ItemSeparatorComponent={() => <View className="bg-border mx-5 h-px opacity-60" />}
+        ItemSeparatorComponent={PostGap}
         onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && feed.fetchNextPage()}
         onEndReachedThreshold={0.6}
-        refreshControl={<RefreshControl refreshing={feed.isRefetching && !feed.isFetchingNextPage} onRefresh={() => void feed.refetch()} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={() => void pull.onRefresh()} />}
         contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: 120 }}
         onViewableItemsChanged={impressions.onViewableItemsChanged}
         viewabilityConfig={impressions.viewabilityConfig}

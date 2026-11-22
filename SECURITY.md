@@ -44,6 +44,8 @@ How the platform protects students, what is still open, and what must be true be
 - Sends are idempotent on a client id. Senders can delete for everyone, which also deletes the media.
 - Participants can report a message; moderators see that message only.
 - Not end-to-end encrypted in the MVP (see Known gaps).
+- Live updates (Reverb) carry ids only, never message content; clients refetch through the API. Private channels are authorised with the same bearer token: your own inbox channel, chats you're in, and typing only once every request is accepted and nobody is blocked.
+- Typing signals carry rhythm, rough draft length and voice loudness, never text or audio. Turning them off is reciprocal.
 
 ### Uploads
 
@@ -81,6 +83,7 @@ How the platform protects students, what is still open, and what must be true be
 - [ ] Scheduler running (orphan media, expired tokens, old activity) and a queue worker running, with a long enough timeout for video transcodes
 - [ ] `ffmpeg` and `ffprobe` installed on API and worker hosts (`FFMPEG_BINARY`, `FFPROBE_BINARY` if not on PATH)
 - [ ] Redis for cache, sessions and queues, not reachable from the internet
+- [ ] Reverb behind TLS (`wss://`) with its own `REVERB_APP_KEY` and `REVERB_APP_SECRET`, `allowed_origins` narrowed, and supervised like the queue worker
 - [ ] Database backups encrypted and restore-tested
 - [ ] Google and Apple client IDs set; Sign in with Apple configured for the bundle ID
 - [ ] Staff accounts created with `php artisan staff:create`; decide on `STAFF_MFA_REQUIRED`

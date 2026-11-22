@@ -1,9 +1,11 @@
 import type { Schemas } from '@afterhours/api-client'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import * as Crypto from 'expo-crypto'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { AppState } from 'react-native'
 import { api, expectOk, unwrap } from '@/lib/api'
+import { isRealtimeLive } from '@/lib/realtime'
+import { usePrivateChannel } from '@/features/realtime/useChannel'
 import { useSession } from '@/lib/session'
 
 export type Conversation = Schemas['Conversation']
@@ -25,7 +27,7 @@ export function useInbox(state: 'active' | 'requested') {
     queryFn: ({ pageParam }) => unwrap(api.GET('/conversations', { params: { query: { state, cursor: pageParam } } })),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.meta.next_cursor ?? undefined,
-    refetchInterval: 15_000,
+    refetchInterval: () => (isRealtimeLive() ? false : 15_000),
   })
 }
 
@@ -35,7 +37,7 @@ export function useUnreadChats() {
     queryKey: chatKeys.unread,
     queryFn: () => unwrap(api.GET('/conversations/unread')).then((r) => r.data),
     enabled: status === 'signed-in',
-    refetchInterval: 20_000,
+    refetchInterval: () => (isRealtimeLive() ? false : 20_000),
   })
 }
 
@@ -52,8 +54,11 @@ export function useStartChat() {
   })
 }
 
-/** Newest first. While open and in the foreground, polls for new messages and prepends them. */
-export function useMessages(id: string) {
+/**
+ * Newest first. Live events pull new messages the moment they're sent; polling
+ * only runs while the live connection is down.
+ */
+export function useMessages(id: string, onEvent?: (name: 'message.created', payload: { sender_id: string }) => void) {
   const client = useQueryClient()
   const query = useInfiniteQuery({
     queryKey: chatKeys.messages(id),
@@ -63,21 +68,35 @@ export function useMessages(id: string) {
     getNextPageParam: (page) => page.meta?.next_cursor ?? undefined,
   })
 
-  useEffect(() => {
-    const tick = async () => {
-      if (AppState.currentState !== 'active') return
-      const data = client.getQueryData<InfiniteData<Page>>(chatKeys.messages(id))
-      const newest = data?.pages[0]?.data.find((m) => !m.pending)?.id
-      if (!newest) return
+  const fetchNew = async () => {
+    const data = client.getQueryData<InfiniteData<Page>>(chatKeys.messages(id))
+    const newest = data?.pages[0]?.data.find((m) => !m.pending)?.id
+    if (!newest) return void client.invalidateQueries({ queryKey: chatKeys.messages(id) })
+    const fresh = await unwrap(
+      api.GET('/conversations/{conversation}/messages', { params: { path: { conversation: id }, query: { after: newest } } }),
+    ).catch(() => null)
+    if (fresh?.data.length) merge(client, id, [...fresh.data].reverse())
+  }
 
-      const fresh = await unwrap(
-        api.GET('/conversations/{conversation}/messages', { params: { path: { conversation: id }, query: { after: newest } } }),
-      ).catch(() => null)
-      if (fresh?.data.length) merge(client, id, [...fresh.data].reverse())
-    }
-    const timer = setInterval(tick, POLL_MS)
+  usePrivateChannel(`conversations.${id}`, {
+    'message.created': (payload) => {
+      onEvent?.('message.created', payload)
+      void fetchNew()
+    },
+    'message.updated': () => client.invalidateQueries({ queryKey: chatKeys.messages(id) }),
+    'message.deleted': () => client.invalidateQueries({ queryKey: chatKeys.messages(id) }),
+    'conversation.read': () => client.invalidateQueries({ queryKey: chatKeys.conversation(id) }),
+    'conversation.updated': () => client.invalidateQueries({ queryKey: chatKeys.conversation(id) }),
+  })
+
+  const fetchNewRef = useRef(fetchNew)
+  fetchNewRef.current = fetchNew
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active' && !isRealtimeLive()) void fetchNewRef.current()
+    }, POLL_MS)
     return () => clearInterval(timer)
-  }, [client, id])
+  }, [])
 
   return query
 }

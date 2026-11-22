@@ -9,6 +9,7 @@ import { X } from '@/components/icons'
 import { Loader } from '@/components/Loader'
 import { Screen } from '@/components/Screen'
 import { Input } from '@/components/ui/input'
+import { Tap } from '@/components/Tap'
 import { Text } from '@/components/ui/text'
 import { Button } from '@/components/ui/button'
 import { INTERESTS } from '@/features/interests'
@@ -80,9 +81,9 @@ export default function EditProfile() {
   return (
     <Screen>
       <View className="-ml-2 flex-row items-center justify-between">
-        <Pressable accessibilityLabel="Close" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
+        <Tap accessibilityLabel="Close" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
           <CloseIcon size={24} className="text-fg" />
-        </Pressable>
+        </Tap>
         <Text className="text-fg-strong text-lg font-bold">Edit profile</Text>
         <Button size="sm" disabled={!dirty || !valid} loading={update.isPending} onPress={save}>
           <Text>Save</Text>

@@ -7,6 +7,7 @@ import { X } from '@/components/icons'
 import { Skeleton } from '@/components/Loader'
 import { Screen } from '@/components/Screen'
 import { Switch } from '@/components/ui/switch'
+import { Tap } from '@/components/Tap'
 import { Text } from '@/components/ui/text'
 import { useNotificationSettings, useUpdateNotificationSettings } from '@/features/notifications/api'
 import { haptics } from '@/lib/haptics'
@@ -38,9 +39,9 @@ export default function NotificationSettingsScreen() {
   return (
     <Screen>
       <View className="-ml-2 flex-row items-center gap-1">
-        <Pressable accessibilityLabel="Close" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
+        <Tap accessibilityLabel="Close" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
           <CloseIcon size={24} className="text-fg" />
-        </Pressable>
+        </Tap>
         <Text className="text-fg-strong text-lg font-bold">Notifications</Text>
       </View>
 

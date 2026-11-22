@@ -18,6 +18,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { useUniwind } from 'uniwind'
 import { AppLockProvider } from '@/features/applock/AppLockProvider'
 import { PushBridge } from '@/features/notifications/PushBridge'
+import { RealtimeBridge } from '@/features/realtime/RealtimeBridge'
 import { SessionProvider, useSession } from '@/lib/session'
 
 SplashScreen.preventAutoHideAsync()
@@ -43,6 +44,7 @@ export default function RootLayout() {
           <AppLockProvider>
             <Navigator />
             <PushBridge />
+            <RealtimeBridge />
           </AppLockProvider>
         </SessionProvider>
       </QueryClientProvider>

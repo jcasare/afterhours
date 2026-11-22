@@ -6,6 +6,7 @@ use App\Domains\Media\MediaPurpose;
 use App\Domains\Messaging\Enums\ConversationType;
 use App\Domains\Messaging\Enums\MessageType;
 use App\Domains\Messaging\Enums\ParticipantState;
+use App\Domains\Messaging\Events\ConversationEvent;
 use App\Domains\Messaging\Jobs\SendMessagePush;
 use App\Domains\Messaging\MessagingRules;
 use App\Domains\Messaging\Models\Conversation;
@@ -48,6 +49,7 @@ final class SendMessage
         });
 
         SendMessagePush::dispatch($message->id)->afterCommit();
+        ConversationEvent::emit('message.created', $conversation->id, ['message_id' => $message->id, 'sender_id' => $sender->id]);
 
         return $message;
     }

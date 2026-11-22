@@ -13,6 +13,7 @@ import { Sheet } from '@/components/Sheet'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Tap } from '@/components/Tap'
 import { Text } from '@/components/ui/text'
 import { AppLockSettingsSection } from '@/features/applock/AppLockSettings'
 import { useDevCodeAutofill } from '@/features/auth/useDevCodeAutofill'
@@ -45,9 +46,9 @@ export default function Security() {
   return (
     <Screen>
       <View className="-ml-2 flex-row items-center gap-1">
-        <Pressable accessibilityLabel="Close" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
+        <Tap accessibilityLabel="Close" hitSlop={12} onPress={() => router.back()} className="size-11 items-center justify-center">
           <CloseIcon size={24} className="text-fg" />
-        </Pressable>
+        </Tap>
         <Text className="text-fg-strong text-lg font-bold">Security</Text>
       </View>
 

@@ -11,6 +11,8 @@ export function setApiToken(next: string | null) {
   token = next
 }
 
+export const getApiToken = () => token
+
 // A request to an unreachable host can hang for over a minute without this.
 function fetchWithTimeout(request: Request): Promise<Response> {
   const controller = new AbortController()

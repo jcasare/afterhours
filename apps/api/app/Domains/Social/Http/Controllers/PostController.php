@@ -4,7 +4,9 @@ namespace App\Domains\Social\Http\Controllers;
 
 use App\Domains\Social\Actions\CreatePost;
 use App\Domains\Social\Enums\PostAudience;
+use App\Domains\Shared\Realtime;
 use App\Domains\Social\Enums\PostType;
+use App\Domains\Social\Events\PostRemoved;
 use App\Domains\Social\Http\Requests\StorePostRequest;
 use App\Domains\Social\Http\Resources\PostResource;
 use App\Domains\Social\Models\Post;
@@ -42,6 +44,7 @@ class PostController extends Controller
     {
         $this->authorize('delete', $post);
         $post->delete();
+        Realtime::emit(new PostRemoved($post->id));
 
         return response()->noContent();
     }

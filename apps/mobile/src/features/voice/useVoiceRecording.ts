@@ -4,9 +4,15 @@ import { haptics } from '@/lib/haptics'
 
 export const MAX_VOICE_SECONDS = 30
 
+// Metering feeds the live waveform other people see while you record.
+const OPTIONS = { ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true }
+
+/** Recorder dB (about -60 quiet to 0 loud) as 0–1. */
+const toLevel = (db?: number) => (db === undefined ? 0 : Math.min(1, Math.max(0, (db + 60) / 60)))
+
 /** Records one voice note, stopping by itself at the cap. `stop` resolves to the file uri. */
 export function useVoiceRecording(maxSeconds = MAX_VOICE_SECONDS) {
-  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY)
+  const recorder = useAudioRecorder(OPTIONS)
   const state = useAudioRecorderState(recorder, 200)
   const [denied, setDenied] = useState(false)
 
@@ -40,7 +46,7 @@ export function useVoiceRecording(maxSeconds = MAX_VOICE_SECONDS) {
     if (state.isRecording && state.durationMillis >= maxSeconds * 1000) void stop().then(() => haptics.warning())
   }, [state.isRecording, state.durationMillis, maxSeconds, stop])
 
-  return { start, stop, cancel, recording: state.isRecording, durationMs: state.durationMillis, denied }
+  return { start, stop, cancel, recording: state.isRecording, durationMs: state.durationMillis, level: toLevel(state.metering), denied }
 }
 
 export const formatClock = (ms: number) => {
