@@ -16,7 +16,7 @@ class Media extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['purpose', 'disk', 'directory', 'width', 'height', 'size', 'variants'];
+    protected $fillable = ['purpose', 'kind', 'status', 'disk', 'directory', 'width', 'height', 'size', 'duration_ms', 'variants'];
 
     protected function casts(): array
     {
@@ -34,6 +34,16 @@ class Media extends Model
     public function posts(): BelongsToMany
     {
         return $this->belongsToMany(Post::class, 'post_media');
+    }
+
+    public function isVideo(): bool
+    {
+        return $this->kind === 'video';
+    }
+
+    public function isReady(): bool
+    {
+        return $this->status === 'ready';
     }
 
     public function url(string $variant = 'medium'): ?string

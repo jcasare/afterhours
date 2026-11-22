@@ -7,6 +7,7 @@ use App\Domains\Identity\Contracts\SmsSender;
 use App\Domains\Identity\Federation\JwksProviderTokenVerifier;
 use App\Domains\Identity\Sms\LogSmsSender;
 use App\Domains\Identity\Support\PhoneNumber;
+use App\Domains\Messaging\Models\Message;
 use App\Domains\Social\Models\Comment;
 use App\Domains\Social\Models\Post;
 use App\Models\PersonalAccessToken;
@@ -71,6 +72,7 @@ class AppServiceProvider extends ServiceProvider
             'user' => User::class,
             'post' => Post::class,
             'comment' => Comment::class,
+            'message' => Message::class,
         ]);
 
         // Locally, devices reach the API by LAN IP or 10.0.2.2, so media URLs follow the host they called.
@@ -90,6 +92,8 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('posting', fn (Request $request) => Limit::perHour(20)->by($request->user()?->id));
         RateLimiter::for('commenting', fn (Request $request) => Limit::perHour(120)->by($request->user()?->id));
+        RateLimiter::for('messaging', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id));
+        RateLimiter::for('conversations', fn (Request $request) => Limit::perHour(30)->by($request->user()?->id));
         RateLimiter::for('signals', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id));
 
         RateLimiter::for('lookups', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));

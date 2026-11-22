@@ -3,6 +3,8 @@
 use App\Domains\Campus\Http\Controllers\CampusController;
 use App\Domains\Campus\Http\Controllers\MyCampusController;
 use App\Domains\Media\Http\Controllers\MediaController;
+use App\Domains\Messaging\Http\Controllers\ConversationController;
+use App\Domains\Messaging\Http\Controllers\MessageController;
 use App\Domains\Notifications\Http\Controllers\ActivityController;
 use App\Domains\Notifications\Http\Controllers\NotificationSettingsController;
 use App\Domains\Notifications\Http\Controllers\PushTokenController;
@@ -71,6 +73,21 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('users/{username}/follow', [FollowController::class, 'destroy'])->name('users.unfollow');
     Route::put('users/{username}/block', [BlockController::class, 'store'])->name('users.block');
     Route::delete('users/{username}/block', [BlockController::class, 'destroy'])->name('users.unblock');
+
+    Route::get('conversations', [ConversationController::class, 'index'])->name('conversations.index');
+    Route::get('conversations/unread', [ConversationController::class, 'unread'])->name('conversations.unread');
+    Route::post('conversations', [ConversationController::class, 'store'])->middleware('throttle:conversations')->name('conversations.store');
+    Route::post('conversations/groups', [ConversationController::class, 'storeGroup'])->middleware('throttle:conversations')->name('conversations.groups');
+    Route::get('conversations/{conversation}', [ConversationController::class, 'show'])->name('conversations.show');
+    Route::patch('conversations/{conversation}', [ConversationController::class, 'update'])->name('conversations.update');
+    Route::delete('conversations/{conversation}', [ConversationController::class, 'destroy'])->name('conversations.destroy');
+    Route::post('conversations/{conversation}/accept', [ConversationController::class, 'accept'])->name('conversations.accept');
+    Route::post('conversations/{conversation}/read', [ConversationController::class, 'read'])->name('conversations.read');
+    Route::get('conversations/{conversation}/messages', [MessageController::class, 'index'])->name('messages.index');
+    Route::post('conversations/{conversation}/messages', [MessageController::class, 'store'])->middleware('throttle:messaging')->name('messages.store');
+    Route::delete('messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
+    Route::put('messages/{message}/reaction', [MessageController::class, 'react'])->name('messages.react');
+    Route::delete('messages/{message}/reaction', [MessageController::class, 'unreact'])->name('messages.unreact');
 
     Route::post('reports', [ReportController::class, 'store'])->middleware('throttle:commenting')->name('reports.store');
     Route::post('interactions', [InteractionController::class, 'store'])->middleware('throttle:signals')->name('interactions.store');

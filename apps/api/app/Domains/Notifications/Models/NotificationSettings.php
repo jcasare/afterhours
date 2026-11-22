@@ -12,13 +12,14 @@ class NotificationSettings extends Model
 
     protected $keyType = 'string';
 
-    protected $fillable = ['push_reactions', 'push_comments', 'push_replies', 'push_follows', 'quiet_hours', 'quiet_start', 'quiet_end'];
+    protected $fillable = ['push_reactions', 'push_comments', 'push_replies', 'push_follows', 'push_messages', 'quiet_hours', 'quiet_start', 'quiet_end'];
 
     protected $attributes = [
         'push_reactions' => true,
         'push_comments' => true,
         'push_replies' => true,
         'push_follows' => true,
+        'push_messages' => true,
         'quiet_hours' => true,
         'quiet_start' => 22,
         'quiet_end' => 7,
@@ -31,6 +32,7 @@ class NotificationSettings extends Model
             'push_comments' => 'boolean',
             'push_replies' => 'boolean',
             'push_follows' => 'boolean',
+            'push_messages' => 'boolean',
             'quiet_hours' => 'boolean',
             'quiet_start' => 'integer',
             'quiet_end' => 'integer',

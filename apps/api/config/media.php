@@ -16,7 +16,17 @@ return [
     'variants' => [
         'post' => ['full' => 2048, 'medium' => 1080, 'thumb' => 360],
         'avatar' => ['full' => 512, 'medium' => 256, 'thumb' => 96],
+        'message' => ['full' => 2048, 'medium' => 1080, 'thumb' => 360],
     ],
 
     'webp_quality' => 80,
+
+    // Short clips in messages. Servers need ffmpeg installed (see SECURITY.md checklist).
+    'video' => [
+        'max_seconds' => 30,
+        'max_upload_kb' => (int) env('MEDIA_MAX_VIDEO_KB', 51200),
+        'max_edge' => 720,
+        'ffmpeg' => env('FFMPEG_BINARY', 'ffmpeg'),
+        'ffprobe' => env('FFPROBE_BINARY', 'ffprobe'),
+    ],
 ];

@@ -6,6 +6,7 @@ const slug = process.env.APP_SLUG ?? 'afterhours'
 const config: ExpoConfig = {
   name,
   slug,
+  owner: process.env.EXPO_OWNER,
   scheme: slug,
   version: '1.0.0',
   orientation: 'portrait',

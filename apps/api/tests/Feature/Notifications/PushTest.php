@@ -50,14 +50,17 @@ it('sends to every device with a token and forgets unregistered tokens', functio
         'actor_ids' => [$actor->id], 'actors_count' => 1,
     ]);
 
-    Http::fake(['exp.host/*' => Http::response(['data' => [
-        ['status' => 'ok', 'id' => '1'],
-        ['status' => 'error', 'details' => ['error' => 'DeviceNotRegistered']],
-    ]])]);
+    // Expo answers one ticket per message, in order. Fail whichever message carries the dead token.
+    Http::fake(['exp.host/*' => fn ($request) => Http::response(['data' => collect($request->data())->map(
+        fn ($m) => $m['to'] === 'ExponentPushToken[dead]'
+            ? ['status' => 'error', 'details' => ['error' => 'DeviceNotRegistered']]
+            : ['status' => 'ok', 'id' => '1'],
+    )->all()])]);
 
     (new SendActivityPush($item->id))->handle(app(App\Domains\Notifications\Push\ExpoPush::class));
 
-    Http::assertSent(fn ($r) => $r[0]['body'] === "{$actor->display_name} started following you"
+    Http::assertSent(fn ($r) => count($r->data()) === 2
+        && $r[0]['body'] === "{$actor->display_name} started following you"
         && $r[0]['data']['url'] === "/u/{$actor->username}"
         && $r[0]['badge'] === 1);
     expect($live->refresh()->push_token)->toBe('ExponentPushToken[live]')

@@ -10,14 +10,30 @@ class MediaResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        if ($this->isVideo()) {
+            return [
+                'id' => $this->id,
+                'kind' => 'video',
+                'status' => $this->status,
+                'url' => $this->isReady() ? $this->url('video') : null,
+                'full_url' => $this->isReady() ? $this->url('video') : null,
+                'thumb_url' => $this->url('poster'),
+                'width' => $this->width,
+                'height' => $this->height,
+                'duration_ms' => $this->duration_ms,
+            ];
+        }
+
         return [
             'id' => $this->id,
             'kind' => 'image',
+            'status' => 'ready',
             'url' => $this->url('medium'),
             'full_url' => $this->url('full'),
             'thumb_url' => $this->url('thumb'),
             'width' => $this->width,
             'height' => $this->height,
+            'duration_ms' => null,
         ];
     }
 }
