@@ -62,6 +62,12 @@ Known gaps:
 - Web login pages and Sanctum SPA cookies not started. Avatar upload and admin audit log pending.
 - Not yet run on a device or emulator.
 
+## 2026-11-23 · Timetable and calendar planned (branch `docs/timetable-calendar`)
+
+- New spec [docs/features/timetable-calendar.md](docs/features/timetable-calendar.md): personal timetable with one-off changes, copy a coursemate's timetable by link or QR, academic calendar, exams and deadlines, Today and Week agenda, reminders, ICS subscription, next-class widget and leave-now bus ETAs, opt-in "free together".
+- Backlog 3.C1 to 3.C9 (ships with the Phase 3 release), Academics domain, ERD, navigation (Home "Now and next", Calendar from the Home header, Filament Academics), permissions, retention playbook and PLAN.md amended.
+- Open: KNUST Registry timetable data, venue codes, launch semester academic calendar.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).

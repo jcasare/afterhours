@@ -99,6 +99,31 @@ erDiagram
 | transit_alerts | id, campus_id, route_id (nullable), stop_id (nullable), effect, header, body, starts_at, ends_at | `effect`: delay, detour, suspended, info |
 | transit_stop_subscriptions | user_id, stop_id, route_id, notify_minutes_before, days, window_start, window_end | "Tell me when it's 3 min away" |
 
+## Academics (timetable and calendar)
+
+Full spec in [features/timetable-calendar.md](features/timetable-calendar.md).
+
+```mermaid
+erDiagram
+  campuses ||--o{ semesters : has
+  semesters ||--o{ academic_dates : contains
+  campuses ||--o{ venues : has
+  transit_stops ||--o{ venues : "nearest stop"
+  campuses ||--o{ courses : catalogues
+  users ||--o{ enrolments : takes
+  courses ||--o{ enrolments : in
+  semesters ||--o{ enrolments : for
+  enrolments ||--o{ class_sessions : meets
+  venues ||--o{ class_sessions : hosts
+  class_sessions ||--o{ session_exceptions : changes
+  enrolments ||--o{ exams : sits
+  users ||--o{ deadlines : tracks
+  users ||--o{ timetable_shares : shares
+  users ||--o{ calendar_feeds : subscribes
+```
+
+Recurring sessions are expanded on read for the requested range, not stored per occurrence.
+
 ## Commerce and payments (Phase 5)
 
 | Table | Notes |

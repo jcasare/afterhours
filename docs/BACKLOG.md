@@ -52,6 +52,21 @@ Expo builds (Android first), public Nuxt club/event pages with OG previews, deep
 | 3.T2 | Timetables in app | Bus tab shows routes, stops and scheduled next departures. Cached offline. |
 | 3.T3 | Service alerts | Staff publish alerts. Shown as a banner and sent as push to stop subscribers. |
 
+### Timetable and calendar (ships with the Phase 3 release)
+
+Spec: [features/timetable-calendar.md](features/timetable-calendar.md).
+
+| # | Story | Acceptance criteria |
+| --- | --- | --- |
+| 3.C1 | Semesters, academic dates and venues | Staff manage semesters, academic dates and venues in Filament. Venues have map pins and an optional nearest bus stop. |
+| 3.C2 | Personal timetable | Add courses (catalogue suggestions by code) and weekly sessions with venue and kind. Sessions stop at the end of teaching weeks. Works offline. |
+| 3.C3 | Session changes | Cancel or move a single session without editing the weekly pattern. |
+| 3.C4 | Today and Week agenda | Classes, academic dates and RSVP'd events in one view. "Now and next" card on Home with a countdown. |
+| 3.C5 | Copy a coursemate's timetable | Share link and QR code import every course and session in one tap. Links expire and can be revoked. |
+| 3.C6 | Reminders | Class reminders (default 15 min, per-course off switch, quiet hours). Exam reminders the day before and an hour before. |
+| 3.C7 | Exams and deadlines | Exam entries with venue, seat and countdown. Personal deadlines linked to a course. |
+| 3.C8 | Calendar subscription | Private, resettable ICS feed for Google Calendar and Apple Calendar. |
+
 ## Phase 3b: Live bus tracking
 
 | # | Story | Acceptance criteria |
@@ -62,6 +77,7 @@ Expo builds (Android first), public Nuxt club/event pages with OG previews, deep
 | 3.T7 | ETAs + "notify me" | Next-arrival ETA per stop, push when a bus is N minutes away within the user's time window. |
 | 3.T8 | Occupancy | Driver taps Seats / Standing / Full, shown on bus and stop cards. |
 | 3.T10 | Bus widget + live ETA notification | Android home-screen widget for a saved stop. Android 16 progress-style Live Update and iOS Live Activity while a watched bus approaches. |
+| 3.C9 | Leave-now reminders + next-class widget | Class reminders include the next shuttle ETA when the venue has a nearest stop. Home-screen "next class" widget. |
 | 3.T9 | GTFS export | Public GTFS zip + GTFS-Realtime feed, validated with the MobilityData validator. |
 
 ## Phase 4: Events
@@ -70,13 +86,14 @@ Event publishing for approved clubs, free RSVP, Paystack ticketing with webhook 
 
 ## Later
 
-Semester Wrapped, class timetable, exam countdowns, academic calendar, hall announcements, lost and found, student marketplace.
+Semester Wrapped, official timetable import from the Registry, screenshot timetable import, opt-in "free together" with friends, classmates in the same course, hall announcements, lost and found, student marketplace.
 
 ## Open questions
 
 - Confirm the KNUST student email domain and whether every student has access to it.
 - Confirm Paystack merchant onboarding for ticket sales and the platform's commission model.
 - Moderation staffing: who handles reports and in what response time.
+- KNUST Registry: are lecture and exam timetables published digitally, and can they be shared? Official venue names and codes, and the launch semester's academic calendar.
 - KNUST Transport Unit and shuttle operators: partnership, official routes and stops, driver participation, who supplies driver phones.
 - Brand name and domain (kept env-driven until confirmed).
 - Legal review of Ghana Data Protection Act obligations before launch.

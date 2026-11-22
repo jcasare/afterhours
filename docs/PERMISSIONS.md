@@ -26,7 +26,11 @@ Roles: **Guest** (no account), **Student** (verified campus member), **Club Mod*
 | Reveal anonymous author | | | | | safety staff only, audit-logged |
 | View orders | | own | | | commerce staff |
 | Manage campuses, products, Daily Drops | | | | | ✓ |
-| View bus map, timetables, alerts | ✓ (public) | ✓ | ✓ | ✓ | ✓ |
+| View own timetable, exams, deadlines | | own only | own only | own only | support only, audit-logged |
+| Share timetable copy link | | ✓ | ✓ | ✓ | |
+| See a friend's free/busy | | mutual consent | mutual consent | mutual consent | |
+| Manage semesters, academic dates, venues, course catalogue | | suggest catalogue entries | | | ✓ |
+| View bus map, bus timetables, alerts | ✓ (public) | ✓ | ✓ | ✓ | ✓ |
 | Subscribe to stop arrival alerts | | ✓ | ✓ | ✓ | ✓ |
 | Start shift / send positions | | | | | drivers only (`driver` role) |
 | Manage routes, stops, vehicles, alerts | | | | | transit staff |

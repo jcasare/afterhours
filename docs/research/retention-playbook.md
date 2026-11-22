@@ -41,6 +41,8 @@ Utility gets them in daily   →   Social gives them a reason to stay   →   Id
 
 ### Phase 3: utility hooks
 
+- **Timetable and calendar.** "Now and next" on Home, class reminders with venue, copy a coursemate's timetable by link or QR, exam countdowns. See [timetable-calendar.md](../features/timetable-calendar.md).
+- **Leave-now reminders.** Class reminder plus next shuttle ETA when the venue is near a stop.
 - **Bus widget** on the Android home screen: next bus at your saved stop.
 - **Live bus notification.** Android 16 progress-style Live Update and iOS Live Activity: "Unity Hall loop · 3 min".
 - **Shareable everything.** Club, event and Drop links render rich previews on WhatsApp and open the app or the web page.
@@ -53,7 +55,7 @@ Utility gets them in daily   →   Social gives them a reason to stay   →   Id
 ### Later
 
 - **Semester Wrapped.** Clubs joined, events attended, bus rides taken, top Drops answered. Shareable cards at semester end.
-- **Campus utilities.** Class timetable, exam countdowns, academic calendar, hall announcements, lost and found, student marketplace.
+- **Campus utilities.** Opt-in "free together" with friends, hall announcements, lost and found, student marketplace.
 
 ## Design patterns we adopt
 

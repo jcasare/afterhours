@@ -58,6 +58,7 @@ flowchart LR
 | Payments | payment intents, provider transactions, webhooks, refunds |
 | Notifications | device tokens, notification preferences, delivery |
 | Moderation | reports, moderation actions, appeals, anonymous author audit |
+| Academics | semesters, academic dates, venues, course catalogue, enrolments, class sessions and exceptions, exams, deadlines, timetable shares, ICS feeds. See [timetable-calendar.md](features/timetable-calendar.md) |
 | Transit | routes, stops, shapes, calendars, trips, vehicles, shifts, positions, alerts, stop subscriptions, ETA |
 | Ranking | interaction events, affinities, candidate generation, feed ranking, churn risk, experiments. See [recommendation-engine.md](research/recommendation-engine.md) |
 
@@ -69,6 +70,7 @@ Cross-domain calls go through Actions or domain events, never through another do
 - **Anonymous posts.** `posts.author_id` is null for anonymous posts. The real author is stored in `anonymous_post_authors`, readable only through a gated Filament action that writes an audit log entry.
 - **Notification copy.** Order notifications use neutral wording ("Your order is ready for pickup") with no product names.
 - **Location.** Students are never tracked. Driver positions exist only inside a shift, are published against the vehicle (not the driver's name), and are deleted after 30 days.
+- **Timetables.** Owner-only by default. Share links copy sessions and never grant live access. "Free together" needs consent both ways and shows busy blocks only.
 - **Student IDs** are never stored. Verification uses university email domains (KNUST: `st.knust.edu.gh`, to be confirmed).
 
 ## Mobile performance rules

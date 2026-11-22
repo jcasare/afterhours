@@ -250,3 +250,6 @@ Shared DTCG design tokens feed Nuxt UI (web), React Native Reusables on Uniwind 
 
 2026-11-22 · Retention and ranking
 Retention through value: utility (bus, timetable, events) brings students in daily, social (Daily Drop, clubs, friends going) keeps them, identity moments (Semester Wrapped, shareable cards) spread the app. Feed ranking optimises meaningful actions, not time spent, with explainable recommendations and churn win-back nudges. Details: docs/research/retention-playbook.md and docs/research/recommendation-engine.md.
+
+2026-11-23 · Timetable and calendar
+Add a student timetable and calendar as a core utility module shipping with the Phase 3 release: personal weekly timetable with one-off changes, copy a coursemate's timetable by link or QR, campus academic calendar, exams and deadlines, a combined Today and Week agenda, class and exam reminders, a private ICS subscription, and a next-class widget with leave-now bus ETAs once live tracking exists. Private by default. Details: docs/features/timetable-calendar.md.

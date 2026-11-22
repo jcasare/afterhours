@@ -8,6 +8,9 @@ Bottom tabs: **Home · Discover · Bus · Clubs · Profile**. Create is a floati
 Onboarding
   Welcome → Sign up (email) → Verify campus email → Username + avatar → Interests → Suggested clubs → Home
 Home
+  Now and next card (current or next class, countdown, venue, bus ETA) → Calendar
+  Header: Calendar icon → Calendar [Today | Week] → Session detail (venue on map, change or cancel this week)
+  Calendar → Add course → Sessions · Copy a coursemate's timetable (link or QR) · Exams · Deadlines · Calendar subscription
   Feed [For You | Following | My Campus] → Post detail → Comments
   Daily Drop card → Respond (public / anonymous) → Results
   Header: Notifications, Messages → Conversation
@@ -53,4 +56,4 @@ Sign in (driver account) → Pick vehicle + route → Start shift (foreground tr
 
 ## Admin (Filament, /admin)
 
-Campuses · Users · Clubs (review queue) · Reports queue · Daily Drops · Events · Transit [Routes, Stops, Timetables, Vehicles, Drivers, Live board, Alerts] · Products · Orders · Payments · Audit log
+Campuses · Users · Academics [Semesters, Academic dates, Venues, Course catalogue] · Clubs (review queue) · Reports queue · Daily Drops · Events · Transit [Routes, Stops, Timetables, Vehicles, Drivers, Live board, Alerts] · Products · Orders · Payments · Audit log
