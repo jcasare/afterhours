@@ -88,6 +88,7 @@ function Navigator() {
           <Stack.Screen name="u/[username]/index" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="u/[username]/connections" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="edit-profile" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="security" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="design" />
         </Stack.Protected>
       </Stack>

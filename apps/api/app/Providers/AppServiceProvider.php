@@ -9,7 +9,9 @@ use App\Domains\Identity\Sms\LogSmsSender;
 use App\Domains\Identity\Support\PhoneNumber;
 use App\Domains\Social\Models\Comment;
 use App\Domains\Social\Models\Post;
+use App\Models\PersonalAccessToken;
 use App\Models\User;
+use Laravel\Sanctum\Sanctum;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
@@ -62,6 +64,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->refuseUnsafeProductionConfig();
+        Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
 
         // Stable names in morph columns (reports, interaction events, tokens) instead of class names.
         Relation::enforceMorphMap([

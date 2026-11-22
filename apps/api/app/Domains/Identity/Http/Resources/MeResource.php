@@ -28,6 +28,12 @@ class MeResource extends JsonResource
             'campus' => $membership ? new CampusResource($membership->campus) : null,
             'is_campus_verified' => $membership?->verified_at !== null,
             'needs_onboarding' => $this->needsOnboarding(),
+            'security' => [
+                'two_step_enabled' => $this->two_step_enabled_at !== null,
+                'backup_codes_remaining' => count($this->two_step_backup_codes ?? []),
+                'has_email' => $this->email_verified_at !== null,
+                'has_phone' => $this->phone_verified_at !== null,
+            ],
             'profile' => [
                 'bio' => $this->profile->bio,
                 'interests' => $this->profile->interests ?? [],

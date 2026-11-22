@@ -5,16 +5,14 @@ namespace App\Domains\Identity\Http\Controllers;
 use App\Domains\Identity\Actions\RequestSignInCode;
 use App\Domains\Identity\Actions\SignInWithCode;
 use App\Domains\Identity\Enums\CodeChannel;
-use App\Domains\Identity\Http\Controllers\Concerns\IssuesTokens;
 use App\Domains\Identity\Http\Requests\SignInCodeRequest;
 use App\Domains\Identity\Http\Requests\VerifySignInCodeRequest;
+use App\Domains\Identity\SessionIssuer;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 
 class SignInCodeController extends Controller
 {
-    use IssuesTokens;
-
     public function store(SignInCodeRequest $request, RequestSignInCode $requestCode): JsonResponse
     {
         $sent = $requestCode($request->channel(), $request->identifier());
@@ -29,10 +27,13 @@ class SignInCodeController extends Controller
         ], 202);
     }
 
-    public function verify(VerifySignInCodeRequest $request, SignInWithCode $signIn): JsonResponse
+    public function verify(VerifySignInCodeRequest $request, SignInWithCode $signIn, SessionIssuer $sessions): JsonResponse
     {
-        [$user, $isNew] = $signIn($request->channel(), $request->identifier(), $request->string('code')->value());
+        [$user, $isNew, $usedChannel] = $signIn($request->channel(), $request->identifier(), $request->string('code')->value());
 
-        return $this->tokenResponse($user, $isNew, $request->string('device_name')->value());
+        return $sessions->respond($user, $isNew, $usedChannel, [
+            'id' => $request->input('device_id'),
+            'name' => $request->string('device_name')->value(),
+        ]);
     }
 }

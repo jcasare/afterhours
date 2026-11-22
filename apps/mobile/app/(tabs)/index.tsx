@@ -5,6 +5,7 @@ import { RefreshControl, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Fab } from '@/components/Fab'
 import { Loader } from '@/components/Loader'
+import { SecurityNudge } from '@/components/SecurityNudge'
 import { Segmented } from '@/components/Segmented'
 import { VerifyCampusBanner } from '@/components/VerifyCampusBanner'
 import { Button } from '@/components/ui/button'
@@ -69,6 +70,7 @@ export default function Home() {
               </Text>
             </View>
             <VerifyCampusBanner />
+            <SecurityNudge />
             <Segmented options={TABS} value={tab} onChange={setTab} />
           </View>
         }

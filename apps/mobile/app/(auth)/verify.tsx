@@ -11,9 +11,9 @@ import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { api, errorMessage, unwrap } from '@/lib/api'
-import { deviceName } from '@/lib/device'
+import { deviceId, deviceName } from '@/lib/device'
 import { haptics } from '@/lib/haptics'
-import { useSession } from '@/lib/session'
+import { useCompleteSignIn } from '@/features/auth/useCompleteSignIn'
 
 const RESEND_AFTER = 60
 
@@ -26,7 +26,7 @@ export default function Verify() {
   }>()
   const { channel, identifier, sentTo } = params
   const [devCode, setDevCode] = useState(params.devCode)
-  const { signIn } = useSession()
+  const complete = useCompleteSignIn()
   const [code, setCode] = useState('')
   const [wait, setWait] = useState(RESEND_AFTER)
 
@@ -37,12 +37,13 @@ export default function Verify() {
   }, [wait])
 
   const verify = useMutation({
-    mutationFn: (value: string) =>
-      unwrap(api.POST('/auth/code/verify', { body: { channel, identifier, code: value, device_name: deviceName } })),
-    onSuccess: async ({ data }) => {
-      haptics.success()
-      await signIn(data.token, data.user)
-    },
+    mutationFn: async (value: string) =>
+      unwrap(
+        api.POST('/auth/code/verify', {
+          body: { channel, identifier, code: value, device_name: deviceName, device_id: await deviceId() },
+        }),
+      ),
+    onSuccess: ({ data }) => complete(data),
     onError: () => {
       haptics.warning()
       setCode('')

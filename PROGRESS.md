@@ -97,6 +97,16 @@ Known gaps:
 - New spec [docs/features/study-hub.md](docs/features/study-hub.md): programmes and curricula, course pages, past questions bank with review and takedowns, course tips (never lecturer ratings), discussion, study groups, resources, course reps, mentors later.
 - Backlog 3.S1 to 3.S9 with the Phase 3 release. ERD, architecture, navigation, permissions, retention playbook and PLAN.md amended.
 
+## 2026-11-23 · Security hardening (branches `fix/security-hardening`, `feature/two-step`)
+
+- Suspensions enforced per request; suspended content hidden everywhere. SMS limited to allowed countries; normalised per-destination limits; global API limit; 180-day tokens pruned daily.
+- Uploads: decompression-bomb guard, orphan pruning. Production refuses to boot with unsafe config. CORS restricted, security headers, no-store API responses.
+- Staff 2-step: opt-in authenticator app with snoozable banner, enforceable with `STAFF_MFA_REQUIRED`, off locally.
+- Student 2-step: recovery contacts, opt-in second step on untrusted devices (other contact's code or backup code), trusted devices, device list with remote sign-out, new-device emails, snoozable SIM-swap nudge, Security screen.
+- Account deletion in the app with counts corrected. Photo uploads fixed for Expo's fetch. Sign-out clears image cache; release builds require HTTPS.
+- [SECURITY.md](SECURITY.md): threat model, controls, known gaps, production checklist.
+- Verified: 108 Pest tests, 64 token tests, type-check across packages, Android bundle.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).

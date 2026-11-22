@@ -80,6 +80,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/two-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Second step after a sign-in returned 202 with a challenge */
+        post: operations["completeTwoStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/two-step/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resendTwoStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/logout": {
         parameters: {
             query?: never;
@@ -138,10 +171,139 @@ export interface paths {
         get: operations["getMe"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** @description Permanent. The user confirms by typing their username. */
+        delete: operations["deleteAccount"];
         options?: never;
         head?: never;
         patch: operations["updateMe"];
+        trace?: never;
+    };
+    "/me/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/contacts/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifyContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/contacts/{channel}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["removeContact"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/two-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["enableTwoStep"];
+        delete: operations["disableTwoStep"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/two-step/backup-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["regenerateBackupCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/two-step/disable-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendDisableTwoStepCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listDevices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/devices/{device}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["signOutDevice"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/me/campus": {
@@ -468,6 +630,19 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        ContactRequest: {
+            /** @enum {string} */
+            channel: "email" | "phone";
+            identifier: string;
+        };
+        Device: {
+            id: number;
+            name: string;
+            trusted: boolean;
+            /** Format: date-time */
+            last_seen_at: string | null;
+            is_current: boolean;
+        };
         /** @description The code itself, only in local development with AUTH_EXPOSE_CODES. Always null elsewhere. */
         DevCode: string | null;
         /** @enum {string} */
@@ -482,6 +657,8 @@ export interface components {
             identifier: string;
             code: string;
             device_name: string;
+            /** @description Random id generated once per install */
+            device_id?: string;
         };
         /** @enum {string} */
         Interest: "technology" | "entrepreneurship" | "music" | "entertainment" | "fashion" | "gaming" | "sports" | "fitness" | "photography" | "career" | "volunteering" | "academics";
@@ -514,6 +691,12 @@ export interface components {
             campus: components["schemas"]["Campus"] | null;
             is_campus_verified: boolean;
             needs_onboarding: boolean;
+            security: {
+                two_step_enabled: boolean;
+                backup_codes_remaining: number;
+                has_email: boolean;
+                has_phone: boolean;
+            };
             profile: {
                 bio: string | null;
                 interests: components["schemas"]["Interest"][];
@@ -648,6 +831,23 @@ export interface components {
         };
     };
     responses: {
+        /** @description 2-step is on and this device is not trusted. Complete with /auth/two-step. */
+        TwoStepRequired: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: {
+                        two_step: {
+                            challenge: string;
+                            sent_to: string;
+                            dev_code: components["schemas"]["DevCode"];
+                        };
+                    };
+                };
+            };
+        };
         /** @description Signed in. 201 when the account was just created. */
         AuthSession: {
             headers: {
@@ -848,6 +1048,7 @@ export interface operations {
         responses: {
             200: components["responses"]["AuthSession"];
             201: components["responses"]["AuthSession"];
+            202: components["responses"]["TwoStepRequired"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["ValidationError"];
         };
@@ -866,6 +1067,7 @@ export interface operations {
                 "application/json": {
                     id_token: string;
                     device_name: string;
+                    device_id?: string;
                     /** @description Raw nonce; the token must carry its SHA-256 (Apple) */
                     nonce?: string;
                     /** @description Apple only shares the name on first sign-in */
@@ -876,8 +1078,63 @@ export interface operations {
         responses: {
             200: components["responses"]["AuthSession"];
             201: components["responses"]["AuthSession"];
+            202: components["responses"]["TwoStepRequired"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    completeTwoStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    challenge: string;
+                    code?: string;
+                    backup_code?: string;
+                    /** @default true */
+                    remember_device?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["AuthSession"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    resendTwoStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    challenge: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Code sent again */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            sent_to: string;
+                            dev_code: components["schemas"]["DevCode"];
+                        };
+                    };
+                };
+            };
         };
     };
     logout: {
@@ -964,6 +1221,31 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
         };
     };
+    deleteAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    confirm: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Account and content deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
     updateMe: {
         parameters: {
             query?: never;
@@ -979,6 +1261,207 @@ export interface operations {
         responses: {
             200: components["responses"]["Me"];
             422: components["responses"]["ValidationError"];
+        };
+    };
+    addContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactRequest"];
+            };
+        };
+        responses: {
+            /** @description Code sent to the new contact */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            sent_to: string;
+                            dev_code: components["schemas"]["DevCode"];
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    verifyContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactRequest"] & {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Me"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    removeContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel: "email" | "phone";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Me"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    enableTwoStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Enabled. Backup codes are shown once. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            backup_codes: string[];
+                            user: components["schemas"]["Me"];
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    disableTwoStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code?: string;
+                    backup_code?: string;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Me"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    regenerateBackupCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description New codes; old ones stop working */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            backup_codes: string[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    sendDisableTwoStepCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Code sent to the phone, or email if there is no phone */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            sent_to: string;
+                            dev_code: components["schemas"]["DevCode"];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    listDevices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Devices with an active session */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Device"][];
+                    };
+                };
+            };
+        };
+    };
+    signOutDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Signed out and forgotten */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     selectCampus: {

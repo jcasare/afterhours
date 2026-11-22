@@ -1,5 +1,6 @@
 import type { Schemas } from '@afterhours/api-client'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Image } from 'expo-image'
 import * as SecureStore from 'expo-secure-store'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
 import { api, setApiToken, unwrap } from './api'
@@ -38,6 +39,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   })
 
   const clear = useCallback(async () => {
+    await Promise.all([Image.clearDiskCache(), Image.clearMemoryCache()]).catch(() => undefined)
     await SecureStore.deleteItemAsync(TOKEN_KEY)
     setApiToken(null)
     setToken(null)

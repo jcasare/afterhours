@@ -1,10 +1,10 @@
 import * as SecureStore from 'expo-secure-store'
 import { useSyncExternalStore } from 'react'
 
-type Preferences = { lowData: boolean }
+type Preferences = { lowData: boolean; securityNudgeUntil: number }
 
 const KEY = 'preferences'
-let state: Preferences = { lowData: false }
+let state: Preferences = { lowData: false, securityNudgeUntil: 0 }
 const listeners = new Set<() => void>()
 
 SecureStore.getItemAsync(KEY).then((raw) => {

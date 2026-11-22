@@ -12,10 +12,14 @@ use App\Domains\Social\Http\Controllers\InteractionController;
 use App\Domains\Social\Http\Controllers\PostController;
 use App\Domains\Social\Http\Controllers\ReactionController;
 use App\Domains\Social\Http\Controllers\UserController;
+use App\Domains\Identity\Http\Controllers\ContactController;
+use App\Domains\Identity\Http\Controllers\DeviceController;
 use App\Domains\Identity\Http\Controllers\MeController;
 use App\Domains\Identity\Http\Controllers\ProviderSignInController;
 use App\Domains\Identity\Http\Controllers\SessionController;
 use App\Domains\Identity\Http\Controllers\SignInCodeController;
+use App\Domains\Identity\Http\Controllers\TwoStepChallengeController;
+use App\Domains\Identity\Http\Controllers\TwoStepSettingsController;
 use App\Domains\Identity\Http\Controllers\UsernameAvailabilityController;
 use App\Domains\Identity\Http\Controllers\UsernameSuggestionController;
 use App\Http\Controllers\Api\V1\MetaController;
@@ -31,6 +35,8 @@ Route::prefix('auth')->name('auth.')->group(function () {
         ->whereIn('provider', ['google', 'apple'])
         ->middleware('throttle:auth')
         ->name('provider');
+    Route::post('two-step', [TwoStepChallengeController::class, 'verify'])->middleware('throttle:auth')->name('two-step');
+    Route::post('two-step/resend', [TwoStepChallengeController::class, 'resend'])->middleware('throttle:auth-code')->name('two-step.resend');
     Route::post('logout', [SessionController::class, 'destroy'])->middleware('auth:sanctum')->name('logout');
 });
 
@@ -72,6 +78,18 @@ Route::middleware('auth:sanctum')->prefix('me')->name('me.')->group(function () 
     Route::patch('/', [MeController::class, 'update'])->name('update');
     Route::delete('/', [MeController::class, 'destroy'])->middleware('throttle:auth')->name('destroy');
     Route::put('campus', [MyCampusController::class, 'update'])->name('campus.update');
+
+    Route::post('contacts', [ContactController::class, 'store'])->middleware('throttle:auth-code')->name('contacts.store');
+    Route::post('contacts/verify', [ContactController::class, 'verify'])->middleware('throttle:auth')->name('contacts.verify');
+    Route::delete('contacts/{channel}', [ContactController::class, 'destroy'])->name('contacts.destroy');
+
+    Route::post('two-step', [TwoStepSettingsController::class, 'enable'])->name('two-step.enable');
+    Route::post('two-step/backup-codes', [TwoStepSettingsController::class, 'regenerate'])->middleware('throttle:auth')->name('two-step.codes');
+    Route::post('two-step/disable-code', [TwoStepSettingsController::class, 'sendDisableCode'])->middleware('throttle:auth-code')->name('two-step.disable-code');
+    Route::delete('two-step', [TwoStepSettingsController::class, 'disable'])->middleware('throttle:auth')->name('two-step.disable');
+
+    Route::get('devices', [DeviceController::class, 'index'])->name('devices.index');
+    Route::delete('devices/{device}', [DeviceController::class, 'destroy'])->whereNumber('device')->name('devices.destroy');
     Route::post('campus/email', [MyCampusController::class, 'requestEmailCode'])
         ->middleware('throttle:auth-code')
         ->name('campus.email');

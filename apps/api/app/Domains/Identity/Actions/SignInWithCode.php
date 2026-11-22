@@ -16,7 +16,7 @@ final class SignInWithCode
         private readonly FindOrCreateUser $findOrCreate,
     ) {}
 
-    /** @return array{0: User, 1: bool} */
+    /** @return array{0: User, 1: bool, 2: CodeChannel} user, whether new, and the channel the code actually went to */
     public function __invoke(CodeChannel $channel, string $identifier, string $code): array
     {
         $target = DeliveryTarget::for($channel, $identifier);
@@ -25,6 +25,8 @@ final class SignInWithCode
             throw ValidationException::withMessages(['code' => 'That code is wrong or has expired.']);
         }
 
-        return ($this->findOrCreate)($target->channel, $target->address);
+        [$user, $isNew] = ($this->findOrCreate)($target->channel, $target->address);
+
+        return [$user, $isNew, $target->channel];
     }
 }

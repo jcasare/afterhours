@@ -7,6 +7,7 @@ use App\Domains\Campus\Models\CampusMembership;
 use App\Domains\Identity\Enums\Audience;
 use App\Domains\Identity\Enums\UserStatus;
 use App\Domains\Identity\Models\Profile;
+use App\Domains\Identity\Models\UserDevice;
 use App\Domains\Identity\Models\UserIdentity;
 use App\Domains\Media\Models\Media;
 use App\Domains\Social\Models\Post;
@@ -53,6 +54,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         'remember_token',
         'app_authentication_secret',
         'app_authentication_recovery_codes',
+        'two_step_backup_codes',
     ];
 
     protected function casts(): array
@@ -63,6 +65,8 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             'password' => 'hashed',
             'app_authentication_secret' => 'encrypted',
             'app_authentication_recovery_codes' => 'encrypted:array',
+            'two_step_enabled_at' => 'datetime',
+            'two_step_backup_codes' => 'array',
             'is_staff' => 'boolean',
             'status' => UserStatus::class,
         ];
@@ -81,6 +85,11 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function identities(): HasMany
     {
         return $this->hasMany(UserIdentity::class);
+    }
+
+    public function devices(): HasMany
+    {
+        return $this->hasMany(UserDevice::class);
     }
 
     public function campusMemberships(): HasMany

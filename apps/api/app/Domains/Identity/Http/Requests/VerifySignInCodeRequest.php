@@ -9,6 +9,7 @@ class VerifySignInCodeRequest extends SignInCodeRequest
         return parent::rules() + [
             'code' => ['required', 'string', 'digits:6'],
             'device_name' => ['required', 'string', 'max:100'],
+            'device_id' => ['nullable', 'string', 'max:64'],
         ];
     }
 }

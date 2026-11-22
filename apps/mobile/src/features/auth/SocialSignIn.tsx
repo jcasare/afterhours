@@ -7,9 +7,9 @@ import { FieldError } from '@/components/FieldError'
 import { Loader } from '@/components/Loader'
 import { Text } from '@/components/ui/text'
 import { api, errorMessage, unwrap } from '@/lib/api'
-import { deviceName } from '@/lib/device'
+import { deviceId, deviceName } from '@/lib/device'
 import { haptics } from '@/lib/haptics'
-import { useSession } from '@/lib/session'
+import { useCompleteSignIn } from './useCompleteSignIn'
 import { cn } from '@/lib/utils'
 import {
   appleCredential,
@@ -27,7 +27,7 @@ const GET_CREDENTIAL: Record<Provider, () => Promise<ProviderCredential | null>>
 }
 
 export function SocialSignIn() {
-  const { signIn } = useSession()
+  const complete = useCompleteSignIn()
   const { theme } = useUniwind()
   const dark = theme !== 'light'
 
@@ -42,17 +42,14 @@ export function SocialSignIn() {
           body: {
             id_token: credential.idToken,
             device_name: deviceName,
+            device_id: await deviceId(),
             nonce: credential.nonce,
             full_name: credential.fullName,
           },
         }),
       )
     },
-    onSuccess: async (result) => {
-      if (!result) return
-      haptics.success()
-      await signIn(result.data.token, result.data.user)
-    },
+    onSuccess: (result) => result && complete(result.data),
   })
 
   const busy = mutation.isPending ? mutation.variables : null

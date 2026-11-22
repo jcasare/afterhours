@@ -84,6 +84,7 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/AuthSession" }
         "201": { $ref: "#/components/responses/AuthSession" }
+        "202": { $ref: "#/components/responses/TwoStepRequired" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "422": { $ref: "#/components/responses/ValidationError" }
 
@@ -106,13 +107,65 @@ paths:
               properties:
                 id_token: { type: string }
                 device_name: { type: string, maxLength: 100 }
+                device_id: { type: string, maxLength: 64 }
                 nonce: { type: string, maxLength: 128, description: Raw nonce; the token must carry its SHA-256 (Apple) }
                 full_name: { type: string, maxLength: 120, description: Apple only shares the name on first sign-in }
       responses:
         "200": { $ref: "#/components/responses/AuthSession" }
         "201": { $ref: "#/components/responses/AuthSession" }
+        "202": { $ref: "#/components/responses/TwoStepRequired" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "422": { $ref: "#/components/responses/ValidationError" }
+
+  /auth/two-step:
+    post:
+      operationId: completeTwoStep
+      security: []
+      description: Second step after a sign-in returned 202 with a challenge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge]
+              properties:
+                challenge: { type: string }
+                code: { type: string, pattern: "^[0-9]{6}$" }
+                backup_code: { type: string, maxLength: 20 }
+                remember_device: { type: boolean, default: true }
+      responses:
+        "200": { $ref: "#/components/responses/AuthSession" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /auth/two-step/resend:
+    post:
+      operationId: resendTwoStep
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge]
+              properties:
+                challenge: { type: string }
+      responses:
+        "202":
+          description: Code sent again
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [sent_to, dev_code]
+                    properties:
+                      sent_to: { type: string }
+                      dev_code: { $ref: "#/components/schemas/DevCode" }
 
   /auth/logout:
     post:
@@ -169,6 +222,21 @@ paths:
                       reason: { type: ["string", "null"] }
 
   /me:
+    delete:
+      operationId: deleteAccount
+      description: Permanent. The user confirms by typing their username.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm]
+              properties:
+                confirm: { type: string }
+      responses:
+        "204": { description: Account and content deleted }
+        "422": { $ref: "#/components/responses/ValidationError" }
     get:
       operationId: getMe
       responses:
@@ -184,6 +252,153 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Me" }
         "422": { $ref: "#/components/responses/ValidationError" }
+
+  /me/contacts:
+    post:
+      operationId: addContact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ContactRequest" }
+      responses:
+        "202":
+          description: Code sent to the new contact
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [sent_to, dev_code]
+                    properties:
+                      sent_to: { type: string }
+                      dev_code: { $ref: "#/components/schemas/DevCode" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /me/contacts/verify:
+    post:
+      operationId: verifyContact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/ContactRequest"
+                - type: object
+                  required: [code]
+                  properties:
+                    code: { type: string, pattern: "^[0-9]{6}$" }
+      responses:
+        "200": { $ref: "#/components/responses/Me" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /me/contacts/{channel}:
+    delete:
+      operationId: removeContact
+      parameters:
+        - { name: channel, in: path, required: true, schema: { type: string, enum: [email, phone] } }
+      responses:
+        "200": { $ref: "#/components/responses/Me" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /me/two-step:
+    post:
+      operationId: enableTwoStep
+      responses:
+        "200":
+          description: Enabled. Backup codes are shown once.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [backup_codes, user]
+                    properties:
+                      backup_codes: { type: array, items: { type: string } }
+                      user: { $ref: "#/components/schemas/Me" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+    delete:
+      operationId: disableTwoStep
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code: { type: string, pattern: "^[0-9]{6}$" }
+                backup_code: { type: string, maxLength: 20 }
+      responses:
+        "200": { $ref: "#/components/responses/Me" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /me/two-step/backup-codes:
+    post:
+      operationId: regenerateBackupCodes
+      responses:
+        "200":
+          description: New codes; old ones stop working
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [backup_codes]
+                    properties:
+                      backup_codes: { type: array, items: { type: string } }
+
+  /me/two-step/disable-code:
+    post:
+      operationId: sendDisableTwoStepCode
+      responses:
+        "202":
+          description: Code sent to the phone, or email if there is no phone
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [sent_to, dev_code]
+                    properties:
+                      sent_to: { type: string }
+                      dev_code: { $ref: "#/components/schemas/DevCode" }
+
+  /me/devices:
+    get:
+      operationId: listDevices
+      responses:
+        "200":
+          description: Devices with an active session
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Device" }
+
+  /me/devices/{device}:
+    delete:
+      operationId: signOutDevice
+      parameters:
+        - { name: device, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: Signed out and forgotten }
 
   /me/campus:
     put:
@@ -548,6 +763,25 @@ components:
       schema: { type: string }
 
   responses:
+    TwoStepRequired:
+      description: 2-step is on and this device is not trusted. Complete with /auth/two-step.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: object
+                required: [two_step]
+                properties:
+                  two_step:
+                    type: object
+                    required: [challenge, sent_to, dev_code]
+                    properties:
+                      challenge: { type: string }
+                      sent_to: { type: string }
+                      dev_code: { $ref: "#/components/schemas/DevCode" }
     AuthSession:
       description: Signed in. 201 when the account was just created.
       content:
@@ -646,6 +880,23 @@ components:
             type: array
             items: { type: string }
 
+    ContactRequest:
+      type: object
+      required: [channel, identifier]
+      properties:
+        channel: { type: string, enum: [email, phone] }
+        identifier: { type: string, maxLength: 255 }
+
+    Device:
+      type: object
+      required: [id, name, trusted, last_seen_at, is_current]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        trusted: { type: boolean }
+        last_seen_at: { type: ["string", "null"], format: date-time }
+        is_current: { type: boolean }
+
     DevCode:
       type: ["string", "null"]
       description: The code itself, only in local development with AUTH_EXPOSE_CODES. Always null elsewhere.
@@ -672,6 +923,7 @@ components:
         identifier: { type: string, maxLength: 255 }
         code: { type: string, pattern: "^[0-9]{6}$" }
         device_name: { type: string, maxLength: 100 }
+        device_id: { type: string, maxLength: 64, description: Random id generated once per install }
 
     Interest:
       type: string
@@ -707,7 +959,7 @@ components:
 
     Me:
       type: object
-      required: [id, username, display_name, avatar_url, email, phone, campus, is_campus_verified, needs_onboarding, profile]
+      required: [id, username, display_name, avatar_url, email, phone, campus, is_campus_verified, needs_onboarding, security, profile]
       properties:
         id: { type: string }
         username: { type: ["string", "null"] }
@@ -721,6 +973,14 @@ components:
             - type: "null"
         is_campus_verified: { type: boolean }
         needs_onboarding: { type: boolean }
+        security:
+          type: object
+          required: [two_step_enabled, backup_codes_remaining, has_email, has_phone]
+          properties:
+            two_step_enabled: { type: boolean }
+            backup_codes_remaining: { type: integer }
+            has_email: { type: boolean }
+            has_phone: { type: boolean }
         profile:
           type: object
           required: [bio, interests, visibility, allow_messages_from]
