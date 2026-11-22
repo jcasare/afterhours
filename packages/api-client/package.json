@@ -6,8 +6,9 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "generate": "openapi-typescript ../../docs/api/openapi.yaml -o src/schema.d.ts",
-    "typecheck": "tsc --noEmit"
+    "generate": "node scripts/generate.mjs",
+    "typecheck": "tsc --noEmit",
+    "dev": "node --watch-path=../../docs/api scripts/generate.mjs"
   },
   "dependencies": {
     "openapi-fetch": "^0.13.0"

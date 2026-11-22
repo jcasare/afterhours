@@ -12,7 +12,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test 'test/**/*.test.mjs'",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "dev": "node --watch-path=tokens --watch-path=scripts scripts/build.mjs"
   },
   "devDependencies": {
     "culori": "^4.0.1",

@@ -4,11 +4,16 @@
   "packageManager": "pnpm@10.14.0",
   "scripts": {
     "postinstall": "pnpm --filter @afterhours/design-tokens build",
-    "tokens": "pnpm --filter @afterhours/design-tokens build",
-    "dev:web": "pnpm --filter @afterhours/web dev",
+    "dev": "concurrently --kill-others-on-fail -n api,web,tokens,types -c \"#a4d100,#4ab2ef,#fcab00,#fd6a76\" \"composer --working-dir=apps/api run dev\" \"pnpm --filter @afterhours/web dev\" \"pnpm --filter @afterhours/design-tokens dev\" \"pnpm --filter @afterhours/api-client dev\"",
     "dev:mobile": "pnpm --filter @afterhours/mobile start",
+    "dev:web": "pnpm --filter @afterhours/web dev",
+    "services": "docker compose up -d",
+    "tokens": "pnpm --filter @afterhours/design-tokens build",
     "api:types": "pnpm --filter @afterhours/api-client generate",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r --if-present test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
   }
 }
