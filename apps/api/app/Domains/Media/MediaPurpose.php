@@ -8,4 +8,6 @@ enum MediaPurpose: string
     case Avatar = 'avatar';
     case Message = 'message';
     case Comment = 'comment';
+    case ClubLogo = 'club_logo';
+    case ClubCover = 'club_cover';
 }

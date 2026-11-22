@@ -11,6 +11,7 @@ use App\Domains\Messaging\Models\Message;
 use App\Domains\Social\Models\Comment;
 use App\Domains\Social\Models\Post;
 use App\Models\PersonalAccessToken;
+use App\Domains\Clubs\Models\Club;
 use App\Models\User;
 use Laravel\Sanctum\Sanctum;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -73,6 +74,7 @@ class AppServiceProvider extends ServiceProvider
             'post' => Post::class,
             'comment' => Comment::class,
             'message' => Message::class,
+            'club' => Club::class,
         ]);
 
         // Locally, devices reach the API by LAN IP or 10.0.2.2, so media URLs follow the host they called.

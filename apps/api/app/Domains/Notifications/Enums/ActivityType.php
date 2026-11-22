@@ -9,6 +9,10 @@ enum ActivityType: string
     case Reply = 'reply';
     case Follow = 'follow';
     case Mention = 'mention';
+    case ClubApproved = 'club_approved';
+    case ClubRejected = 'club_rejected';
+    case ClubJoinRequest = 'club_join_request';
+    case ClubJoined = 'club_joined';
 
     public function settingColumn(): string
     {
@@ -18,6 +22,7 @@ enum ActivityType: string
             self::Reply => 'push_replies',
             self::Follow => 'push_follows',
             self::Mention => 'push_mentions',
+            self::ClubApproved, self::ClubRejected, self::ClubJoinRequest, self::ClubJoined => 'push_clubs',
         };
     }
 
@@ -33,6 +38,11 @@ enum ActivityType: string
             self::Reply => "{$who} replied{$quote}",
             self::Follow => "{$who} started following you",
             self::Mention => "{$who} mentioned you{$quote}",
+            // Club items carry the club name as the preview.
+            self::ClubApproved => "{$preview} is live. Invite your people",
+            self::ClubRejected => "{$preview} needs changes before it goes live",
+            self::ClubJoinRequest => "{$who} asked to join {$preview}",
+            self::ClubJoined => "You're in {$preview}",
         };
     }
 }

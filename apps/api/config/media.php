@@ -16,6 +16,8 @@ return [
     'variants' => [
         'post' => ['full' => 2048, 'medium' => 1080, 'thumb' => 360],
         'avatar' => ['full' => 512, 'medium' => 256, 'thumb' => 96],
+        'club_logo' => ['full' => 512, 'medium' => 256, 'thumb' => 96],
+        'club_cover' => ['full' => 1600, 'medium' => 960, 'thumb' => 480],
         'message' => ['full' => 2048, 'medium' => 1080, 'thumb' => 360],
     ],
 

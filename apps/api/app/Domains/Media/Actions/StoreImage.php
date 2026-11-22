@@ -62,7 +62,7 @@ final class StoreImage
 
     private function fit(ImageInterface $image, MediaPurpose $purpose, int $edge): void
     {
-        $purpose === MediaPurpose::Avatar
+        in_array($purpose, [MediaPurpose::Avatar, MediaPurpose::ClubLogo], true)
             ? $image->cover($edge, $edge)
             : $image->scaleDown($edge, $edge);
     }

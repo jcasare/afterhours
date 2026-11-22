@@ -25,7 +25,10 @@ class PruneOrphanMedia extends Command
                 ->orWhere(fn ($q) => $q->where('purpose', MediaPurpose::Message)->whereNotIn('id', fn ($q) => $q
                     ->select('media_id')->from('messages')->whereNotNull('media_id')))
                 ->orWhere(fn ($q) => $q->where('purpose', MediaPurpose::Avatar)->whereNotIn('id', fn ($q) => $q
-                    ->select('avatar_media_id')->from('profiles')->whereNotNull('avatar_media_id'))));
+                    ->select('avatar_media_id')->from('profiles')->whereNotNull('avatar_media_id')))
+                ->orWhere(fn ($q) => $q->whereIn('purpose', [MediaPurpose::ClubLogo, MediaPurpose::ClubCover])
+                    ->whereNotIn('id', fn ($q) => $q->select('logo_media_id')->from('clubs')->whereNotNull('logo_media_id'))
+                    ->whereNotIn('id', fn ($q) => $q->select('cover_media_id')->from('clubs')->whereNotNull('cover_media_id'))));
 
         $count = 0;
         // Deleting models (not a bulk query) also removes the files from storage.

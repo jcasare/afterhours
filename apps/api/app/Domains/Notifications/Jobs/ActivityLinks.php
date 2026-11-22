@@ -2,6 +2,7 @@
 
 namespace App\Domains\Notifications\Jobs;
 
+use App\Domains\Clubs\Models\Club;
 use App\Domains\Notifications\Enums\ActivityType;
 use App\Domains\Notifications\Models\ActivityItem;
 use App\Domains\Social\Models\Comment;
@@ -14,6 +15,16 @@ final class ActivityLinks
     {
         if ($item->type === ActivityType::Follow) {
             return $item->actors_count === 1 && $lastActor?->username ? "/u/{$lastActor->username}" : '/activity';
+        }
+
+        if ($item->subject_type === 'club') {
+            $handle = Club::whereKey($item->subject_id)->value('handle');
+
+            return match (true) {
+                ! $handle => '/activity',
+                $item->type === ActivityType::ClubJoinRequest => "/c/{$handle}/requests",
+                default => "/c/{$handle}",
+            };
         }
 
         $postId = $item->subject_type === 'comment'
