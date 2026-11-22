@@ -155,6 +155,12 @@ Known gaps:
 - Fixes after device testing: React Native Pusher import crash (falls back to polling if realtime fails); typing peek state moved outside React so only the peek re-renders, with a 900 ms linger and an animated spacer; chats always open at the newest message; pull-to-refresh spinner only on a real pull; profile layout overlaps.
 - Inbox typing indicator parked as backlog O.1.
 
+## 2026-11-23 · Local test crowd (branch `feature/dev-seeder`)
+
+- `php artisan dev:seed --for=<your username> [--fresh]`: 12 KNUST students with bios and vibes, a follow graph, 18 posts with hashtags, comments and reactions spread over three days, three DMs, a group chat and a message request aimed at your account, plus activity on your own posts. Runs through the real actions; push and broadcasts are muted; local only.
+- Seeded people sign in with `handle@st.knust.edu.gh` (dots and underscores dropped); codes land in Mailpit.
+- Verified: 152 Pest tests.
+
 ## Next
 
-Merge `feature/realtime-chat`, then Clubs (Phase 2).
+Clubs (Phase 2).
