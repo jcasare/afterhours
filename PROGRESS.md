@@ -22,6 +22,14 @@ Known gaps:
 - Filament panel is installed but `User` does not implement `FilamentUser` yet (backlog 1.8).
 - KNUST student email domain unconfirmed.
 
+## 2026-11-22 · Design system + transit research
+
+- Research report: [docs/research/design-systems-and-transit.md](docs/research/design-systems-and-transit.md).
+- Chosen: DTCG tokens (Style Dictionary) as the shared layer, Nuxt UI v4 on web, React Native Reusables + NativeWind on mobile, Figma MCP + Code Connect for handoff.
+- `.mcp.json` registers the official Nuxt UI, Nuxt and Expo MCP servers.
+- Campus bus scheduling and tracking added: Transit domain, GTFS-aligned schema in ERD, separate driver app, Reverb realtime, MapLibre maps, Bus tab, backlog 3.T1 to 3.T9, PLAN.md amended.
+- Open: KNUST Transport Unit partnership, stop data, driver devices.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).

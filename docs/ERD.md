@@ -64,6 +64,41 @@ erDiagram
 | device_tokens | user_id, token, platform, last_seen_at | |
 | notification_preferences | user_id, channel, type, enabled | |
 
+## Transit (GTFS-aligned)
+
+Field names follow GTFS so a standard feed can be exported later.
+
+```mermaid
+erDiagram
+  campuses ||--o{ transit_routes : runs
+  transit_routes ||--o{ transit_trips : schedules
+  transit_routes ||--o{ transit_route_stops : "ordered stops"
+  transit_stops ||--o{ transit_route_stops : on
+  transit_trips ||--o{ transit_stop_times : has
+  transit_service_calendars ||--o{ transit_trips : "runs on"
+  transit_routes ||--o| transit_shapes : follows
+  transit_vehicles ||--o{ transit_shifts : drives
+  users ||--o{ transit_shifts : "driver"
+  transit_shifts ||--o{ transit_vehicle_positions : reports
+  transit_routes ||--o{ transit_alerts : affects
+  users ||--o{ transit_stop_subscriptions : watches
+```
+
+| Table | Key columns | Notes |
+| --- | --- | --- |
+| transit_routes | id, campus_id, short_name, long_name, color, text_color, is_active | `color` from the route's signage |
+| transit_stops | id, campus_id, name, code, lat, lng, accessibility_notes | Mapped by us until the Transport Unit shares data |
+| transit_route_stops | route_id, stop_id, sequence, direction | |
+| transit_shapes | route_id, direction, geometry (linestring), length_m | ETA uses distance along shape |
+| transit_service_calendars | id, name, weekdays (bitmask), start_date, end_date, exceptions (jsonb) | Semester, vacation, exam periods |
+| transit_trips | id, route_id, calendar_id, direction, headway_secs (nullable) | Shuttles are often frequency-based, not timed |
+| transit_stop_times | trip_id, stop_id, sequence, arrival_offset_secs | |
+| transit_vehicles | id, campus_id, label, plate, capacity, operator_name, status | |
+| transit_shifts | id, vehicle_id, driver_id, route_id, started_at, ended_at | Tracking only exists inside a shift |
+| transit_vehicle_positions | shift_id, recorded_at, lat, lng, heading, speed_mps, accuracy_m, occupancy | Partitioned by day, 30-day retention. Latest per vehicle also cached in Redis |
+| transit_alerts | id, campus_id, route_id (nullable), stop_id (nullable), effect, header, body, starts_at, ends_at | `effect`: delay, detour, suspended, info |
+| transit_stop_subscriptions | user_id, stop_id, route_id, notify_minutes_before, days, window_start, window_end | "Tell me when it's 3 min away" |
+
 ## Commerce and payments (Phase 5)
 
 | Table | Notes |

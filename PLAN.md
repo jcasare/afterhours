@@ -239,3 +239,11 @@ Campus events app — Ambi visual preview. Open image preview — Study event ca
 Campus Sync event platform — Behance visual preview. Open image preview — Study event-focused home screen, campus calendar and editorial event cards.
 Social activity discovery — Dribbble visual preview. Open image preview — Study interest-based activity creation, community discovery and social onboarding.
 Note: The previews are hosted by their respective publishers/CDNs. If a preview URL changes, use the project title and creator in the preceding reference list to locate the original publication.
+
+AMENDMENTS
+
+2026-11-22 · Campus transit
+Add campus bus scheduling and live tracking as a core module. GTFS-aligned routes, stops, timetables and alerts ship with the Phase 3 release. Live tracking via a separate driver app follows in Phase 3b. Students are never tracked. Details: docs/research/design-systems-and-transit.md and docs/BACKLOG.md.
+
+2026-11-22 · Design system
+Shared DTCG design tokens feed Nuxt UI (web), React Native Reusables on NativeWind (mobile) and Filament (admin). Figma MCP with Code Connect once designs exist.

@@ -2,6 +2,8 @@
 
 Starting point, not final branding. The product name stays env-driven until confirmed.
 
+Stack: DTCG tokens → Nuxt UI (web), React Native Reusables on NativeWind (mobile), Filament (admin). Rationale and MCP setup in [research/design-systems-and-transit.md](research/design-systems-and-transit.md).
+
 ## Principles
 
 - Social and expressive, never a school portal.

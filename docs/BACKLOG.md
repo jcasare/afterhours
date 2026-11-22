@@ -19,9 +19,35 @@ Each item ships as a vertical slice: migration, model, policy, action, endpoint,
 
 Clubs (create, review, join policies, roles), club spaces, polls, Daily Drop scheduling, anonymous posts with audit table, Discover search, push notifications.
 
-## Phase 3: Release
+## Design system (runs alongside Phase 1)
+
+| # | Story | Acceptance criteria |
+| --- | --- | --- |
+| D.1 | `packages/design-tokens` | DTCG 2025.10 JSON with primitive and semantic layers, Style Dictionary build emits CSS `@theme`, a NativeWind preset and a Filament palette. Contrast check in CI. |
+| D.2 | Nuxt UI themed from tokens | No default Nuxt UI look left: radius, colour, type, motion overridden. |
+| D.3 | RN Reusables + NativeWind in mobile | Core set (button, input, sheet, card, avatar, tabs) restyled from tokens. Light and dark. |
+| D.4 | Content components | Post card, club card, event card, bus ETA card on both platforms, matching. |
+
+## Phase 3: Release + static transit
 
 Expo builds (Android first), public Nuxt club/event pages with OG previews, deep links.
+
+| # | Story | Acceptance criteria |
+| --- | --- | --- |
+| 3.T1 | Transit data model + Filament admin | Routes, stops, shapes, calendars, trips editable by transit staff. Stops placed on a map. |
+| 3.T2 | Timetables in app | Bus tab shows routes, stops and scheduled next departures. Cached offline. |
+| 3.T3 | Service alerts | Staff publish alerts. Shown as a banner and sent as push to stop subscribers. |
+
+## Phase 3b: Live bus tracking
+
+| # | Story | Acceptance criteria |
+| --- | --- | --- |
+| 3.T4 | Driver app | Android-only Expo app. Start/end shift, foreground-service tracking, fix every 5 to 10 s, survives app swipe-away, queues fixes offline. |
+| 3.T5 | Position ingest | Batched idempotent endpoint, driver must be on an active shift, latest in Redis, history partitioned, 30-day retention job. |
+| 3.T6 | Live map | MapLibre map with buses moving via Reverb, 15 s polling fallback, stale after 90 s. |
+| 3.T7 | ETAs + "notify me" | Next-arrival ETA per stop, push when a bus is N minutes away within the user's time window. |
+| 3.T8 | Occupancy | Driver taps Seats / Standing / Full, shown on bus and stop cards. |
+| 3.T9 | GTFS export | Public GTFS zip + GTFS-Realtime feed, validated with the MobilityData validator. |
 
 ## Phase 4: Events
 
@@ -32,5 +58,6 @@ Event publishing for approved clubs, free RSVP, Paystack ticketing with webhook 
 - Confirm the KNUST student email domain and whether every student has access to it.
 - Confirm Paystack merchant onboarding for ticket sales and the platform's commission model.
 - Moderation staffing: who handles reports and in what response time.
+- KNUST Transport Unit and shuttle operators: partnership, official routes and stops, driver participation, who supplies driver phones.
 - Brand name and domain (kept env-driven until confirmed).
 - Legal review of Ghana Data Protection Act obligations before launch.

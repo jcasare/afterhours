@@ -26,5 +26,10 @@ Roles: **Guest** (no account), **Student** (verified campus member), **Club Mod*
 | Reveal anonymous author | | | | | safety staff only, audit-logged |
 | View orders | | own | | | commerce staff |
 | Manage campuses, products, Daily Drops | | | | | ✓ |
+| View bus map, timetables, alerts | ✓ (public) | ✓ | ✓ | ✓ | ✓ |
+| Subscribe to stop arrival alerts | | ✓ | ✓ | ✓ | ✓ |
+| Start shift / send positions | | | | | drivers only (`driver` role) |
+| Manage routes, stops, vehicles, alerts | | | | | transit staff |
+| View position history | | | | | transit staff, audit-logged |
 
 Blocks apply in both directions: neither side sees the other's posts, profile or messages.
