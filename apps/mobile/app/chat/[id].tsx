@@ -1,5 +1,5 @@
 import type { Schemas } from '@afterhours/api-client'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import * as Clipboard from 'expo-clipboard'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -96,9 +96,13 @@ export default function Chat() {
     }
   }, [newestTheirs, isRequest, markRead])
 
+  const listRef = useRef<FlashListRef<Message>>(null)
+
   const dispatch = (payload: Parameters<typeof send.mutate>[0]) => {
     outbox.current.set(payload.clientId, payload)
     send.mutate(payload)
+    // Sending from deep in the history jumps back to the newest.
+    listRef.current?.scrollToOffset({ offset: 0, animated: true })
   }
 
   const sendText = () => {
@@ -158,8 +162,12 @@ export default function Chat() {
 
       <View className="flex-1">
       <FlashList
+        ref={listRef}
         data={list}
         inverted
+        // FlashList v2 anchors visible content by default, which fights an inverted
+        // list and can open the chat mid-history. Inverted already pins the newest.
+        maintainVisibleContentPosition={{ disabled: true }}
         keyExtractor={(m) => m.client_id || m.id}
         onEndReached={() => messages.hasNextPage && messages.fetchNextPage()}
         contentContainerStyle={{ paddingVertical: 12 }}
