@@ -14,6 +14,7 @@ import { Text } from '@/components/ui/text'
 import { useInbox, useUnreadChats, type Conversation } from '@/features/messaging/api'
 import { timeAgo } from '@/lib/time'
 import { cn } from '@/lib/utils'
+import { usePullToRefresh } from '@/lib/usePullToRefresh'
 
 const CloseIcon = withUniwind(X)
 const MutedIcon = withUniwind(BellOff)
@@ -22,6 +23,7 @@ export default function Inbox() {
   const insets = useSafeAreaInsets()
   const [tab, setTab] = useState<'active' | 'requested'>('active')
   const inbox = useInbox(tab)
+  const pull = usePullToRefresh(inbox.refetch)
   const unread = useUnreadChats()
   const items = useMemo(() => inbox.data?.pages.flatMap((p) => p.data) ?? [], [inbox.data])
   const requests = unread.data?.requests ?? 0
@@ -48,9 +50,11 @@ export default function Inbox() {
       <FlashList
         data={items}
         keyExtractor={(c) => c.id}
+        // At the top, a chat that just got a message slides in above instead of landing off-screen.
+        maintainVisibleContentPosition={{ autoscrollToTopThreshold: 80 }}
         renderItem={({ item }) => <Row conversation={item} />}
         onEndReached={() => inbox.hasNextPage && inbox.fetchNextPage()}
-        refreshControl={<RefreshControl refreshing={inbox.isRefetching} onRefresh={() => void inbox.refetch()} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={() => void pull.onRefresh()} />}
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         ListEmptyComponent={
           inbox.isPending ? (

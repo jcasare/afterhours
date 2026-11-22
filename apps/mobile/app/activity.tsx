@@ -18,6 +18,7 @@ import { errorMessage } from '@/lib/api'
 import { haptics } from '@/lib/haptics'
 import { timeAgo } from '@/lib/time'
 import { cn } from '@/lib/utils'
+import { usePullToRefresh } from '@/lib/usePullToRefresh'
 
 const CloseIcon = withUniwind(X)
 const EMOJI: Record<Schemas['Activity']['type'], string> = { reaction: '🔥', comment: '💬', reply: '↩️', follow: '👋', mention: '📣' }
@@ -25,6 +26,7 @@ const EMOJI: Record<Schemas['Activity']['type'], string> = { reaction: '🔥', c
 export default function Activity() {
   const insets = useSafeAreaInsets()
   const activity = useActivity()
+  const pull = usePullToRefresh(activity.refetch)
   const { mutate: markRead } = useMarkRead()
   const items = useMemo(() => activity.data?.pages.flatMap((p) => p.data) ?? [], [activity.data])
   const [push, setPush] = useState<PushStatus | null>(null)
@@ -57,7 +59,7 @@ export default function Activity() {
         data={items}
         keyExtractor={(item) => String(item.id)}
         onEndReached={() => activity.hasNextPage && activity.fetchNextPage()}
-        refreshControl={<RefreshControl refreshing={activity.isRefetching} onRefresh={() => void activity.refetch()} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={() => void pull.onRefresh()} />}
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         ListHeaderComponent={
           push === 'undetermined' ? (

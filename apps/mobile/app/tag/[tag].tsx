@@ -12,6 +12,7 @@ import { Text } from '@/components/ui/text'
 import { useHashtag, useHashtagPosts } from '@/features/entities/api'
 import { PostCard, PostGap, PostCardSkeleton } from '@/features/feed/PostCard'
 import { compactCount } from '@/lib/time'
+import { usePullToRefresh } from '@/lib/usePullToRefresh'
 
 const CloseIcon = withUniwind(X)
 
@@ -21,6 +22,7 @@ export default function TagScreen() {
   const [sort, setSort] = useState<'top' | 'recent'>('top')
   const summary = useHashtag(tag)
   const posts = useHashtagPosts(tag, sort)
+  const pull = usePullToRefresh(posts.refetch)
   const items = useMemo(() => posts.data?.pages.flatMap((p) => p.data) ?? [], [posts.data])
 
   return (
@@ -31,7 +33,7 @@ export default function TagScreen() {
         renderItem={({ item }) => <PostCard post={item} />}
         ItemSeparatorComponent={PostGap}
         onEndReached={() => posts.hasNextPage && posts.fetchNextPage()}
-        refreshControl={<RefreshControl refreshing={posts.isRefetching} onRefresh={() => void posts.refetch()} />}
+        refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={() => void pull.onRefresh()} />}
         contentContainerStyle={{ paddingTop: insets.top + 4, paddingBottom: insets.bottom + 24 }}
         ListHeaderComponent={
           <View className="gap-4 px-5 pb-3">
