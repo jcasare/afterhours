@@ -3,6 +3,7 @@ import { router } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { CodeField } from '@/components/CodeField'
+import { useDevCodeAutofill } from '@/features/auth/useDevCodeAutofill'
 import { FieldError } from '@/components/FieldError'
 import { Loader } from '@/components/Loader'
 import { Screen } from '@/components/Screen'
@@ -21,10 +22,14 @@ export default function VerifyCampus() {
   const email = emailField.submitValue
   const [code, setCode] = useState('')
   const [sent, setSent] = useState(false)
+  const [devCode, setDevCode] = useState<string | null>(null)
 
   const request = useMutation({
     mutationFn: () => unwrap(api.POST('/me/campus/email', { body: { email } })),
-    onSuccess: () => setSent(true),
+    onSuccess: ({ data }) => {
+      setSent(true)
+      setDevCode(data.dev_code)
+    },
   })
 
   const confirm = useMutation({
@@ -40,6 +45,12 @@ export default function VerifyCampus() {
       setCode('')
     },
   })
+
+  const onCode = (value: string) => {
+    setCode(value)
+    if (value.length === 6 && !confirm.isPending) confirm.mutate(value)
+  }
+  useDevCodeAutofill(devCode, onCode)
 
   const campus = me?.campus?.short_name ?? 'campus'
 
@@ -70,13 +81,7 @@ export default function VerifyCampus() {
       </View>
 
       {sent ? (
-        <CodeField
-          value={code}
-          onChange={(value) => {
-            setCode(value)
-            if (value.length === 6 && !confirm.isPending) confirm.mutate(value)
-          }}
-        />
+        <CodeField value={code} onChange={onCode} />
       ) : (
         <Input
           {...emailField.inputProps}

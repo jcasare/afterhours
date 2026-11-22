@@ -8,6 +8,8 @@ use App\Domains\Identity\CodeDispatcher;
 use App\Domains\Identity\Enums\CodeChannel;
 use App\Domains\Identity\Enums\CodePurpose;
 use App\Domains\Identity\OneTimeCodes;
+use App\Domains\Identity\Support\DeliveryTarget;
+use App\Domains\Identity\Support\SentCode;
 use App\Models\User;
 use Illuminate\Validation\ValidationException;
 
@@ -18,7 +20,8 @@ final class RequestCampusEmailCode
         private readonly CodeDispatcher $dispatcher,
     ) {}
 
-    public function __invoke(User $user, string $email): Campus
+    /** @return array{0: Campus, 1: SentCode} */
+    public function __invoke(User $user, string $email): array
     {
         $campus = Campus::forEmail($email)
             ?? throw ValidationException::withMessages(['email' => 'Use the email address your university gave you.']);
@@ -31,6 +34,6 @@ final class RequestCampusEmailCode
         $code = $this->codes->issue(CodePurpose::CampusEmail, "{$user->id}:{$email}");
         $this->dispatcher->send(CodeChannel::Email, $email, $code);
 
-        return $campus;
+        return [$campus, new SentCode(new DeliveryTarget(CodeChannel::Email, $email), $code)];
     }
 }

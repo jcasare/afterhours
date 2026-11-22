@@ -28,9 +28,12 @@ class MyCampusController extends Controller
 
     public function requestEmailCode(CampusEmailRequest $request, RequestCampusEmailCode $requestCode): JsonResponse
     {
-        $campus = $requestCode($request->user(), $request->string('email')->value());
+        [$campus, $sent] = $requestCode($request->user(), $request->string('email')->value());
 
-        return response()->json(['message' => "Code sent. Check your {$campus->short_name} inbox."], 202);
+        return response()->json([
+            'message' => "Code sent. Check your {$campus->short_name} inbox.",
+            'data' => ['dev_code' => $sent->forDevelopment()],
+        ], 202);
     }
 
     public function verifyEmail(CampusEmailRequest $request, ConfirmCampusEmail $confirm): MeResource

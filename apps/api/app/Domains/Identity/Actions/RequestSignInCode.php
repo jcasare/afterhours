@@ -7,6 +7,7 @@ use App\Domains\Identity\Enums\CodeChannel;
 use App\Domains\Identity\Enums\CodePurpose;
 use App\Domains\Identity\OneTimeCodes;
 use App\Domains\Identity\Support\DeliveryTarget;
+use App\Domains\Identity\Support\SentCode;
 
 final class RequestSignInCode
 {
@@ -16,13 +17,13 @@ final class RequestSignInCode
     ) {}
 
     /** For email and phone the response never reveals whether an account exists. */
-    public function __invoke(CodeChannel $channel, string $identifier): DeliveryTarget
+    public function __invoke(CodeChannel $channel, string $identifier): SentCode
     {
         $target = DeliveryTarget::for($channel, $identifier);
 
         $code = $this->codes->issue(CodePurpose::SignIn, $target->subject());
         $this->dispatcher->send($target->channel, $target->address, $code);
 
-        return $target;
+        return new SentCode($target, $code);
     }
 }

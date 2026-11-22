@@ -282,6 +282,8 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        /** @description The code itself, only in local development with AUTH_EXPOSE_CODES. Always null elsewhere. */
+        DevCode: string | null;
         /** @enum {string} */
         SignInChannel: "email" | "phone" | "username";
         SignInCodeRequest: {
@@ -573,6 +575,7 @@ export interface operations {
                         data: {
                             /** @description Masked destination, username sign-in only */
                             sent_to: string | null;
+                            dev_code: components["schemas"]["DevCode"];
                         };
                     };
                 };
@@ -764,7 +767,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Error"];
+                    "application/json": {
+                        message: string;
+                        data: {
+                            dev_code: components["schemas"]["DevCode"];
+                        };
+                    };
                 };
             };
             422: components["responses"]["ValidationError"];

@@ -138,3 +138,15 @@ it('revokes the token on logout', function () {
 
     expect(Laravel\Sanctum\PersonalAccessToken::count())->toBe(0);
 });
+
+it('reveals codes only in local development with the flag on', function () {
+    config(['auth.expose_codes' => true]);
+    requestCode('email', 'a@example.com')->assertJsonPath('data.dev_code', null);
+
+    app()->detectEnvironment(fn () => 'local');
+    $code = requestCode('email', 'b@example.com')->json('data.dev_code');
+    expect($code)->toBe(emailedCode('b@example.com'));
+
+    config(['auth.expose_codes' => false]);
+    requestCode('email', 'c@example.com')->assertJsonPath('data.dev_code', null);
+});

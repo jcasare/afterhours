@@ -17,12 +17,15 @@ class SignInCodeController extends Controller
 
     public function store(SignInCodeRequest $request, RequestSignInCode $requestCode): JsonResponse
     {
-        $target = $requestCode($request->channel(), $request->identifier());
+        $sent = $requestCode($request->channel(), $request->identifier());
 
         return response()->json([
             'message' => 'If that address can receive codes, one is on its way.',
             // Only usernames get a hint; for email and phone the client already knows the destination.
-            'data' => ['sent_to' => $request->channel() === CodeChannel::Username ? $target->masked() : null],
+            'data' => [
+                'sent_to' => $request->channel() === CodeChannel::Username ? $sent->target->masked() : null,
+                'dev_code' => $sent->forDevelopment(),
+            ],
         ], 202);
     }
 

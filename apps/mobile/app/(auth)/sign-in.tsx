@@ -50,7 +50,12 @@ function ChannelForm({ channel }: { channel: Channel }) {
     onSuccess: ({ data }) =>
       router.push({
         pathname: '/verify',
-        params: { channel, identifier: field.submitValue, sentTo: data.sent_to ?? field.value },
+        params: {
+          channel,
+          identifier: field.submitValue,
+          sentTo: data.sent_to ?? field.value,
+          ...(data.dev_code ? { devCode: data.dev_code } : {}),
+        },
       }),
   })
 

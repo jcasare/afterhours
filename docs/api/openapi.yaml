@@ -63,11 +63,12 @@ paths:
                   message: { type: string }
                   data:
                     type: object
-                    required: [sent_to]
+                    required: [sent_to, dev_code]
                     properties:
                       sent_to:
                         type: ["string", "null"]
                         description: Masked destination, username sign-in only
+                      dev_code: { $ref: "#/components/schemas/DevCode" }
         "422": { $ref: "#/components/responses/ValidationError" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
 
@@ -210,7 +211,16 @@ paths:
           description: Code sent to the campus inbox
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+              schema:
+                type: object
+                required: [message, data]
+                properties:
+                  message: { type: string }
+                  data:
+                    type: object
+                    required: [dev_code]
+                    properties:
+                      dev_code: { $ref: "#/components/schemas/DevCode" }
         "422": { $ref: "#/components/responses/ValidationError" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
 
@@ -399,6 +409,10 @@ components:
           additionalProperties:
             type: array
             items: { type: string }
+
+    DevCode:
+      type: ["string", "null"]
+      description: The code itself, only in local development with AUTH_EXPOSE_CODES. Always null elsewhere.
 
     SignInChannel:
       type: string

@@ -117,4 +117,8 @@ return [
     // Region used to read phone numbers typed without a country code.
     'phone_region' => env('AUTH_PHONE_REGION', 'GH'),
 
+    // Local development only: include codes in API responses so the app can fill them in.
+    // Ignored unless APP_ENV=local.
+    'expose_codes' => (bool) env('AUTH_EXPOSE_CODES', false),
+
 ];

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import type { Schemas } from '@afterhours/api-client'
 import { CodeField } from '@/components/CodeField'
+import { useDevCodeAutofill } from '@/features/auth/useDevCodeAutofill'
 import { Loader } from '@/components/Loader'
 import { FieldError } from '@/components/FieldError'
 import { Screen } from '@/components/Screen'
@@ -17,11 +18,14 @@ import { useSession } from '@/lib/session'
 const RESEND_AFTER = 60
 
 export default function Verify() {
-  const { channel, identifier, sentTo } = useLocalSearchParams<{
+  const params = useLocalSearchParams<{
     channel: Schemas['SignInChannel']
     identifier: string
     sentTo: string
+    devCode?: string
   }>()
+  const { channel, identifier, sentTo } = params
+  const [devCode, setDevCode] = useState(params.devCode)
   const { signIn } = useSession()
   const [code, setCode] = useState('')
   const [wait, setWait] = useState(RESEND_AFTER)
@@ -47,13 +51,18 @@ export default function Verify() {
 
   const resend = useMutation({
     mutationFn: () => unwrap(api.POST('/auth/code', { body: { channel, identifier } })),
-    onSuccess: () => setWait(RESEND_AFTER),
+    onSuccess: ({ data }) => {
+      setWait(RESEND_AFTER)
+      setDevCode(data.dev_code ?? undefined)
+    },
   })
 
   const onChange = (value: string) => {
     setCode(value)
     if (value.length === 6 && !verify.isPending) verify.mutate(value)
   }
+
+  useDevCodeAutofill(devCode, onChange)
 
   return (
     <Screen
