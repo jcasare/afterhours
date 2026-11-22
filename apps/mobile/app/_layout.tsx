@@ -10,7 +10,7 @@ import { GeistMono_400Regular } from '@expo-google-fonts/geist-mono/400Regular'
 import { GeistMono_500Medium } from '@expo-google-fonts/geist-mono/500Medium'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useFonts } from 'expo-font'
-import { Stack } from 'expo-router'
+import { Stack, useRouter, useSegments } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
@@ -48,20 +48,32 @@ export default function RootLayout() {
 function Navigator() {
   const { status, me } = useSession()
   const { theme } = useUniwind()
+  const router = useRouter()
+  const segments = useSegments()
   const ready = status !== 'loading'
+  const signedIn = status === 'signed-in'
+  const onboarding = signedIn && Boolean(me?.needs_onboarding)
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync()
   }, [ready])
 
-  if (!ready) return null
+  // Guards hide screens; this moves the user to the start of the area they now belong in.
+  useEffect(() => {
+    if (!ready) return
+    const area = segments[0]
 
-  const signedIn = status === 'signed-in'
-  const onboarding = signedIn && Boolean(me?.needs_onboarding)
+    if (!signedIn && area !== '(auth)') router.replace('/welcome')
+    else if (onboarding && area !== '(onboarding)') router.replace('/campus')
+    else if (signedIn && !onboarding && (area === '(auth)' || area === '(onboarding)')) router.replace('/')
+  }, [ready, signedIn, onboarding, segments, router])
+
+  if (!ready) return null
 
   return (
     <>
       <Stack screenOptions={{ headerShown: false, animation: 'fade' }}>
+        <Stack.Screen name="+not-found" />
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
