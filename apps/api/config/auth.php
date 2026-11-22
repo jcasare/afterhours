@@ -120,6 +120,9 @@ return [
     // Countries we will text. Everything else is refused, which blocks SMS toll fraud.
     'sms_regions' => array_values(array_filter(explode(',', (string) env('AUTH_SMS_REGIONS', 'GH')))),
 
+    // Admin panel: authenticator-app 2-step is optional unless this is on. Never asked in local development.
+    'staff_mfa_required' => (bool) env('STAFF_MFA_REQUIRED', false),
+
     // Local development only: include codes in API responses so the app can fill them in.
     // Ignored unless APP_ENV=local.
     'expose_codes' => (bool) env('AUTH_EXPOSE_CODES', false),

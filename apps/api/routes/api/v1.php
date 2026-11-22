@@ -70,6 +70,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::middleware('auth:sanctum')->prefix('me')->name('me.')->group(function () {
     Route::get('/', [MeController::class, 'show'])->name('show');
     Route::patch('/', [MeController::class, 'update'])->name('update');
+    Route::delete('/', [MeController::class, 'destroy'])->middleware('throttle:auth')->name('destroy');
     Route::put('campus', [MyCampusController::class, 'update'])->name('campus.update');
     Route::post('campus/email', [MyCampusController::class, 'requestEmailCode'])
         ->middleware('throttle:auth-code')

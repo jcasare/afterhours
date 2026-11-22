@@ -6,8 +6,12 @@ it('lets staff with two-factor set up into the admin panel', function () {
     $this->actingAs(User::factory()->staff()->withTwoFactor()->create())->get('/admin')->assertOk();
 });
 
-it('sends staff without two-factor to set it up first', function () {
-    $this->actingAs(User::factory()->staff()->create())->get('/admin')->assertRedirectContains('multi-factor-authentication');
+it('suggests two-factor to staff without forcing it, and lets them snooze the banner', function () {
+    $staff = User::factory()->staff()->create();
+
+    $this->actingAs($staff)->get('/admin')->assertOk()->assertSee('Protect your admin account');
+    $this->actingAs($staff)->get('/admin/two-factor/later')->assertRedirect();
+    $this->actingAs($staff)->get('/admin')->assertOk()->assertDontSee('Protect your admin account');
 });
 
 it('keeps students out of the admin panel', function () {

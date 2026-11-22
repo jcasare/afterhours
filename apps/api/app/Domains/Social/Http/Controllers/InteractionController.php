@@ -24,7 +24,11 @@ class InteractionController extends Controller
             'events.*.dwell_ms' => ['nullable', 'integer', 'min:0', 'max:3600000'],
         ]);
 
-        $known = Post::whereIn('id', collect($validated['events'])->pluck('post_id')->unique())->pluck('id')->flip();
+        // Only posts this viewer can see, so nobody can inflate signals for content they cannot reach.
+        $known = Post::query()->visibleTo($request->user())
+            ->whereIn('posts.id', collect($validated['events'])->pluck('post_id')->unique())
+            ->pluck('posts.id')
+            ->flip();
         $now = now();
 
         $rows = collect($validated['events'])

@@ -2,7 +2,10 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\EditProfile;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Support\Facades\Route;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,8 +31,26 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            // Staff can remove content and suspend accounts, so an authenticator app is mandatory.
-            ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: true)
+            ->profile(EditProfile::class, isSimple: false)
+            // Opt-in, suggested by a banner. STAFF_MFA_REQUIRED=true enforces it. Off entirely in local development.
+            ->multiFactorAuthentication(
+                app()->isLocal() ? [] : [AppAuthentication::make()->recoverable()],
+                isRequired: ! app()->isLocal() && (bool) config('auth.staff_mfa_required'),
+            )
+            ->renderHook(PanelsRenderHook::CONTENT_START, fn () => view('filament.two-factor-suggestion', [
+                'show' => ! app()->isLocal()
+                    && auth()->user()?->getAppAuthenticationSecret() === null
+                    && ! session('two_factor_suggestion_dismissed'),
+                'setupUrl' => EditProfile::getUrl(),
+                'laterUrl' => route('filament.admin.two-factor-later'),
+            ]))
+            ->authenticatedRoutes(function () {
+                Route::get('two-factor/later', function () {
+                    session(['two_factor_suggestion_dismissed' => true]);
+
+                    return back();
+                })->name('two-factor-later');
+            })
             ->colors(config('design_tokens.colors'))
             ->font(config('design_tokens.font'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
