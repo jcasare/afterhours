@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Domains\Notifications\Enums;
+
+enum ActivityType: string
+{
+    case Reaction = 'reaction';
+    case Comment = 'comment';
+    case Reply = 'reply';
+    case Follow = 'follow';
+
+    public function settingColumn(): string
+    {
+        return match ($this) {
+            self::Reaction => 'push_reactions',
+            self::Comment => 'push_comments',
+            self::Reply => 'push_replies',
+            self::Follow => 'push_follows',
+        };
+    }
+
+    /** "Ama 🔥 your post", "Ama and 3 others 🔥 your post", "Kofi replied: “…”" */
+    public function sentence(string $actor, int $others, ?string $preview): string
+    {
+        $who = $others > 0 ? "{$actor} and {$others} ".($others === 1 ? 'other' : 'others') : $actor;
+        $quote = $preview ? ': “'.mb_strimwidth($preview, 0, 80, '…').'”' : '';
+
+        return match ($this) {
+            self::Reaction => "{$who} reacted to your post",
+            self::Comment => "{$who} commented{$quote}",
+            self::Reply => "{$who} replied{$quote}",
+            self::Follow => "{$who} started following you",
+        };
+    }
+}

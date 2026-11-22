@@ -3,6 +3,9 @@
 use App\Domains\Campus\Http\Controllers\CampusController;
 use App\Domains\Campus\Http\Controllers\MyCampusController;
 use App\Domains\Media\Http\Controllers\MediaController;
+use App\Domains\Notifications\Http\Controllers\ActivityController;
+use App\Domains\Notifications\Http\Controllers\NotificationSettingsController;
+use App\Domains\Notifications\Http\Controllers\PushTokenController;
 use App\Domains\Safety\Http\Controllers\BlockController;
 use App\Domains\Safety\Http\Controllers\ReportController;
 use App\Domains\Social\Http\Controllers\CommentController;
@@ -87,6 +90,14 @@ Route::middleware('auth:sanctum')->prefix('me')->name('me.')->group(function () 
     Route::post('two-step/backup-codes', [TwoStepSettingsController::class, 'regenerate'])->middleware('throttle:auth')->name('two-step.codes');
     Route::post('two-step/disable-code', [TwoStepSettingsController::class, 'sendDisableCode'])->middleware('throttle:auth-code')->name('two-step.disable-code');
     Route::delete('two-step', [TwoStepSettingsController::class, 'disable'])->middleware('throttle:auth')->name('two-step.disable');
+
+    Route::get('activity', [ActivityController::class, 'index'])->name('activity.index');
+    Route::get('activity/unread', [ActivityController::class, 'unread'])->name('activity.unread');
+    Route::post('activity/read', [ActivityController::class, 'markRead'])->name('activity.read');
+    Route::get('notification-settings', [NotificationSettingsController::class, 'show'])->name('notification-settings.show');
+    Route::patch('notification-settings', [NotificationSettingsController::class, 'update'])->name('notification-settings.update');
+    Route::put('push-token', [PushTokenController::class, 'update'])->name('push-token.update');
+    Route::delete('push-token', [PushTokenController::class, 'destroy'])->name('push-token.destroy');
 
     Route::get('devices', [DeviceController::class, 'index'])->name('devices.index');
     Route::delete('devices/{device}', [DeviceController::class, 'destroy'])->whereNumber('device')->name('devices.destroy');

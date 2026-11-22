@@ -10,6 +10,7 @@ use App\Domains\Identity\Models\Profile;
 use App\Domains\Identity\Models\UserDevice;
 use App\Domains\Identity\Models\UserIdentity;
 use App\Domains\Media\Models\Media;
+use App\Domains\Notifications\Models\NotificationSettings;
 use App\Domains\Social\Models\Post;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
@@ -85,6 +86,17 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function identities(): HasMany
     {
         return $this->hasMany(UserIdentity::class);
+    }
+
+    public function notificationPreferences(): HasOne
+    {
+        return $this->hasOne(NotificationSettings::class);
+    }
+
+    /** Saved settings, or the defaults if the student never changed them. */
+    public function notificationSettings(): NotificationSettings
+    {
+        return $this->notificationPreferences ?? new NotificationSettings;
     }
 
     public function devices(): HasMany

@@ -2,6 +2,8 @@
 
 namespace App\Domains\Social\Actions;
 
+use App\Domains\Notifications\Actions\RecordActivity;
+use App\Domains\Notifications\Enums\ActivityType;
 use App\Domains\Social\Models\Comment;
 use App\Domains\Social\Models\Post;
 use App\Models\User;
@@ -10,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 final class AddComment
 {
+    public function __construct(private readonly RecordActivity $activity) {}
+
     public function __invoke(User $author, Post $post, string $body, ?string $parentId = null): Comment
     {
         $parent = $parentId ? $post->comments()->find($parentId) : null;
@@ -21,7 +25,7 @@ final class AddComment
         // Threads stay one level deep: a reply to a reply joins the same thread.
         $root = $parent?->parent_id ? $parent->parent : $parent;
 
-        return DB::transaction(function () use ($author, $post, $body, $root) {
+        $comment = DB::transaction(function () use ($author, $post, $body, $root) {
             $comment = $post->comments()->create([
                 'author_id' => $author->id,
                 'parent_id' => $root?->id,
@@ -33,5 +37,15 @@ final class AddComment
 
             return $comment;
         });
+
+        // Replies tell the thread starter; the post author hears about every comment, but only once.
+        if ($root) {
+            ($this->activity)($root->author, ActivityType::Reply, $author, $root, $body);
+        }
+        if (! $root || ! $root->author->is($post->author)) {
+            ($this->activity)($post->author, ActivityType::Comment, $author, $post, $body);
+        }
+
+        return $comment;
     }
 }
