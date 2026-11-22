@@ -2,6 +2,8 @@ import { router } from 'expo-router'
 import { Pressable, View } from 'react-native'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 import { tokens } from '@afterhours/design-tokens'
+import { LockKeyhole } from '@/components/icons'
+import { Sticker } from '@/components/Sticker'
 import { Text } from '@/components/ui/text'
 import { haptics } from '@/lib/haptics'
 import { usePreferences } from '@/lib/preferences'
@@ -23,10 +25,10 @@ export function SecurityNudge() {
         onPress={() => router.push('/security')}
         className="bg-card flex-row items-center gap-3 rounded-lg p-4 active:opacity-90"
       >
-        <Text className="text-2xl">🔐</Text>
+        <Sticker icon={LockKeyhole} size="sm" />
         <View className="flex-1 gap-0.5">
-          <Text className="text-fg-strong font-bold">Lock your account against SIM swaps</Text>
-          <Text className="text-muted-foreground text-sm">Turn on 2-step verification. It takes a minute.</Text>
+          <Text className="text-fg-strong font-bold">SIM swap? Not today.</Text>
+          <Text className="text-muted-foreground text-sm">Turn on 2-step so a stolen number can't get you. Takes a minute.</Text>
         </View>
         <Pressable
           accessibilityLabel="Remind me later"

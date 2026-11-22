@@ -4,7 +4,9 @@ import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { CodeField } from '@/components/CodeField'
 import { FieldError } from '@/components/FieldError'
+import { Fingerprint, KeyRound } from '@/components/icons'
 import { Loader } from '@/components/Loader'
+import { Sticker } from '@/components/Sticker'
 import { Screen } from '@/components/Screen'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -73,20 +75,20 @@ export default function TwoStep() {
             </Button>
           )}
           <Button variant="ghost" onPress={() => setUseBackup((v) => !v)}>
-            <Text>{useBackup ? 'Use a code instead' : 'Use a backup code'}</Text>
+            <Text>{useBackup ? 'Use a code instead' : 'Use a spare key'}</Text>
           </Button>
         </>
       }
     >
       <View className="gap-2">
-        <Text className="text-3xl">🔐</Text>
-        <Text className="text-fg-strong text-4xl font-extrabold tracking-tight">One more step</Text>
+        <Sticker icon={useBackup ? KeyRound : Fingerprint} />
+        <Text className="text-fg-strong mt-2 text-4xl font-extrabold tracking-tight">Quick vibe check</Text>
         <Text className="text-muted-foreground text-base">
           {useBackup ? (
-            'Enter one of the backup codes you saved when you turned on 2-step verification.'
+            'Drop one of your spare keys from when you turned on 2-step.'
           ) : (
             <>
-              This is a new device, so we sent a code to <Text className="text-fg font-semibold">{sentTo}</Text> too.
+              New device, who dis? We sent a code to <Text className="text-fg font-semibold">{sentTo}</Text> to make sure it's you.
             </>
           )}
         </Text>

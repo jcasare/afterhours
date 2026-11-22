@@ -5,7 +5,8 @@ import { Pressable, Share, View } from 'react-native'
 import { withUniwind } from 'uniwind'
 import { CodeField } from '@/components/CodeField'
 import { FieldError } from '@/components/FieldError'
-import { X } from '@/components/icons'
+import { KeyRound, ShieldAlert, ShieldCheck, X } from '@/components/icons'
+import { Sticker } from '@/components/Sticker'
 import { Skeleton } from '@/components/Loader'
 import { Screen } from '@/components/Screen'
 import { Sheet } from '@/components/Sheet'
@@ -50,14 +51,14 @@ export default function Security() {
       </View>
 
       <View className={cn('gap-2 rounded-xl p-5', me.security.two_step_enabled ? 'bg-card' : 'bg-highlight')}>
-        <Text className="text-3xl">{me.security.two_step_enabled ? '🛡️' : '🔓'}</Text>
-        <Text className={cn('text-xl font-bold', me.security.two_step_enabled ? 'text-fg-strong' : 'text-on-highlight')}>
-          {me.security.two_step_enabled ? '2-step verification is on' : 'Lock your account against SIM swaps'}
+        <Sticker icon={me.security.two_step_enabled ? ShieldCheck : ShieldAlert} tone={me.security.two_step_enabled ? 'primary' : 'muted'} />
+        <Text className={cn('mt-2 text-2xl font-extrabold tracking-tight', me.security.two_step_enabled ? 'text-fg-strong' : 'text-on-highlight')}>
+          {me.security.two_step_enabled ? "You're locked in." : 'SIM swap? Not today.'}
         </Text>
         <Text className={cn('text-sm', me.security.two_step_enabled ? 'text-muted-foreground' : 'text-on-highlight')}>
           {me.security.two_step_enabled
-            ? 'New devices need a code from your other contact, or a backup code.'
-            : 'If someone takes over your number or inbox, they still cannot get in without your other contact.'}
+            ? '2-step is on. New devices need a code from your other contact, or a spare key.'
+            : "Turn on 2-step and even someone with your number or inbox can't get in."}
         </Text>
       </View>
 
@@ -229,15 +230,15 @@ function BackupCodes({ codes, onDone }: { codes: string[]; onDone: () => void })
     <Screen
       footer={
         <Button size="lg" onPress={onDone}>
-          <Text>I've saved them</Text>
+          <Text>Saved them</Text>
         </Button>
       }
     >
       <View className="gap-2">
-        <Text className="text-3xl">🗝️</Text>
-        <Text className="text-fg-strong text-3xl font-extrabold tracking-tight">Save your backup codes</Text>
+        <Sticker icon={KeyRound} size="lg" />
+        <Text className="text-fg-strong mt-2 text-3xl font-extrabold tracking-tight">Your spare keys</Text>
         <Text className="text-muted-foreground">
-          Each one gets you in once if you lose your phone or email. We will not show them again.
+          Lost your phone or email? Each code gets you in once. Screenshot them or stash them somewhere safe. We won't show them again.
         </Text>
       </View>
       <View className="bg-card flex-row flex-wrap gap-y-3 rounded-xl p-5">
