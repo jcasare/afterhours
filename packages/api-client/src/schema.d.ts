@@ -661,6 +661,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listConversations"];
+        put?: never;
+        post: operations["startConversation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/conversations/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["unreadConversations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/conversations/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startGroup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/conversations/{conversation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation: string;
+            };
+            cookie?: never;
+        };
+        get: operations["getConversation"];
+        put?: never;
+        post?: never;
+        delete: operations["leaveConversation"];
+        options?: never;
+        head?: never;
+        patch: operations["muteConversation"];
+        trace?: never;
+    };
+    "/conversations/{conversation}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["acceptConversation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/conversations/{conversation}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markConversationRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/conversations/{conversation}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation: string;
+            };
+            cookie?: never;
+        };
+        get: operations["listMessages"];
+        put?: never;
+        post: operations["sendMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages/{message}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteMessage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages/{message}/reaction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reactToMessage"];
+        post?: never;
+        delete: operations["unreactToMessage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reports": {
         parameters: {
             query?: never;
@@ -710,6 +864,54 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        Conversation: {
+            id: string;
+            /** @enum {string} */
+            type: "direct" | "group";
+            title: string | null;
+            members: components["schemas"]["Author"][];
+            members_count: number;
+            /** @enum {string} */
+            state: "active" | "requested";
+            muted: boolean;
+            unread_count: number;
+            last_message: null | {
+                id: string;
+                /** @enum {string} */
+                type: "text" | "photo" | "video";
+                preview: string | null;
+                is_mine: boolean;
+                /** Format: date-time */
+                created_at: string;
+            };
+            /** Format: date-time */
+            last_message_at: string | null;
+        };
+        Message: {
+            id: string;
+            client_id: string;
+            /** @enum {string} */
+            type: "text" | "photo" | "video";
+            body: string | null;
+            sender: components["schemas"]["Author"] | null;
+            is_mine: boolean;
+            media: components["schemas"]["Media"] | null;
+            /** @description Hidden until a message request is accepted */
+            media_hidden: boolean;
+            reply_to: null | {
+                id: string;
+                preview: string;
+                sender_name: string | null;
+            };
+            reactions: {
+                type: components["schemas"]["ReactionType"];
+                count: number;
+                mine: boolean;
+            }[];
+            deleted: boolean;
+            /** Format: date-time */
+            created_at: string;
+        };
         Activity: {
             id: number;
             /** @enum {string} */
@@ -728,6 +930,7 @@ export interface components {
             push_comments?: boolean;
             push_replies?: boolean;
             push_follows?: boolean;
+            push_messages?: boolean;
             quiet_hours?: boolean;
             quiet_start?: number;
             quiet_end?: number;
@@ -815,12 +1018,20 @@ export interface components {
         Media: {
             id: string;
             /** @enum {string} */
-            kind: "image";
-            url: string;
-            full_url: string;
+            kind: "image" | "video";
+            /**
+             * @description Videos transcode in the background
+             * @enum {string}
+             */
+            status: "ready" | "processing" | "failed";
+            /** @description Null while a video is processing */
+            url: string | null;
+            full_url: string | null;
+            /** @description Poster frame for videos */
             thumb_url: string;
             width: number;
             height: number;
+            duration_ms: number | null;
         };
         /**
          * @description for_you is the campus feed until ranking v1 personalises it
@@ -933,6 +1144,28 @@ export interface components {
         };
     };
     responses: {
+        /** @description A conversation */
+        Conversation: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["Conversation"];
+                };
+            };
+        };
+        /** @description A message */
+        Message: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["Message"];
+                };
+            };
+        };
         /** @description Unread activity */
         UnreadCount: {
             headers: {
@@ -1798,7 +2031,7 @@ export interface operations {
             content: {
                 "multipart/form-data": {
                     /** @enum {string} */
-                    purpose: "post" | "avatar";
+                    purpose: "post" | "avatar" | "message";
                     /** Format: binary */
                     file: string;
                 };
@@ -2190,6 +2423,313 @@ export interface operations {
             };
         };
     };
+    listConversations: {
+        parameters: {
+            query?: {
+                state?: "active" | "requested";
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Inbox, most recent first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Conversation"][];
+                        meta: components["schemas"]["CursorMeta"];
+                    };
+                };
+            };
+        };
+    };
+    startConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    username: string;
+                };
+            };
+        };
+        responses: {
+            201: components["responses"]["Conversation"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    unreadConversations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Conversations with unread messages, and pending requests */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            conversations: number;
+                            requests: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    startGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    usernames: string[];
+                };
+            };
+        };
+        responses: {
+            201: components["responses"]["Conversation"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Conversation"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    leaveConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Declined or left */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    muteConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    muted: boolean;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Conversation"];
+        };
+    };
+    acceptConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Conversation"];
+        };
+    };
+    markConversationRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    message_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Read marker moved forward */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMessages: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Only messages newer than this id */
+                after?: string;
+            };
+            header?: never;
+            path: {
+                conversation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Newest first, or oldest-first new messages when `after` is given */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Message"][];
+                        meta?: components["schemas"]["CursorMeta"];
+                    };
+                };
+            };
+        };
+    };
+    sendMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    client_id: string;
+                    /** @enum {string} */
+                    type: "text" | "photo" | "video";
+                    body?: string;
+                    media_id?: string;
+                    reply_to_id?: string;
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["Message"];
+            201: components["responses"]["Message"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted for everyone */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reactToMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    type: components["schemas"]["ReactionType"];
+                };
+            };
+        };
+        responses: {
+            /** @description Reacted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unreactToMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     report: {
         parameters: {
             query?: never;
@@ -2201,7 +2741,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    subject_type: "post" | "comment" | "user";
+                    subject_type: "post" | "comment" | "user" | "message";
                     subject_id: string;
                     reason: components["schemas"]["ReportReason"];
                     details?: string;

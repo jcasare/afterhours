@@ -14,6 +14,7 @@ import { Text } from '@/components/ui/text'
 import { useBlock, useReport, useUserPosts } from '@/features/feed/api'
 import { PostCard } from '@/features/feed/PostCard'
 import { REPORT_REASONS } from '@/features/feed/types'
+import { useStartChat } from '@/features/messaging/api'
 import { useFollow, useProfile, useUnblock } from '@/features/profile/api'
 import { haptics } from '@/lib/haptics'
 import { compactCount } from '@/lib/time'
@@ -28,6 +29,7 @@ export default function UserProfile() {
   const posts = useUserPosts(username)
   const follow = useFollow(username)
   const unblock = useUnblock(username)
+  const startChat = useStartChat()
   const [menu, setMenu] = useState<'menu' | 'report' | null>(null)
   const block = useBlock()
   const report = useReport()
@@ -123,15 +125,28 @@ export default function UserProfile() {
                     <Text>Unblock</Text>
                   </Button>
                 ) : (
-                  <Button
-                    variant={p.viewer.is_following ? 'outline' : 'default'}
-                    onPress={() => {
-                      haptics.selection()
-                      follow.mutate(!p.viewer.is_following)
-                    }}
-                  >
-                    <Text>{p.viewer.is_following ? 'Following' : p.viewer.follows_you ? 'Follow back' : 'Follow'}</Text>
-                  </Button>
+                  <View className="flex-row gap-3">
+                    <Button
+                      className="flex-1"
+                      variant={p.viewer.is_following ? 'outline' : 'default'}
+                      onPress={() => {
+                        haptics.selection()
+                        follow.mutate(!p.viewer.is_following)
+                      }}
+                    >
+                      <Text>{p.viewer.is_following ? 'Following' : p.viewer.follows_you ? 'Follow back' : 'Follow'}</Text>
+                    </Button>
+                    <Button
+                      className="flex-1"
+                      variant="secondary"
+                      loading={startChat.isPending}
+                      onPress={() =>
+                        startChat.mutate(username, { onSuccess: (c) => router.push({ pathname: '/chat/[id]', params: { id: c.id } }) })
+                      }
+                    >
+                      <Text>Message</Text>
+                    </Button>
+                  </View>
                 )}
               </>
             ) : (

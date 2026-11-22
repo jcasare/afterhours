@@ -12,7 +12,8 @@ import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { useFeed } from '@/features/feed/api'
 import { useUnreadCount } from '@/features/notifications/api'
-import { BellButton } from '@/features/notifications/BellButton'
+import { BellButton, ChatButton } from '@/features/notifications/BellButton'
+import { useUnreadChats } from '@/features/messaging/api'
 import { PostCard, PostCardSkeleton } from '@/features/feed/PostCard'
 import type { FeedTab } from '@/features/feed/types'
 import { useImpressions } from '@/features/feed/useImpressions'
@@ -45,6 +46,7 @@ export default function Home() {
   const feed = useFeed(tab)
   const impressions = useImpressions(`feed:${tab}`)
   const unread = useUnreadCount()
+  const chats = useUnreadChats()
   const posts = useMemo(() => feed.data?.pages.flatMap((p) => p.data) ?? [], [feed.data])
 
   const compose = () => router.push(me?.is_campus_verified ? '/compose' : '/verify-campus')
@@ -73,7 +75,10 @@ export default function Home() {
                   {greeting()}, {me?.display_name?.split(' ')[0]}
                 </Text>
               </View>
-              <BellButton count={unread} />
+              <View className="flex-row gap-2">
+                <ChatButton count={(chats.data?.conversations ?? 0) + (chats.data?.requests ?? 0)} />
+                <BellButton count={unread} />
+              </View>
             </View>
             <VerifyCampusBanner />
             <SecurityNudge />

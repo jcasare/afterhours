@@ -56,7 +56,7 @@ export async function expectOk(promise: Promise<{ error?: unknown; response: Res
   if (error !== undefined || !response.ok) throw error ?? new Error(`Request failed (${response.status})`)
 }
 
-export type UploadPurpose = 'post' | 'avatar'
+export type UploadPurpose = 'post' | 'avatar' | 'message'
 
 /**
  * Multipart upload to /media. Expo's fetch needs a real Blob, so the file is wrapped in

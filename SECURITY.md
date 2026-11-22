@@ -37,11 +37,20 @@ How the platform protects students, what is still open, and what must be true be
 - Verification timestamps, staff and status flags are never mass-assignable.
 - Account deletion in the app (type your username to confirm) removes the account, its content and its files, and corrects counts on other people's posts.
 
+### Messaging
+
+- Conversations are visible only to participants; outsiders get 404. Blocks stop new chats and new messages.
+- Messages from outside the recipient's chosen audience become requests: capped at five until accepted, photos and videos hidden until accepted, pushes say "New message request" with no preview.
+- Sends are idempotent on a client id. Senders can delete for everyone, which also deletes the media.
+- Participants can report a message; moderators see that message only.
+- Not end-to-end encrypted in the MVP (see Known gaps).
+
 ### Uploads
 
 - Images are re-encoded to WebP, which strips EXIF (including GPS). Originals are never stored.
 - Pixel cap checked from the header before decoding, to stop decompression bombs. Size and type limits.
-- Uploads never attached to a post or profile are deleted after 24 hours.
+- Uploads never attached to a post, profile or message are deleted after 24 hours.
+- Videos (messages only, up to 30 s) are probed with ffprobe, then transcoded in the background to H.264 at up to 720p with metadata stripped; the original upload is deleted. Commands are run as argument arrays, never through a shell.
 
 ### Platform
 
@@ -69,7 +78,8 @@ How the platform protects students, what is still open, and what must be true be
 - [ ] `CORS_ALLOWED_ORIGINS` set to the real web origins
 - [ ] HTTPS everywhere, HSTS on the load balancer, `SESSION_SECURE_COOKIE=true`
 - [ ] `MEDIA_DISK` on S3-compatible storage with signed URLs and a CDN
-- [ ] Scheduler running (orphan media and expired token pruning) and a queue worker running
+- [ ] Scheduler running (orphan media, expired tokens, old activity) and a queue worker running, with a long enough timeout for video transcodes
+- [ ] `ffmpeg` and `ffprobe` installed on API and worker hosts (`FFMPEG_BINARY`, `FFPROBE_BINARY` if not on PATH)
 - [ ] Redis for cache, sessions and queues, not reachable from the internet
 - [ ] Database backups encrypted and restore-tested
 - [ ] Google and Apple client IDs set; Sign in with Apple configured for the bundle ID

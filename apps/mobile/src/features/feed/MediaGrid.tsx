@@ -29,7 +29,7 @@ export function MediaGrid({ media }: { media: Post['media'] }) {
 
   if (media.length === 1) {
     const [only] = media
-    return <Photo uri={only.url} thumb={only.thumb_url} aspect={Math.min(Math.max(only.width / only.height, 0.75), 1.9)} />
+    return <Photo uri={only.url ?? only.thumb_url} thumb={only.thumb_url} aspect={Math.min(Math.max(only.width / only.height, 0.75), 1.9)} />
   }
 
   const rows = media.length === 2 ? [media] : media.length === 3 ? [media.slice(0, 1), media.slice(1)] : [media.slice(0, 2), media.slice(2)]
@@ -40,7 +40,7 @@ export function MediaGrid({ media }: { media: Post['media'] }) {
         <View key={i} className="flex-row" style={{ gap: GAP }}>
           {row.map((item) => (
             <View key={item.id} className="flex-1">
-              <Photo uri={item.url} thumb={item.thumb_url} aspect={rows.length === 1 ? 0.8 : row.length === 1 ? 1.8 : 1.3} rounded={false} />
+              <Photo uri={item.url ?? item.thumb_url} thumb={item.thumb_url} aspect={rows.length === 1 ? 0.8 : row.length === 1 ? 1.8 : 1.3} rounded={false} />
             </View>
           ))}
         </View>

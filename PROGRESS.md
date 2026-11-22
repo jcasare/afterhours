@@ -119,6 +119,16 @@ Known gaps:
 - Push tokens need an EAS project (`eas init`, then `EAS_PROJECT_ID`); Android needs a development build (Expo Go on Android cannot receive pushes).
 - Verified: 119 Pest tests, type-check, Android bundle.
 
+## 2026-11-23 · Messaging (branch `feature/messaging`)
+
+- API: direct and group chats, message requests by the recipient's audience (capped at 5, media hidden until accepted), blocks, idempotent sends, replies, reactions, delete for everyone, read markers, unread counts, mute, accept, leave, polling with `after`, reports on messages.
+- Photos and videos: videos up to 30 s probed with ffprobe, poster made in PHP, transcoded to H.264 720p in the background, originals dropped.
+- Pushes: mutes, messages switch, quiet hours, per-chat collapse; requests never preview.
+- Mobile: inbox with Chats and Requests, chat screen with instant sending and retry, photo and video bubbles with processing state, full-screen viewer and player, long-press reactions, reply, copy, delete, report; Message button on profiles; chat badge on Home.
+- EAS project `@iscript-systems/afterhours` set via `EAS_PROJECT_ID` and `EXPO_OWNER`.
+- Verified: 131 Pest tests (including a real ffmpeg transcode), type-check, Android bundle.
+- Realtime is polling (3 s in a chat, 15 to 20 s for the inbox) until Reverb; typing indicators and voice notes come with it.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).

@@ -32,7 +32,13 @@ const PROFILE_AUDIENCE: { value: Audience; label: string }[] = [
   { value: 'followers', label: '👥 Followers' },
 ]
 
-const MESSAGE_AUDIENCE: { value: Audience; label: string }[] = [...PROFILE_AUDIENCE, { value: 'nobody', label: '🔕 Nobody' }]
+// For messages, "followers" means people you follow: the ones you chose to trust.
+const MESSAGE_AUDIENCE: { value: Audience; label: string }[] = [
+  { value: 'everyone', label: '🌍 Everyone' },
+  { value: 'campus', label: '🏫 My campus' },
+  { value: 'followers', label: '👥 People I follow' },
+  { value: 'nobody', label: '🔕 Requests only' },
+]
 
 export default function EditProfile() {
   const { me } = useSession()

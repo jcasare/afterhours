@@ -79,7 +79,7 @@ export function useDeletePost() {
 
 export function useReport() {
   return useMutation({
-    mutationFn: (body: { subject_type: 'post' | 'comment' | 'user'; subject_id: string; reason: Schemas['ReportReason'] }) =>
+    mutationFn: (body: { subject_type: 'post' | 'comment' | 'user' | 'message'; subject_id: string; reason: Schemas['ReportReason'] }) =>
       unwrap(api.POST('/reports', { body })),
   })
 }

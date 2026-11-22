@@ -542,7 +542,7 @@ paths:
               type: object
               required: [purpose, file]
               properties:
-                purpose: { type: string, enum: [post, avatar] }
+                purpose: { type: string, enum: [post, avatar, message] }
                 file: { type: string, format: binary }
       responses:
         "201":
@@ -757,6 +757,193 @@ paths:
       responses:
         "204": { description: Unblocked }
 
+  /conversations:
+    get:
+      operationId: listConversations
+      parameters:
+        - { name: state, in: query, schema: { type: string, enum: [active, requested], default: active } }
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Inbox, most recent first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Conversation" } }
+                  meta: { $ref: "#/components/schemas/CursorMeta" }
+    post:
+      operationId: startConversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username]
+              properties:
+                username: { type: string }
+      responses:
+        "201": { $ref: "#/components/responses/Conversation" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /conversations/unread:
+    get:
+      operationId: unreadConversations
+      responses:
+        "200":
+          description: Conversations with unread messages, and pending requests
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [conversations, requests]
+                    properties:
+                      conversations: { type: integer }
+                      requests: { type: integer }
+
+  /conversations/groups:
+    post:
+      operationId: startGroup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, usernames]
+              properties:
+                title: { type: string, maxLength: 60 }
+                usernames: { type: array, items: { type: string }, maxItems: 49 }
+      responses:
+        "201": { $ref: "#/components/responses/Conversation" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /conversations/{conversation}:
+    parameters:
+      - { name: conversation, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getConversation
+      responses:
+        "200": { $ref: "#/components/responses/Conversation" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: muteConversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [muted]
+              properties:
+                muted: { type: boolean }
+      responses:
+        "200": { $ref: "#/components/responses/Conversation" }
+    delete:
+      operationId: leaveConversation
+      responses:
+        "204": { description: Declined or left }
+
+  /conversations/{conversation}/accept:
+    parameters:
+      - { name: conversation, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: acceptConversation
+      responses:
+        "200": { $ref: "#/components/responses/Conversation" }
+
+  /conversations/{conversation}/read:
+    parameters:
+      - { name: conversation, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: markConversationRead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message_id]
+              properties:
+                message_id: { type: string }
+      responses:
+        "204": { description: Read marker moved forward }
+
+  /conversations/{conversation}/messages:
+    parameters:
+      - { name: conversation, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listMessages
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+        - { name: after, in: query, schema: { type: string }, description: Only messages newer than this id, oldest first }
+      responses:
+        "200":
+          description: Newest first, or oldest-first new messages when `after` is given
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/Message" } }
+                  meta: { $ref: "#/components/schemas/CursorMeta" }
+    post:
+      operationId: sendMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [client_id, type]
+              properties:
+                client_id: { type: string, maxLength: 40 }
+                type: { type: string, enum: [text, photo, video] }
+                body: { type: string, maxLength: 4000 }
+                media_id: { type: string }
+                reply_to_id: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+        "201": { $ref: "#/components/responses/Message" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /messages/{message}:
+    delete:
+      operationId: deleteMessage
+      parameters:
+        - { name: message, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Deleted for everyone }
+
+  /messages/{message}/reaction:
+    parameters:
+      - { name: message, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: reactToMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: { $ref: "#/components/schemas/ReactionType" }
+      responses:
+        "204": { description: Reacted }
+    delete:
+      operationId: unreactToMessage
+      responses:
+        "204": { description: Removed }
+
   /reports:
     post:
       operationId: report
@@ -768,7 +955,7 @@ paths:
               type: object
               required: [subject_type, subject_id, reason]
               properties:
-                subject_type: { type: string, enum: [post, comment, user] }
+                subject_type: { type: string, enum: [post, comment, user, message] }
                 subject_id: { type: string }
                 reason: { $ref: "#/components/schemas/ReportReason" }
                 details: { type: string, maxLength: 500 }
@@ -830,6 +1017,24 @@ components:
       schema: { type: string }
 
   responses:
+    Conversation:
+      description: A conversation
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: "#/components/schemas/Conversation" }
+    Message:
+      description: A message
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: "#/components/schemas/Message" }
     UnreadCount:
       description: Unread activity
       content:
@@ -969,6 +1174,64 @@ components:
             type: array
             items: { type: string }
 
+    Conversation:
+      type: object
+      required: [id, type, title, members, members_count, state, muted, unread_count, last_message, last_message_at]
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [direct, group] }
+        title: { type: ["string", "null"] }
+        members: { type: array, items: { $ref: "#/components/schemas/Author" } }
+        members_count: { type: integer }
+        state: { type: string, enum: [active, requested] }
+        muted: { type: boolean }
+        unread_count: { type: integer }
+        last_message:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [id, type, preview, is_mine, created_at]
+              properties:
+                id: { type: string }
+                type: { type: string, enum: [text, photo, video] }
+                preview: { type: ["string", "null"] }
+                is_mine: { type: boolean }
+                created_at: { type: string, format: date-time }
+        last_message_at: { type: ["string", "null"], format: date-time }
+
+    Message:
+      type: object
+      required: [id, client_id, type, body, sender, is_mine, media, media_hidden, reply_to, reactions, deleted, created_at]
+      properties:
+        id: { type: string }
+        client_id: { type: string }
+        type: { type: string, enum: [text, photo, video] }
+        body: { type: ["string", "null"] }
+        sender: { oneOf: [{ $ref: "#/components/schemas/Author" }, { type: "null" }] }
+        is_mine: { type: boolean }
+        media: { oneOf: [{ $ref: "#/components/schemas/Media" }, { type: "null" }] }
+        media_hidden: { type: boolean, description: Hidden until a message request is accepted }
+        reply_to:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [id, preview, sender_name]
+              properties:
+                id: { type: string }
+                preview: { type: string }
+                sender_name: { type: ["string", "null"] }
+        reactions:
+          type: array
+          items:
+            type: object
+            required: [type, count, mine]
+            properties:
+              type: { $ref: "#/components/schemas/ReactionType" }
+              count: { type: integer }
+              mine: { type: boolean }
+        deleted: { type: boolean }
+        created_at: { type: string, format: date-time }
+
     Activity:
       type: object
       required: [id, type, actors, actors_count, text, url, read, updated_at]
@@ -991,6 +1254,7 @@ components:
         push_comments: { type: boolean }
         push_replies: { type: boolean }
         push_follows: { type: boolean }
+        push_messages: { type: boolean }
         quiet_hours: { type: boolean }
         quiet_start: { type: integer, minimum: 0, maximum: 23 }
         quiet_end: { type: integer, minimum: 0, maximum: 23 }
@@ -1118,15 +1382,17 @@ components:
 
     Media:
       type: object
-      required: [id, kind, url, full_url, thumb_url, width, height]
+      required: [id, kind, status, url, full_url, thumb_url, width, height, duration_ms]
       properties:
         id: { type: string }
-        kind: { type: string, enum: [image] }
-        url: { type: string }
-        full_url: { type: string }
-        thumb_url: { type: string }
+        kind: { type: string, enum: [image, video] }
+        status: { type: string, enum: [ready, processing, failed], description: Videos transcode in the background }
+        url: { type: ["string", "null"], description: Null while a video is processing }
+        full_url: { type: ["string", "null"] }
+        thumb_url: { type: string, description: Poster frame for videos }
         width: { type: integer }
         height: { type: integer }
+        duration_ms: { type: ["integer", "null"] }
 
     FeedTab:
       type: string
