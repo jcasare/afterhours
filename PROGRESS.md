@@ -159,6 +159,7 @@ Known gaps:
 
 - `php artisan dev:seed --for=<your username> [--fresh]`: 12 KNUST students with bios and vibes, a follow graph, 18 posts with hashtags, comments and reactions spread over three days, three DMs, a group chat and a message request aimed at your account, plus activity on your own posts. Runs through the real actions; push and broadcasts are muted; local only.
 - Seeded people sign in with `handle@st.knust.edu.gh` (dots and underscores dropped); codes land in Mailpit.
+- `pnpm share`: Cloudflare quick tunnels for the API and Reverb, points both .env files at them, starts Metro with `--tunnel`, restores the .env files on exit (or on the next run after a crash). Needs `brew install cloudflared`.
 - Verified: 152 Pest tests.
 
 ## Next

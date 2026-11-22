@@ -6,6 +6,7 @@
     "postinstall": "pnpm --filter @afterhours/design-tokens build",
     "dev": "concurrently --kill-others-on-fail -n api,web,tokens,types -c \"#a4d100,#4ab2ef,#fcab00,#fd6a76\" \"composer --working-dir=apps/api run dev\" \"pnpm --filter @afterhours/web dev\" \"pnpm --filter @afterhours/design-tokens dev\" \"pnpm --filter @afterhours/api-client dev\"",
     "dev:mobile": "pnpm --filter @afterhours/mobile start",
+    "share": "node scripts/share.mjs",
     "dev:web": "pnpm --filter @afterhours/web dev",
     "services": "docker compose up -d",
     "tokens": "pnpm --filter @afterhours/design-tokens build",
