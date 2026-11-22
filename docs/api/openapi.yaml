@@ -87,10 +87,15 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "422": { $ref: "#/components/responses/ValidationError" }
 
-  /auth/google:
+  /auth/{provider}:
     post:
-      operationId: signInWithGoogle
+      operationId: signInWithProvider
       security: []
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema: { type: string, enum: [google, apple] }
       requestBody:
         required: true
         content:
@@ -101,6 +106,8 @@ paths:
               properties:
                 id_token: { type: string }
                 device_name: { type: string, maxLength: 100 }
+                nonce: { type: string, maxLength: 128, description: Raw nonce; the token must carry its SHA-256 (Apple) }
+                full_name: { type: string, maxLength: 120, description: Apple only shares the name on first sign-in }
       responses:
         "200": { $ref: "#/components/responses/AuthSession" }
         "201": { $ref: "#/components/responses/AuthSession" }
@@ -241,14 +248,39 @@ paths:
         "200": { $ref: "#/components/responses/Me" }
         "422": { $ref: "#/components/responses/ValidationError" }
 
+  /media:
+    post:
+      operationId: uploadMedia
+      description: Images are re-encoded to WebP (EXIF stripped). Avatars are cropped square.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [purpose, file]
+              properties:
+                purpose: { type: string, enum: [post, avatar] }
+                file: { type: string, format: binary }
+      responses:
+        "201":
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/Media" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
   /feed:
     get:
       operationId: getFeed
-      description: Planned (Phase 1 feed slice).
       parameters:
         - name: tab
           in: query
-          schema: { type: string, enum: [for_you, following, campus], default: for_you }
+          schema: { $ref: "#/components/schemas/FeedTab" }
         - $ref: "#/components/parameters/Cursor"
       responses:
         "200":
@@ -260,12 +292,76 @@ paths:
   /posts:
     post:
       operationId: createPost
-      description: Planned (Phase 1 feed slice).
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: "#/components/schemas/CreatePostRequest" }
+      responses:
+        "201": { $ref: "#/components/responses/Post" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /posts/{post}:
+    parameters:
+      - $ref: "#/components/parameters/PostId"
+    get:
+      operationId: getPost
+      responses:
+        "200": { $ref: "#/components/responses/Post" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deletePost
+      responses:
+        "204": { description: Deleted }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /posts/{post}/reaction:
+    parameters:
+      - $ref: "#/components/parameters/PostId"
+    put:
+      operationId: react
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: { $ref: "#/components/schemas/ReactionType" }
+      responses:
+        "200": { $ref: "#/components/responses/ReactionState" }
+    delete:
+      operationId: unreact
+      responses:
+        "200": { $ref: "#/components/responses/ReactionState" }
+
+  /posts/{post}/comments:
+    parameters:
+      - $ref: "#/components/parameters/PostId"
+    get:
+      operationId: listComments
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Top-level comments, oldest first, with up to 3 replies each
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommentPage" }
+    post:
+      operationId: addComment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, maxLength: 1000 }
+                parent_id: { type: ["string", "null"] }
       responses:
         "201":
           description: Created
@@ -275,52 +371,127 @@ paths:
                 type: object
                 required: [data]
                 properties:
-                  data: { $ref: "#/components/schemas/Post" }
+                  data: { $ref: "#/components/schemas/Comment" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "422": { $ref: "#/components/responses/ValidationError" }
 
-  /clubs/{handle}:
-    get:
-      operationId: getClub
-      description: Planned (Phase 2).
-      security: []
+  /comments/{comment}:
+    delete:
+      operationId: deleteComment
       parameters:
-        - name: handle
+        - name: comment
           in: path
           required: true
           schema: { type: string }
       responses:
+        "204": { description: Deleted, with its replies }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /users/{username}:
+    parameters:
+      - $ref: "#/components/parameters/Username"
+    get:
+      operationId: getProfile
+      responses:
         "200":
-          description: Public club profile
+          description: Profile as the viewer sees it
           content:
             application/json:
               schema:
                 type: object
                 required: [data]
                 properties:
-                  data: { $ref: "#/components/schemas/Club" }
+                  data: { $ref: "#/components/schemas/Profile" }
         "404": { $ref: "#/components/responses/NotFound" }
 
-  /events/{id}:
+  /users/{username}/posts:
+    parameters:
+      - $ref: "#/components/parameters/Username"
     get:
-      operationId: getEvent
-      description: Planned (Phase 4).
-      security: []
+      operationId: listUserPosts
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: string }
+        - $ref: "#/components/parameters/Cursor"
       responses:
         "200":
-          description: Public event page
+          description: Posts the viewer can see
           content:
             application/json:
-              schema:
-                type: object
-                required: [data]
-                properties:
-                  data: { $ref: "#/components/schemas/Event" }
+              schema: { $ref: "#/components/schemas/PostPage" }
+
+  /users/{username}/follow:
+    parameters:
+      - $ref: "#/components/parameters/Username"
+    put:
+      operationId: follow
+      responses:
+        "204": { description: Following }
+        "422": { $ref: "#/components/responses/ValidationError" }
+    delete:
+      operationId: unfollow
+      responses:
+        "204": { description: Not following }
+
+  /users/{username}/block:
+    parameters:
+      - $ref: "#/components/parameters/Username"
+    put:
+      operationId: block
+      responses:
+        "204": { description: Blocked; follows removed both ways }
+    delete:
+      operationId: unblock
+      responses:
+        "204": { description: Unblocked }
+
+  /reports:
+    post:
+      operationId: report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subject_type, subject_id, reason]
+              properties:
+                subject_type: { type: string, enum: [post, comment, user] }
+                subject_id: { type: string }
+                reason: { $ref: "#/components/schemas/ReportReason" }
+                details: { type: string, maxLength: 500 }
+      responses:
+        "201":
+          description: Filed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
         "404": { $ref: "#/components/responses/NotFound" }
+
+  /interactions:
+    post:
+      operationId: recordInteractions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [events]
+              properties:
+                session_id: { type: string, maxLength: 40 }
+                events:
+                  type: array
+                  maxItems: 50
+                  items:
+                    type: object
+                    required: [post_id, event]
+                    properties:
+                      post_id: { type: string }
+                      event: { type: string, enum: [impression, open, dwell, share, profile_visit, media_open] }
+                      surface: { type: string, maxLength: 30 }
+                      position: { type: integer }
+                      dwell_ms: { type: integer }
+      responses:
+        "204": { description: Recorded }
 
 components:
   securitySchemes:
@@ -332,6 +503,16 @@ components:
     Cursor:
       name: cursor
       in: query
+      schema: { type: string }
+    PostId:
+      name: post
+      in: path
+      required: true
+      schema: { type: string }
+    Username:
+      name: username
+      in: path
+      required: true
       schema: { type: string }
 
   responses:
@@ -359,6 +540,29 @@ components:
             required: [data]
             properties:
               data: { $ref: "#/components/schemas/Me" }
+    Post:
+      description: A post
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: "#/components/schemas/Post" }
+    ReactionState:
+      description: The viewer's reaction and the new total
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: object
+                required: [reaction, reactions]
+                properties:
+                  reaction: { oneOf: [{ $ref: "#/components/schemas/ReactionType" }, { type: "null" }] }
+                  reactions: { type: integer }
     ValidationError:
       description: Validation failed
       content:
@@ -451,6 +655,7 @@ components:
         username: { type: string, pattern: "^[a-z0-9._]{3,30}$" }
         display_name: { type: string, maxLength: 60 }
         bio: { type: ["string", "null"], maxLength: 280 }
+        avatar_media_id: { type: ["string", "null"], description: Media uploaded with purpose avatar }
         interests:
           type: array
           maxItems: 12
@@ -496,36 +701,57 @@ components:
             allow_messages_from: { $ref: "#/components/schemas/Audience" }
 
     Author:
-      description: Null fields when the post is anonymous.
       type: object
       required: [id, username, display_name, avatar_url]
       properties:
-        id: { type: ["string", "null"] }
+        id: { type: string }
         username: { type: ["string", "null"] }
-        display_name: { type: string }
+        display_name: { type: ["string", "null"] }
         avatar_url: { type: ["string", "null"] }
 
     Media:
       type: object
-      required: [kind, url, width, height]
+      required: [id, kind, url, full_url, thumb_url, width, height]
       properties:
-        kind: { type: string, enum: [image, video] }
+        id: { type: string }
+        kind: { type: string, enum: [image] }
         url: { type: string }
-        thumb_url: { type: ["string", "null"] }
+        full_url: { type: string }
+        thumb_url: { type: string }
         width: { type: integer }
         height: { type: integer }
 
+    FeedTab:
+      type: string
+      enum: [for_you, following, campus]
+      default: for_you
+      description: for_you is the campus feed until ranking v1 personalises it
+
+    PostType:
+      type: string
+      enum: [text, media, question]
+
+    PostAudience:
+      type: string
+      enum: [public, campus, followers]
+
+    ReactionType:
+      type: string
+      enum: [fire, heart, laugh, wow, sad]
+
+    ReportReason:
+      type: string
+      enum: [spam, harassment, hate, sexual_content, violence, self_harm, impersonation, misinformation, other]
+
     Post:
       type: object
-      required: [id, type, body, author, is_anonymous, audience, media, counts, viewer, created_at]
+      required: [id, type, body, audience, author, media, counts, viewer, created_at]
       properties:
         id: { type: string }
-        type: { type: string, enum: [text, media, poll, question] }
+        type: { $ref: "#/components/schemas/PostType" }
         body: { type: ["string", "null"] }
+        audience: { $ref: "#/components/schemas/PostAudience" }
         author: { $ref: "#/components/schemas/Author" }
-        is_anonymous: { type: boolean }
-        audience: { type: string, enum: [public, campus, club, followers] }
-        club_handle: { type: ["string", "null"] }
         media:
           type: array
           items: { $ref: "#/components/schemas/Media" }
@@ -537,11 +763,19 @@ components:
             comments: { type: integer }
         viewer:
           type: object
-          required: [reaction, bookmarked]
+          required: [reaction, can_delete]
           properties:
-            reaction: { type: ["string", "null"] }
-            bookmarked: { type: boolean }
+            reaction: { oneOf: [{ $ref: "#/components/schemas/ReactionType" }, { type: "null" }] }
+            can_delete: { type: boolean }
         created_at: { type: string, format: date-time }
+
+    CursorMeta:
+      type: object
+      required: [next_cursor]
+      properties:
+        next_cursor: { type: ["string", "null"] }
+        prev_cursor: { type: ["string", "null"] }
+        per_page: { type: integer }
 
     PostPage:
       type: object
@@ -552,67 +786,77 @@ components:
           items: { $ref: "#/components/schemas/Post" }
         meta: { $ref: "#/components/schemas/CursorMeta" }
 
-    CursorMeta:
-      type: object
-      required: [next_cursor]
-      properties:
-        next_cursor: { type: ["string", "null"] }
-
     CreatePostRequest:
       type: object
       required: [type, audience]
       properties:
-        type: { type: string, enum: [text, media, poll, question] }
+        type: { $ref: "#/components/schemas/PostType" }
+        audience: { $ref: "#/components/schemas/PostAudience" }
         body: { type: string, maxLength: 2000 }
-        audience: { type: string, enum: [public, campus, club, followers] }
-        club_id: { type: string }
-        is_anonymous: { type: boolean, default: false }
         media_ids:
           type: array
           maxItems: 4
           items: { type: string }
 
-    Club:
+    Comment:
       type: object
-      required: [id, handle, name, category, description, logo_url, cover_url, join_policy, member_count, campus]
+      required: [id, parent_id, body, author, replies_count, viewer, created_at]
+      properties:
+        id: { type: string }
+        parent_id: { type: ["string", "null"] }
+        body: { type: string }
+        author: { $ref: "#/components/schemas/Author" }
+        replies_count: { type: integer }
+        replies:
+          type: array
+          items: { $ref: "#/components/schemas/Comment" }
+        viewer:
+          type: object
+          required: [can_delete]
+          properties:
+            can_delete: { type: boolean }
+        created_at: { type: string, format: date-time }
+
+    CommentPage:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/Comment" }
+        meta: { $ref: "#/components/schemas/CursorMeta" }
+
+    Profile:
+      type: object
+      required: [id, username, display_name, avatar_url, bio, campus, is_campus_verified, counts, viewer]
+      properties:
+        id: { type: string }
+        username: { type: ["string", "null"] }
+        display_name: { type: ["string", "null"] }
+        avatar_url: { type: ["string", "null"] }
+        bio: { type: ["string", "null"] }
+        campus: { type: ["string", "null"] }
+        is_campus_verified: { type: boolean }
+        counts:
+          type: object
+          required: [followers, following, posts]
+          properties:
+            followers: { type: integer }
+            following: { type: integer }
+            posts: { type: integer }
+        viewer:
+          type: object
+          required: [is_self, is_following, is_blocked]
+          properties:
+            is_self: { type: boolean }
+            is_following: { type: boolean }
+            is_blocked: { type: boolean }
+
+    Club:
+      description: Planned (Phase 2).
+      type: object
+      required: [id, handle, name]
       properties:
         id: { type: string }
         handle: { type: string }
         name: { type: string }
-        category: { $ref: "#/components/schemas/Interest" }
-        description: { type: string }
-        logo_url: { type: ["string", "null"] }
-        cover_url: { type: ["string", "null"] }
-        join_policy: { type: string, enum: [open, request, invite] }
-        member_count: { type: integer }
-        campus: { $ref: "#/components/schemas/Campus" }
-
-    Event:
-      type: object
-      required: [id, title, description, poster_url, venue, starts_at, ends_at, club, ticket_types]
-      properties:
-        id: { type: string }
-        title: { type: string }
-        description: { type: string }
-        poster_url: { type: ["string", "null"] }
-        venue: { type: string }
-        starts_at: { type: string, format: date-time }
-        ends_at: { type: ["string", "null"], format: date-time }
-        club:
-          type: object
-          required: [handle, name, logo_url]
-          properties:
-            handle: { type: string }
-            name: { type: string }
-            logo_url: { type: ["string", "null"] }
-        ticket_types:
-          type: array
-          items:
-            type: object
-            required: [id, name, price_minor, currency, available]
-            properties:
-              id: { type: string }
-              name: { type: string }
-              price_minor: { type: integer }
-              currency: { type: string }
-              available: { type: boolean }

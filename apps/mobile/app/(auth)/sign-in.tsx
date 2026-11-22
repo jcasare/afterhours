@@ -9,6 +9,7 @@ import { Segmented } from '@/components/Segmented'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Text } from '@/components/ui/text'
+import { SocialSignIn } from '@/features/auth/SocialSignIn'
 import { api, errorMessage, unwrap } from '@/lib/api'
 import { rules, useField } from '@/lib/validation'
 
@@ -90,12 +91,12 @@ function ChannelForm({ channel }: { channel: Channel }) {
         <Button size="lg" disabled={!field.valid} loading={requestCode.isPending} onPress={send}>
           <Text>Send code</Text>
         </Button>
-        <Button size="lg" variant="outline" disabled>
-          <Text>Continue with Google</Text>
-        </Button>
-        <Text className="text-fg-dimmed text-center text-xs">
-          Google sign-in arrives with the full app build. It does not run in Expo Go.
-        </Text>
+        <View className="flex-row items-center gap-3 py-1">
+          <View className="bg-border h-px flex-1" />
+          <Text className="text-fg-dimmed text-xs uppercase tracking-widest">or</Text>
+          <View className="bg-border h-px flex-1" />
+        </View>
+        <SocialSignIn />
       </View>
     </View>
   )

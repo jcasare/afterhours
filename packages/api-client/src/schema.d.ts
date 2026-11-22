@@ -64,7 +64,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/google": {
+    "/auth/{provider}": {
         parameters: {
             query?: never;
             header?: never;
@@ -73,7 +73,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["signInWithGoogle"];
+        post: operations["signInWithProvider"];
         delete?: never;
         options?: never;
         head?: never;
@@ -192,6 +192,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Images are re-encoded to WebP (EXIF stripped). Avatars are cropped square. */
+        post: operations["uploadMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/feed": {
         parameters: {
             query?: never;
@@ -199,7 +216,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Planned (Phase 1 feed slice). */
         get: operations["getFeed"];
         put?: never;
         post?: never;
@@ -218,7 +234,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Planned (Phase 1 feed slice). */
         post: operations["createPost"];
         delete?: never;
         options?: never;
@@ -226,15 +241,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/clubs/{handle}": {
+    "/posts/{post}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post: components["parameters"]["PostId"];
+            };
+            cookie?: never;
+        };
+        get: operations["getPost"];
+        put?: never;
+        post?: never;
+        delete: operations["deletePost"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/posts/{post}/reaction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post: components["parameters"]["PostId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["react"];
+        post?: never;
+        delete: operations["unreact"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/posts/{post}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post: components["parameters"]["PostId"];
+            };
+            cookie?: never;
+        };
+        get: operations["listComments"];
+        put?: never;
+        post: operations["addComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/comments/{comment}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** @description Planned (Phase 2). */
-        get: operations["getClub"];
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteComment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        get: operations["getProfile"];
         put?: never;
         post?: never;
         delete?: never;
@@ -243,17 +329,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/events/{id}": {
+    "/users/{username}/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        get: operations["listUserPosts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{username}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["follow"];
+        post?: never;
+        delete: operations["unfollow"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{username}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["block"];
+        post?: never;
+        delete: operations["unblock"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** @description Planned (Phase 4). */
-        get: operations["getEvent"];
+        get?: never;
         put?: never;
-        post?: never;
+        post: operations["report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/interactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recordInteractions"];
         delete?: never;
         options?: never;
         head?: never;
@@ -300,6 +455,8 @@ export interface components {
             username?: string;
             display_name?: string;
             bio?: string | null;
+            /** @description Media uploaded with purpose avatar */
+            avatar_media_id?: string | null;
             interests?: components["schemas"]["Interest"][];
             visibility?: components["schemas"]["Audience"];
             allow_messages_from?: components["schemas"]["Audience"];
@@ -328,96 +485,110 @@ export interface components {
                 allow_messages_from: components["schemas"]["Audience"];
             };
         };
-        /** @description Null fields when the post is anonymous. */
         Author: {
-            id: string | null;
+            id: string;
             username: string | null;
-            display_name: string;
+            display_name: string | null;
             avatar_url: string | null;
         };
         Media: {
+            id: string;
             /** @enum {string} */
-            kind: "image" | "video";
+            kind: "image";
             url: string;
-            thumb_url?: string | null;
+            full_url: string;
+            thumb_url: string;
             width: number;
             height: number;
         };
+        /**
+         * @description for_you is the campus feed until ranking v1 personalises it
+         * @default for_you
+         * @enum {string}
+         */
+        FeedTab: "for_you" | "following" | "campus";
+        /** @enum {string} */
+        PostType: "text" | "media" | "question";
+        /** @enum {string} */
+        PostAudience: "public" | "campus" | "followers";
+        /** @enum {string} */
+        ReactionType: "fire" | "heart" | "laugh" | "wow" | "sad";
+        /** @enum {string} */
+        ReportReason: "spam" | "harassment" | "hate" | "sexual_content" | "violence" | "self_harm" | "impersonation" | "misinformation" | "other";
         Post: {
             id: string;
-            /** @enum {string} */
-            type: "text" | "media" | "poll" | "question";
+            type: components["schemas"]["PostType"];
             body: string | null;
+            audience: components["schemas"]["PostAudience"];
             author: components["schemas"]["Author"];
-            is_anonymous: boolean;
-            /** @enum {string} */
-            audience: "public" | "campus" | "club" | "followers";
-            club_handle?: string | null;
             media: components["schemas"]["Media"][];
             counts: {
                 reactions: number;
                 comments: number;
             };
             viewer: {
-                reaction: string | null;
-                bookmarked: boolean;
+                reaction: components["schemas"]["ReactionType"] | null;
+                can_delete: boolean;
             };
             /** Format: date-time */
             created_at: string;
+        };
+        CursorMeta: {
+            next_cursor: string | null;
+            prev_cursor?: string | null;
+            per_page?: number;
         };
         PostPage: {
             data: components["schemas"]["Post"][];
             meta: components["schemas"]["CursorMeta"];
         };
-        CursorMeta: {
-            next_cursor: string | null;
-        };
         CreatePostRequest: {
-            /** @enum {string} */
-            type: "text" | "media" | "poll" | "question";
+            type: components["schemas"]["PostType"];
+            audience: components["schemas"]["PostAudience"];
             body?: string;
-            /** @enum {string} */
-            audience: "public" | "campus" | "club" | "followers";
-            club_id?: string;
-            /** @default false */
-            is_anonymous: boolean;
             media_ids?: string[];
         };
+        Comment: {
+            id: string;
+            parent_id: string | null;
+            body: string;
+            author: components["schemas"]["Author"];
+            replies_count: number;
+            replies?: components["schemas"]["Comment"][];
+            viewer: {
+                can_delete: boolean;
+            };
+            /** Format: date-time */
+            created_at: string;
+        };
+        CommentPage: {
+            data: components["schemas"]["Comment"][];
+            meta: components["schemas"]["CursorMeta"];
+        };
+        Profile: {
+            id: string;
+            username: string | null;
+            display_name: string | null;
+            avatar_url: string | null;
+            bio: string | null;
+            campus: string | null;
+            is_campus_verified: boolean;
+            counts: {
+                followers: number;
+                following: number;
+                posts: number;
+            };
+            viewer: {
+                is_self: boolean;
+                is_following: boolean;
+                is_blocked: boolean;
+            };
+        };
+        /** @description Planned (Phase 2). */
         Club: {
             id: string;
             handle: string;
             name: string;
-            category: components["schemas"]["Interest"];
-            description: string;
-            logo_url: string | null;
-            cover_url: string | null;
-            /** @enum {string} */
-            join_policy: "open" | "request" | "invite";
-            member_count: number;
-            campus: components["schemas"]["Campus"];
-        };
-        Event: {
-            id: string;
-            title: string;
-            description: string;
-            poster_url: string | null;
-            venue: string;
-            /** Format: date-time */
-            starts_at: string;
-            /** Format: date-time */
-            ends_at: string | null;
-            club: {
-                handle: string;
-                name: string;
-                logo_url: string | null;
-            };
-            ticket_types: {
-                id: string;
-                name: string;
-                price_minor: number;
-                currency: string;
-                available: boolean;
-            }[];
         };
     };
     responses: {
@@ -444,6 +615,31 @@ export interface components {
             content: {
                 "application/json": {
                     data: components["schemas"]["Me"];
+                };
+            };
+        };
+        /** @description A post */
+        Post: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: components["schemas"]["Post"];
+                };
+            };
+        };
+        /** @description The viewer's reaction and the new total */
+        ReactionState: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    data: {
+                        reaction: components["schemas"]["ReactionType"] | null;
+                        reactions: number;
+                    };
                 };
             };
         };
@@ -495,6 +691,8 @@ export interface components {
     };
     parameters: {
         Cursor: string;
+        PostId: string;
+        Username: string;
     };
     requestBodies: never;
     headers: never;
@@ -598,11 +796,13 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
-    signInWithGoogle: {
+    signInWithProvider: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                provider: "google" | "apple";
+            };
             cookie?: never;
         };
         requestBody: {
@@ -610,6 +810,10 @@ export interface operations {
                 "application/json": {
                     id_token: string;
                     device_name: string;
+                    /** @description Raw nonce; the token must carry its SHA-256 (Apple) */
+                    nonce?: string;
+                    /** @description Apple only shares the name on first sign-in */
+                    full_name?: string;
                 };
             };
         };
@@ -795,10 +999,42 @@ export interface operations {
             422: components["responses"]["ValidationError"];
         };
     };
+    uploadMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @enum {string} */
+                    purpose: "post" | "avatar";
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Stored */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Media"];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationError"];
+        };
+    };
     getFeed: {
         parameters: {
             query?: {
-                tab?: "for_you" | "following" | "campus";
+                tab?: components["schemas"]["FeedTab"];
                 cursor?: components["parameters"]["Cursor"];
             };
             header?: never;
@@ -831,6 +1067,123 @@ export interface operations {
             };
         };
         responses: {
+            201: components["responses"]["Post"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    getPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post: components["parameters"]["PostId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["Post"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deletePost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post: components["parameters"]["PostId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    react: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post: components["parameters"]["PostId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    type: components["schemas"]["ReactionType"];
+                };
+            };
+        };
+        responses: {
+            200: components["responses"]["ReactionState"];
+        };
+    };
+    unreact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post: components["parameters"]["PostId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: components["responses"]["ReactionState"];
+        };
+    };
+    listComments: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                post: components["parameters"]["PostId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Top-level comments, oldest first, with up to 3 replies each */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentPage"];
+                };
+            };
+        };
+    };
+    addComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                post: components["parameters"]["PostId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                    parent_id?: string | null;
+                };
+            };
+        };
+        responses: {
             /** @description Created */
             201: {
                 headers: {
@@ -838,61 +1191,226 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Post"];
+                        data: components["schemas"]["Comment"];
                     };
                 };
+            };
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+        };
+    };
+    deleteComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Profile as the viewer sees it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Profile"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listUserPosts: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Posts the viewer can see */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostPage"];
+                };
+            };
+        };
+    };
+    follow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Following */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             422: components["responses"]["ValidationError"];
         };
     };
-    getClub: {
+    unfollow: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                handle: string;
+                username: components["parameters"]["Username"];
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Public club profile */
-            200: {
+            /** @description Not following */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    block: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Blocked; follows removed both ways */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unblock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Unblocked */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    subject_type: "post" | "comment" | "user";
+                    subject_id: string;
+                    reason: components["schemas"]["ReportReason"];
+                    details?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Filed */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["Club"];
-                    };
+                    "application/json": components["schemas"]["Error"];
                 };
             };
             404: components["responses"]["NotFound"];
         };
     };
-    getEvent: {
+    recordInteractions: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: string;
-            };
+            path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    session_id?: string;
+                    events: {
+                        post_id: string;
+                        /** @enum {string} */
+                        event: "impression" | "open" | "dwell" | "share" | "profile_visit" | "media_open";
+                        surface?: string;
+                        position?: number;
+                        dwell_ms?: number;
+                    }[];
+                };
+            };
+        };
         responses: {
-            /** @description Public event page */
-            200: {
+            /** @description Recorded */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Event"];
-                    };
-                };
+                content?: never;
             };
-            404: components["responses"]["NotFound"];
         };
     };
 }

@@ -14,6 +14,7 @@ const config: ExpoConfig = {
   ios: {
     supportsTablet: true,
     bundleIdentifier: process.env.IOS_BUNDLE_ID,
+    usesAppleSignIn: true,
   },
   android: {
     package: process.env.ANDROID_PACKAGE,
@@ -26,7 +27,16 @@ const config: ExpoConfig = {
     predictiveBackGestureEnabled: false,
   },
   web: { favicon: './assets/favicon.png' },
-  plugins: ['expo-router', 'expo-secure-store'],
+  plugins: [
+    'expo-router',
+    'expo-secure-store',
+    'expo-apple-authentication',
+    ['expo-image-picker', { photosPermission: 'Choose photos to share on your campus feed.', cameraPermission: 'Take photos to share on your campus feed.' }],
+    // The Google plugin needs the reversed iOS client ID; skip it until one is configured.
+    ...(process.env.GOOGLE_IOS_URL_SCHEME
+      ? [['@react-native-google-signin/google-signin', { iosUrlScheme: process.env.GOOGLE_IOS_URL_SCHEME }] as [string, object]]
+      : []),
+  ],
   experiments: { typedRoutes: true },
 }
 
