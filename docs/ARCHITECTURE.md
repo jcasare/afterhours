@@ -37,7 +37,7 @@ flowchart LR
 | Admin | Filament panel for staff (moderation, campuses, inventory, orders). Club and event organiser tools live in Nuxt. | Fast internal CRUD; organisers get the product's design language. |
 | Campus scoping | `campus_id` on users' memberships and on all campus content. Enforced by policies and query scopes on the server. | Multi-university from day one. |
 | IDs | ULIDs for public-facing records. | Non-enumerable, sortable, URL-safe. |
-| Realtime | Laravel Reverb, introduced with live bus tracking. Chat and live updates reuse it. Clients fall back to polling. | Bus positions need sub-15 s delivery. |
+| Realtime | Laravel Reverb, introduced with messaging in Phase 2. Bus tracking and live updates reuse it. Clients fall back to polling. | Chat needs instant delivery; bus positions need sub-15 s. |
 | Design system | DTCG tokens in `packages/design-tokens` built by Style Dictionary. Nuxt UI v4 on web, React Native Reusables on Uniwind (Tailwind v4, same token CSS as web) on mobile, Filament themed from the same tokens. | No component library spans Vue and React Native, so tokens are the shared layer. See [research](research/design-systems-and-transit.md). |
 | Maps | MapLibre with OpenStreetMap tiles. | No per-load licence cost at campus scale. |
 | Driver tracking | Separate Expo driver app (`apps/driver`) with background location. | Keeps background-location permission and its Play review out of the student app. |
@@ -52,7 +52,8 @@ flowchart LR
 | Campus | campuses, email domains, campus memberships, verification |
 | Social | posts, media, reactions, comments, bookmarks, follows, polls, Daily Drop |
 | Clubs | clubs, roles, memberships, join requests, club posts |
-| Messaging | conversations, participants, messages, message requests |
+| Messaging | conversations, participants, messages, reactions, message requests, voice notes. See [messaging-and-social.md](features/messaging-and-social.md) |
+| Social graph | follows, follow requests, close friends, Moments, statuses, profile songs, friend sparks, contact matching |
 | Events | events, ticket types, RSVPs, tickets, check-ins |
 | Commerce | products, inventory, carts, orders, fulfilment |
 | Payments | payment intents, provider transactions, webhooks, refunds |
@@ -70,6 +71,8 @@ Cross-domain calls go through Actions or domain events, never through another do
 - **Anonymous posts.** `posts.author_id` is null for anonymous posts. The real author is stored in `anonymous_post_authors`, readable only through a gated Filament action that writes an audit log entry.
 - **Notification copy.** Order notifications use neutral wording ("Your order is ready for pickup") with no product names.
 - **Location.** Students are never tracked. Driver positions exist only inside a shift, are published against the vehicle (not the driver's name), and are deleted after 30 days.
+- **Messages.** Encrypted in transit and at rest, not end-to-end in the MVP. Staff see message content only through reports, audit-logged. Media in message requests stays hidden until accepted.
+- **No live location.** Status is free text only, and there is no friends map.
 - **Timetables.** Owner-only by default. Share links copy sessions and never grant live access. "Free together" needs consent both ways and shows busy blocks only.
 - **Student IDs** are never stored. Verification uses university email domains (KNUST: `st.knust.edu.gh`, to be confirmed).
 

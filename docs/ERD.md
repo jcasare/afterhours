@@ -99,6 +99,26 @@ erDiagram
 | transit_alerts | id, campus_id, route_id (nullable), stop_id (nullable), effect, header, body, starts_at, ends_at | `effect`: delay, detour, suspended, info |
 | transit_stop_subscriptions | user_id, stop_id, route_id, notify_minutes_before, days, window_start, window_end | "Tell me when it's 3 min away" |
 
+## Messaging and social graph
+
+Full spec in [features/messaging-and-social.md](features/messaging-and-social.md).
+
+```mermaid
+erDiagram
+  conversations ||--o{ conversation_participants : has
+  users ||--o{ conversation_participants : joins
+  conversations ||--o{ messages : contains
+  users ||--o{ messages : sends
+  messages ||--o{ message_reactions : gets
+  messages ||--o| messages : "reply to"
+  users ||--o{ follow_requests : requests
+  users ||--o{ close_friends : lists
+  users ||--o{ moments : shares
+  moments ||--o{ moment_views : seen
+  users ||--o| statuses : sets
+  users ||--o| profile_songs : pins
+```
+
 ## Academics (timetable and calendar)
 
 Full spec in [features/timetable-calendar.md](features/timetable-calendar.md).

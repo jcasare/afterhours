@@ -83,6 +83,11 @@ Known gaps:
 - Media is stored on the local public disk; switch `MEDIA_DISK` to S3 + CDN before launch.
 - For You is chronological campus until ranking v1. Admin audit log and web login still pending.
 
+## 2026-11-23 · Messaging and social planned (branch `docs/messaging-social`)
+
+- New spec [docs/features/messaging-and-social.md](docs/features/messaging-and-social.md): DMs, groups, club chats, requests, voice notes, shares, safety; followers, friends, private accounts, close friends, suggestions; Moments, status, profile songs, friend sparks; explicit exclusions (live location, anonymous DMs).
+- Backlog 2.M1 to 2.M8, 2.F1 to 2.F2, 2.G1 to 2.G4. Reverb moves to Phase 2. ERD, architecture, navigation, permissions, retention playbook and PLAN.md amended.
+
 ## Next
 
 Phase 1 on branch `phase-1/foundation`, starting with backlog 1.1 (campus model + KNUST seed) and 1.2 (auth).

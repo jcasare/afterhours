@@ -33,6 +33,29 @@ Retention features added: time-boxed Daily Drop with answer-to-unlock and WhatsA
 
 Clubs (create, review, join policies, roles), club spaces, polls, Daily Drop scheduling, anonymous posts with audit table, Discover search, push notifications.
 
+### Messaging and friends (Phase 2)
+
+Spec: [features/messaging-and-social.md](features/messaging-and-social.md).
+
+| # | Story | Acceptance criteria |
+| --- | --- | --- |
+| 2.M1 | Realtime foundation | Laravel Reverb with private conversation channels, authenticated by Sanctum token. Polling fallback. Moved up from Phase 3b. |
+| 2.M2 | Direct messages | Text, replies, reactions, edit (15 min), delete for everyone. Idempotent send with client ids. Sending, sent, failed and read states. Offline queue with retry. |
+| 2.M3 | Message requests | Messages from outside `allow_messages_from` land in Requests. Media hidden until accepted. Accept, delete, block. |
+| 2.M4 | Photos and voice notes | Photos through the media pipeline. Voice notes up to 2 min, AAC, waveform, playback speed. |
+| 2.M5 | Group chats | Up to 50 members, name, photo, admins, add and remove, leave. |
+| 2.M6 | Inbox and notifications | Inbox with unread badges, mute, pin, archive. Grouped push notifications; request previews hide content. |
+| 2.M7 | Shares in chat | Send posts, events, clubs and profiles as rich cards. |
+| 2.M8 | Chat safety | Report message or conversation, new-account limits, scam link warnings, block from chat. |
+| 2.F1 | Followers and friends | Followers and following lists, mutual follows shown as Friends, private accounts with follow requests. |
+| 2.F2 | People you may know | Hall, programme, year, mutuals and shared clubs, with the reason shown. Opt-in contact matching with on-device hashing. |
+| 2.G1 | Moments | 24-hour photo or text stories to campus, friends or close friends. Replies and reactions go to DMs. Viewers list. |
+| 2.G2 | Close friends | Private list, never revealed to members. |
+| 2.G3 | Status | One line plus emoji, clears after 24 hours, shown on profile and in chats. Never a location. |
+| 2.G4 | Friend sparks | Day count between two friends. No loss alerts, paused in exams, private to the pair. |
+
+Club chats ship with Clubs (2.M9).
+
 ## Design system (runs alongside Phase 1)
 
 | # | Story | Acceptance criteria |
@@ -86,7 +109,7 @@ Event publishing for approved clubs, free RSVP, Paystack ticketing with webhook 
 
 ## Later
 
-Semester Wrapped, official timetable import from the Registry, screenshot timetable import, opt-in "free together" with friends, classmates in the same course, hall announcements, lost and found, student marketplace.
+Profile songs (Spotify, Apple Music, Audiomack, Boomplay links), shareable profile and Moment cards, Semester Wrapped, official timetable import from the Registry, screenshot timetable import, opt-in "free together" with friends, classmates in the same course, hall announcements, lost and found, student marketplace.
 
 ## Open questions
 

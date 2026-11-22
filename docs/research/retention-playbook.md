@@ -33,6 +33,9 @@ Utility gets them in daily   →   Social gives them a reason to stay   →   Id
 
 ### Phase 2: daily ritual
 
+- **Messaging.** DMs, group chats, voice notes and shares keep conversations that start on the feed inside the app. See [messaging-and-social.md](../features/messaging-and-social.md).
+- **Moments and status.** 24-hour stories and a one-line status give low-pressure reasons to post and check in daily.
+- **Friends.** Mutual follows, close friends and "people you may know" with the reason shown.
 - **Daily Drop, time-boxed.** One campus prompt a day with a short live window. Answer to unlock everyone else's answers. Result cards share to WhatsApp Status and Instagram Stories.
 - **Gentle streaks.** Drop streak with automatic freezes, no "you'll lose it" pressure, paused during exams.
 - **Positive anonymous polls.** "Who in your hall gives the best advice?", with compliment-only options. Safer than open confessions, still anonymous fun. Rate limited, moderated.

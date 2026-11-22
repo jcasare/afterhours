@@ -13,7 +13,9 @@ Home
   Calendar → Add course → Sessions · Copy a coursemate's timetable (link or QR) · Exams · Deadlines · Calendar subscription
   Feed [For You | Following | My Campus] → Post detail → Comments
   Daily Drop card → Respond (public / anonymous) → Results
-  Header: Notifications, Messages → Conversation
+  Moments row at the top of the feed → Moment viewer (reply, react)
+  Header: Notifications, Inbox [Chats | Requests] → Conversation (text, photo, voice note, reply, react, share) → Chat info (members, mute, report)
+  New chat → pick friends → direct or group
 Discover
   Search, trending, clubs, people, events → Event detail → RSVP / Ticket checkout
 Create (floating action)
@@ -27,7 +29,7 @@ Clubs
   My clubs → Club space [Feed | Events | Members | Chat] → Club settings (admins)
   Browse categories → Club page → Join / Request
 Profile
-  Profile → Edit, Ticket wallet → Ticket QR, Bookmarks, Settings [Privacy, Notifications, Blocked, Account deletion]
+  Profile → Edit (status, profile song, close friends), Followers / Following, Ticket wallet → Ticket QR, Bookmarks, Settings [Privacy, Notifications, Blocked, Account deletion]
 ```
 
 Deep links: `/{brand-domain}/e/{eventId}`, `/c/{clubHandle}`, `/p/{postId}` open the matching screen when the app is installed, otherwise the web page.

@@ -253,3 +253,6 @@ Retention through value: utility (bus, timetable, events) brings students in dai
 
 2026-11-23 · Timetable and calendar
 Add a student timetable and calendar as a core utility module shipping with the Phase 3 release: personal weekly timetable with one-off changes, copy a coursemate's timetable by link or QR, campus academic calendar, exams and deadlines, a combined Today and Week agenda, class and exam reminders, a private ICS subscription, and a next-class widget with leave-now bus ETAs once live tracking exists. Private by default. Details: docs/features/timetable-calendar.md.
+
+2026-11-23 · Messaging, friends and Gen Z features
+Add in-app messaging in Phase 2 (DMs, group and club chats, message requests, photos, voice notes, shares, reactions, offline sending) on Laravel Reverb, which moves up from the bus phase. Extend the social graph with followers lists, friends as mutual follows, private accounts, close friends and people you may know. Add Moments (24-hour stories), status, friend sparks without loss alerts, and later profile songs. No live location or friends map, and no anonymous DMs. Messages are not end-to-end encrypted in the MVP. Details: docs/features/messaging-and-social.md.

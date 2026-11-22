@@ -20,7 +20,12 @@ Roles: **Guest** (no account), **Student** (verified campus member), **Club Mod*
 | Create event | | | | ✓ (approved clubs) | ✓ |
 | Check in tickets | | | ✓ (own events) | ✓ | ✓ |
 | RSVP / buy ticket | | ✓ | ✓ | ✓ | ✓ |
-| Message a user | | per recipient privacy | | | |
+| Message a user | | per recipient `allow_messages_from`; otherwise a request | | | |
+| Read a conversation | | participants only | | | via reports only, audit-logged |
+| Create a group chat | | ✓ (verified campus) | | | |
+| Post in club announcements | | | ✓ | ✓ | |
+| See a Moment | | per audience (campus, friends, close friends) | | | ✓ |
+| See who is on your close friends | | owner only | | | |
 | Report content / block user | | ✓ | ✓ | ✓ | ✓ |
 | Resolve reports | | | own club content | own club content | ✓ |
 | Reveal anonymous author | | | | | safety staff only, audit-logged |
