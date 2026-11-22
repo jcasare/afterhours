@@ -1,11 +1,12 @@
 import { FlashList } from '@shopify/flash-list'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useMemo, useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { withUniwind } from 'uniwind'
 import { Avatar } from '@/components/Avatar'
 import { FieldError } from '@/components/FieldError'
+import { RichInput } from '@/features/entities/RichInput'
 import { RichText } from '@/features/entities/RichText'
 import { SuggestionBar } from '@/features/entities/SuggestionBar'
 import { useAutocomplete } from '@/features/entities/useAutocomplete'
@@ -131,7 +132,7 @@ export default function PostDetail() {
         <SuggestionBar items={autocomplete.suggestions} onPick={autocomplete.pick} />
         {me?.is_campus_verified ? (
           <View className="flex-row items-end gap-2">
-            <TextInput
+            <RichInput
               value={body}
               onChangeText={setBody}
               placeholder={replyTo ? 'Write a reply' : 'Add a comment, @ to tag'}

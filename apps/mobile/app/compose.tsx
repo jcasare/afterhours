@@ -2,7 +2,7 @@ import type { Schemas } from '@afterhours/api-client'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import { useRef, useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { withUniwind } from 'uniwind'
 import { Avatar } from '@/components/Avatar'
@@ -12,6 +12,7 @@ import { Camera, ImagePlus, X } from '@/components/icons'
 import { Loader } from '@/components/Loader'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
+import { RichInput } from '@/features/entities/RichInput'
 import { SuggestionBar } from '@/features/entities/SuggestionBar'
 import { useAutocomplete } from '@/features/entities/useAutocomplete'
 import { useCreatePost } from '@/features/feed/api'
@@ -109,7 +110,7 @@ export default function Compose() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4 px-5 pb-6">
         <View className="flex-row gap-3">
           <Avatar url={me?.avatar_url} name={me?.display_name} />
-          <TextInput
+          <RichInput
             value={body}
             onChangeText={setBody}
             placeholder="What's happening on campus? Use # and @"
